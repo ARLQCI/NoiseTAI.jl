@@ -1,0 +1,47 @@
+# ISS, US Lab, SAMS sensor TSH-ES S/N 20 at LAB1P4 (seat track): median rms per one-third octave band of seven days, GMT 2022-01-28 to 2022-02-03, with the 4BCO2 equipment off (baseline)
+# NASA GRC PIMS, ISS Handbook, "SAMS Sensor Head TSH-ES S/N 20 One-Third Octave (OTO) Band Analysis for 4BCO2" (2022), page 4, red trace, RSS(X,Y,Z), read exactly from the vector graphics of the PDF
+# per axis: S = (a g)^2 / (3 df) with g = 9.80665 m/s^2, a the band rms (RSS of three axes, shared equally), df the band width; one row per band, at its geometric center frequency
+# rms of one axis over the bands (0.01101-181.2 Hz) = 0.003921 m/s^2 = 0.4 milli-g (sum over bands)
+# columns: frequency (Hz), one-sided acceleration PSD of one axis ((m/s^2)^2/Hz)
+0.0123775 1.05727e-10
+0.0156147 1.04467e-10
+0.0196776 9.76239e-11
+0.0247971 2.08484e-10
+0.0312496 2.05434e-10
+0.0393807 2.01431e-10
+0.0496259 2.73656e-10
+0.062603 3.51174e-10
+0.0791426 4.18478e-10
+0.100052 1.42967e-09
+0.126085 5.4442e-10
+0.158724 1.03647e-09
+0.199811 2.04443e-09
+0.251534 4.13143e-09
+0.316645 2.6486e-09
+0.398612 1.58204e-09
+0.501796 2.54908e-09
+0.631696 2.47883e-09
+0.795223 2.74676e-09
+1.00107 7.38275e-09
+1.26021 5.33138e-09
+1.58643 2.52547e-09
+1.99709 1.33862e-09
+2.51405 2.21013e-09
+3.16473 1.37586e-09
+3.98395 7.19331e-09
+5.01523 1.04204e-08
+6.31346 6.29513e-09
+7.94776 1.7746e-08
+10.0051 3.37709e-08
+12.5951 2.85976e-07
+15.8556 1.17395e-07
+19.96 4.41017e-08
+25.1268 1.24987e-07
+31.6311 1.42154e-08
+39.8191 1.38995e-08
+50.1267 1.97763e-08
+63.5706 3.22919e-08
+80.706 2.05385e-08
+101.702 3.59939e-07
+128.165 8.66487e-08
+161.515 1.758e-08
