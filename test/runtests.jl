@@ -7,4 +7,6 @@ using NoiseTAI
     @test check_no_stale_explicit_imports(NoiseTAI) === nothing
 end
 
-include("test_noise_TAI.jl")
+include("platforms.jl")
+include("test_density.jl")
+include("test_realization.jl")

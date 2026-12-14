@@ -5,7 +5,7 @@
 [![CI](https://github.com/ARLQCI/NoiseTAI.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/ARLQCI/NoiseTAI.jl/actions/workflows/CI.yml)
 [![Coverage](https://codecov.io/github/ARLQCI/NoiseTAI.jl/branch/master/graph/badge.svg)](https://app.codecov.io/github/ARLQCI/NoiseTAI.jl)
 
-Generate synthetic random vibration time series with a prescribed acceleration [Power Spectral Density (PSD)](https://en.wikipedia.org/wiki/Spectral_density), for use in [Trapped Atom Interferometer (TAI)](https://arxiv.org/abs/2303.01100) noise simulations.
+Generate planar acceleration noise with a prescribed [power spectral density (PSD)](https://en.wikipedia.org/wiki/Spectral_density) for simulations of atom interferometers aboard moving platforms. The package builds the density from measured vibration spectra, an isolator, and the share of the motion that deforms the platform. It draws realizations of the noise as sums of random sinusoids, which can be evaluated at any time inside a propagator. All quantities are in SI units.
 
 ## Installation
 
@@ -16,38 +16,33 @@ Pkg.add(url="https://github.com/ARLQCI/NoiseTAI.jl")
 
 ## Usage
 
-Load a target PSD from a two-column ASCII file (Hz, a²/Hz), generate a
-waveform with the matching spectral shape, and write the result:
+Build the acceleration density of a van behind an elastomer mount from the example spectra in `data/platforms`, draw realizations, and evaluate them:
 
 ```julia
-using NoiseTAI:
-    PSDData,
-    AccelerationTrace,
-    AccelerationSpectrum,
-    write_acceleration_trace,
-    write_acceleration_spectrum
-using Random: Xoshiro
+using NoiseTAI
 
-psd = PSDData("acc_plane.dat")
+datadir = joinpath(pkgdir(NoiseTAI), "data", "platforms")
+files = [
+    joinpath(datadir, "van_ducato_borocz2020_$(axis)_run$(run).dat") for
+    axis in ("lateral", "longitudinal") for run = 1:3
+]
+psd = psd_envelope(PSDData.(files)...)
+S_PSD = ContinuedPSD(psd; f_rb = 0.2, σ_rb = 0.7)  # rigid-body motion below the data
+isolator = HystereticIsolator(; f₀ = 12.0, loss_factor = 0.5, floor = 1e-2)
+S = ModelDensity(S_PSD; isolator, f_el = 22.0)
+rms_acceleration(S; f_min = 0.01, f_max = 1e4)  # 0.259 m/s²
 
-tlist = collect(range(0; step=6.5e-6, length=2^15))
+band = Band(0.01, 1e4, 20_000; sampling = LogUniformSampling())
+realizations = [NoiseRealization(seed, S, band) for seed = 1:100]
 
-# tlist[end] == 0.2129855 # seconds
+r = realizations[1]
+(a, u, s) = r(0.1234)  # acceleration, velocity, displacement (2-vectors)
 
-trace = AccelerationTrace(
-	psd;
-    tlist,
-    f_band_min = 2.05,
-    f_band_max = 1025.0,
-    n_oscillators = 50000,
-    rng = Xoshiro(9)
-)
-
-spectrum = AccelerationSpectrum(trace)
-
-write_acceleration_trace(trace, "trace.dat")
-write_acceleration_spectrum(spectrum, "spectrum.dat")
+tlist = range(0.0, 0.5; length = 24_000)
+a = zeros(2, length(tlist))
+evaluate!(a, nothing, nothing, r, tlist)  # threaded over the times
 ```
 
-See the [documentation](https://ARLQCI.github.io/NoiseTAI.jl/stable/) for the
-full API reference and input file format.
+Ensemble member `j` is the realization with the integer seed `j`, from a [StableRNGs.jl](https://github.com/JuliaRandom/StableRNGs.jl) stream that does not change between Julia versions.
+
+See the [documentation](https://ARLQCI.github.io/NoiseTAI.jl/dev/) for the noise model, how-to guides, and the API reference.

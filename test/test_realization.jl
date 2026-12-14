@@ -1,0 +1,309 @@
+using Test
+using Random: Xoshiro
+using StableRNGs: StableRNG
+
+using NoiseTAI:
+    Band,
+    ContinuedPSD,
+    FixedDirection,
+    IndependentDirections,
+    LogUniformSampling,
+    ModelDensity,
+    NoiseRealization,
+    PSDData,
+    RandomCommonDirection,
+    UniformSampling,
+    amplitude_dimension,
+    amplitude_weights,
+    amplitudes,
+    band_indices,
+    directions,
+    draw_sinusoids,
+    evaluate!,
+    frequencies,
+    full_density,
+    mean_square,
+    phases,
+    psd_envelope,
+    restrict,
+    select_bands,
+    translation_density
+
+isdefined(@__MODULE__, :PLATFORMS) || include("platforms.jl")
+
+
+@testset "sampling plan" begin
+
+    @testset "amplitude dimension" begin
+        @test amplitude_dimension(IndependentDirections()) == 2
+        @test amplitude_dimension(RandomCommonDirection()) == 1
+        @test amplitude_dimension(FixedDirection(0.0, 3.0)) == 1
+        n = FixedDirection(3, 4)
+        @test (n.n_x, n.n_y) == (0.6, 0.8)
+    end
+
+    @testset "band validation" begin
+        @test_throws ArgumentError Band(0.0, 1.0, 10)
+        @test_throws ArgumentError Band(2.0, 1.0, 10)
+        @test_throws ArgumentError Band(1.0, 2.0, 0)
+        @test_throws ArgumentError FixedDirection(0, 0)
+        @test_throws ArgumentError draw_sinusoids(1, Band(1.0, 3.0, 5), Band(2.0, 4.0, 5))
+        @test draw_sinusoids(1, Band(1.0, 2.0, 5), Band(2.0, 4.0, 5)) isa Any  # shared edge
+    end
+
+    @testset "order of random draws" begin
+        # Five bands with directions that consume M, 1, or no variates. The
+        # draws must follow the documented order: (u_f, u_φ) for all sinusoids
+        # of all bands, then the directions band by band, then the shared axis.
+        bands = (
+            Band(
+                1.0,
+                10.0,
+                3;
+                sampling = UniformSampling(),
+                directions = RandomCommonDirection()
+            ),
+            Band(
+                10.0,
+                1e3,
+                4;
+                sampling = LogUniformSampling(),
+                directions = IndependentDirections()
+            ),
+            Band(
+                1e3,
+                2e3,
+                2;
+                sampling = UniformSampling(),
+                directions = FixedDirection(0, 1)
+            ),
+            Band(
+                2e3,
+                3e3,
+                2;
+                sampling = UniformSampling(),
+                directions = RandomCommonDirection(; shared = false)
+            ),
+            Band(
+                3e3,
+                4e3,
+                2;
+                sampling = UniformSampling(),
+                directions = RandomCommonDirection()
+            ),
+        )
+        draw = draw_sinusoids(7, bands...)
+        rng = StableRNG(7)
+        u = [rand(rng, Float64) for _ = 1:(2*13+4+1+1)]
+        u_f = u[1:2:26]
+        u_φ = u[2:2:26]
+        @test frequencies(draw)[1:3] == 1.0 .+ u_f[1:3] .* 9.0
+        @test frequencies(draw)[4:7] == 10.0 .* 100.0 .^ u_f[4:7]
+        @test frequencies(draw)[8:9] == 1e3 .+ u_f[8:9] .* 1e3
+        @test frequencies(draw)[10:11] == 2e3 .+ u_f[10:11] .* 1e3
+        @test phases(draw) == 2π .* u_φ
+        n_x, n_y = directions(draw)
+        @test n_x[4:7] == cos.(2π .* u[27:30])
+        @test n_y[4:7] == sin.(2π .* u[27:30])
+        @test n_x[8:9] == [0.0, 0.0]
+        @test n_y[8:9] == [1.0, 1.0]
+        @test n_x[10:11] == fill(cos(2π * u[31]), 2)
+        @test n_y[10:11] == fill(sin(2π * u[31]), 2)
+        for k in (1, 2, 3, 12, 13)  # the shared axis, drawn last
+            @test (n_x[k], n_y[k]) == (cos(2π * u[32]), sin(2π * u[32]))
+        end
+        @test band_indices(draw) == [1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4, 5, 5]
+        # weights wₖ = 2d/(M_b p_b(fₖ))
+        w = amplitude_weights(draw)
+        @test w[1:3] ≈ fill(2 * 1 * 9.0 / 3, 3) rtol = 1e-15
+        @test w[4:7] ≈ 2 * 2 .* frequencies(draw)[4:7] .* log(100.0) ./ 4 rtol = 1e-15
+        # Frequencies and phases do not depend on the direction rules
+        bands_fixed = (
+            Band(
+                1.0,
+                10.0,
+                3;
+                sampling = UniformSampling(),
+                directions = FixedDirection(1, 0)
+            ),
+            Band(
+                10.0,
+                1e3,
+                4;
+                sampling = LogUniformSampling(),
+                directions = FixedDirection(1, 0)
+            ),
+            Band(
+                1e3,
+                2e3,
+                2;
+                sampling = UniformSampling(),
+                directions = IndependentDirections()
+            ),
+            Band(
+                2e3,
+                3e3,
+                2;
+                sampling = UniformSampling(),
+                directions = RandomCommonDirection()
+            ),
+            Band(
+                3e3,
+                4e3,
+                2;
+                sampling = UniformSampling(),
+                directions = IndependentDirections()
+            ),
+        )
+        draw_fixed = draw_sinusoids(7, bands_fixed...)
+        @test frequencies(draw_fixed) == frequencies(draw)
+        @test phases(draw_fixed) == phases(draw)
+        # The stream of StableRNG is pinned: a change here changes every
+        # ensemble member identified by its seed
+        @test frequencies(
+            draw_sinusoids(1, Band(1.0, 2.0, 1; sampling = UniformSampling()))
+        )[1] == 1.0 + rand(StableRNG(1), Float64)
+        @test rand(StableRNG(1), Float64) == 0.5851946422124186
+    end
+
+    @testset "shared and unshared common directions" begin
+        # One band: both settings consume the same variate at the same place
+        band(shared) = Band(1.0, 50.0, 20; directions = RandomCommonDirection(; shared))
+        @test directions(draw_sinusoids(3, band(true))) ==
+              directions(draw_sinusoids(3, band(false)))
+        two(shared) = (
+            Band(1.0, 10.0, 5; directions = RandomCommonDirection(; shared)),
+            Band(10.0, 100.0, 5; directions = RandomCommonDirection(; shared)),
+        )
+        n_x, n_y = directions(draw_sinusoids(3, two(true)...))
+        @test all(n_x .== n_x[1]) && all(n_y .== n_y[1])
+        n_x, n_y = directions(draw_sinusoids(3, two(false)...))
+        @test all(n_x[1:5] .== n_x[1]) && all(n_x[6:10] .== n_x[6])
+        @test n_x[1] != n_x[6]
+        @test amplitude_dimension(RandomCommonDirection(; shared = false)) == 1
+        @test RandomCommonDirection().shared
+    end
+
+    @testset "any AbstractRNG" begin
+        band = Band(1.0, 2.0, 5)
+        @test frequencies(draw_sinusoids(Xoshiro(3), band)) ==
+              frequencies(draw_sinusoids(Xoshiro(3), band))
+        @test frequencies(draw_sinusoids(Xoshiro(3), band)) !=
+              frequencies(draw_sinusoids(Xoshiro(4), band))
+        @test all(1.0 .<= frequencies(draw_sinusoids(Xoshiro(3), band)) .< 2.0)
+    end
+
+end
+
+
+@testset "realization" begin
+
+    bands = (
+        Band(0.01, 20.0, 300),
+        Band(
+            20.0,
+            30.0,
+            1;
+            sampling = UniformSampling(),
+            directions = RandomCommonDirection()
+        ),
+        Band(30.0, 1e4, 700; directions = FixedDirection(1, 1)),
+    )
+    draw = draw_sinusoids(42, bands...)
+    S = VAN_DENSITY
+    r = NoiseRealization(draw, S)
+
+    @testset "amplitudes" begin
+        @test amplitudes(r) == sqrt.(amplitude_weights(draw) .* S.(frequencies(draw)))
+        @test NoiseRealization(42, S, bands...).A == r.A
+        @test_throws DomainError NoiseRealization(draw, f -> -1.0)
+    end
+
+    @testset "scalar evaluation: allocation-free and type-stable" begin
+        r(0.1)
+        @test (@allocated r(0.1)) == 0
+        @test (@inferred r(0.1)) isa NTuple{3,typeof(r(0.0)[1])}
+        a, u, s = r(0.123)
+        @test a[1] ≈ sum(r.A .* cos.(2π .* draw.f .* 0.123 .+ draw.φ) .* draw.n_x) rtol =
+            1e-12
+        @test u[2] ≈ sum(
+            r.A ./ (2π .* draw.f) .* sin.(2π .* draw.f .* 0.123 .+ draw.φ) .* draw.n_y
+        ) rtol = 1e-12
+    end
+
+    @testset "evaluate! equals the scalar call bitwise" begin
+        tlist = collect(range(0.0, 0.3; length = 1001))
+        a = zeros(2, length(tlist))
+        u = zeros(2, length(tlist))
+        s = zeros(2, length(tlist))
+        evaluate!(a, u, s, r, tlist)
+        @test all(r(tlist[i]) == (a[:, i], u[:, i], s[:, i]) for i in eachindex(tlist))
+        a2 = zeros(2, length(tlist))
+        evaluate!(a2, nothing, nothing, r, tlist)
+        @test a2 == a
+        # views into larger matrices, e.g., concatenated grids of segments
+        big = fill(NaN, 3, 2 * length(tlist))
+        evaluate!(view(big, 2:3, 2:2:size(big, 2)), nothing, nothing, r, tlist)
+        @test big[2:3, 2:2:end] == a
+        @test all(isnan, big[1, :]) && all(isnan, big[2:3, 1:2:end])
+        @test_throws DimensionMismatch evaluate!(zeros(2, 3), nothing, nothing, r, tlist)
+    end
+
+    @testset "u̇ = a and ṡ = u" begin
+        h = 1e-5
+        for t in (0.0, 0.0371, 0.5, 3.2)
+            # fourth-order central differences
+            D(g) = (-g(t + 2h) + 8g(t + h) - 8g(t - h) + g(t - 2h)) / (12h)
+            a, u, _ = r(t)
+            @test D(τ -> r(τ)[2]) ≈ a rtol = 1e-6
+            @test D(τ -> r(τ)[3]) ≈ u rtol = 1e-6
+        end
+    end
+
+    @testset "restriction" begin
+        edges = [0.0, 0.5, 20.0, 25.0, 30.0, 1e3, Inf]
+        parts = [restrict(r, edges[i], edges[i+1]) for i = 1:(length(edges)-1)]
+        @test sum(length(amplitudes(p)) for p in parts) == length(amplitudes(r))
+        for t in (0.0, 0.07, 1.3)
+            total = r(t)
+            summed = reduce((x, y) -> x .+ y, (p(t) for p in parts))
+            for j = 1:3
+                @test summed[j] ≈ total[j] rtol = 1e-10 atol =
+                    1e-12 * maximum(abs, total[j])
+            end
+        end
+        r_line = restrict(r, 20.0, 30.0)
+        @test length(amplitudes(r_line)) == 1
+        @test band_indices(r_line) == [2]
+        @test select_bands(r, 2).A == r_line.A
+        @test band_indices(select_bands(r, 1, 3)) == vcat(fill(1, 300), fill(3, 700))
+        @test restrict(draw, 20.0, 30.0).f == frequencies(r_line)
+        # restriction keeps draws and amplitudes
+        @test frequencies(r_line) == frequencies(r)[301:301]
+        @test amplitudes(r_line) == amplitudes(r)[301:301]
+    end
+
+    @testset "same draw, other densities" begin
+        r_tr = NoiseRealization(draw, translation_density(S))
+        r_full = NoiseRealization(draw, full_density(S))
+        @test frequencies(r_tr) == frequencies(r_full) == frequencies(r)
+        @test phases(r_tr) == phases(r)
+        @test directions(r_tr) == directions(r)
+        for t in (0.0, 0.25, 2.0)
+            for j = 1:3
+                @test r(t)[j] .+ r_tr(t)[j] ≈ r_full(t)[j] rtol = 1e-10
+            end
+        end
+        @test amplitudes(r) .+ amplitudes(r_tr) ≈ amplitudes(r_full) rtol = 1e-14
+    end
+
+    @testset "mean square" begin
+        C = mean_square(r)
+        @test C[1, 2] == C[2, 1]
+        @test C[1, 1] + C[2, 2] ≈ sum(abs2, r.A) / 2
+        r_x =
+            NoiseRealization(1, S, Band(1.0, 100.0, 50; directions = FixedDirection(1, 0)))
+        @test mean_square(r_x)[2, 2] == 0.0
+    end
+
+end

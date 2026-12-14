@@ -1,27 +1,24 @@
 module NoiseTAI
 
-include("ran2.jl")
-export Ran2State, ran2!
-
 include("psd.jl")
-export PSDData, rms
+export SpectralDensity, PSDData, psd_envelope
 
-include("waveform.jl")
-export AccelerationTrace, AccelerationSpectrum
-export resample_acceleration_trace
+include("isolators.jl")
+export Isolator, HystereticIsolator, ViscousIsolator, TransferFunction
+export transmissibility, power_transfer
 
-include("analysis.jl")
-export check_acceleration_trace, check_acceleration_spectrum
+include("density.jl")
+export ContinuedPSD, ModelDensity, deformation_share
+export full_density, translation_density, deformation_density
+export rms_acceleration, rms_displacement
 
-include("io.jl")
-export write_acceleration_trace, write_acceleration_spectrum
+include("sampling.jl")
+export SamplingDensity, UniformSampling, LogUniformSampling
+export DirectionRule, IndependentDirections, RandomCommonDirection, FixedDirection
+export amplitude_dimension, Band, SinusoidDraw, draw_sinusoids, amplitude_weights
+export frequencies, phases, directions, band_indices, restrict, select_bands
 
-include("main.jl")
-export main
+include("realization.jl")
+export NoiseRealization, evaluate!, amplitudes, mean_square
 
-end
-
-
-if abspath(PROGRAM_FILE) == @__FILE__
-    NoiseTAI.main()
 end
