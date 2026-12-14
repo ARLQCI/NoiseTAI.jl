@@ -5,7 +5,7 @@
 [![CI](https://github.com/ARLQCI/NoiseTAI.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/ARLQCI/NoiseTAI.jl/actions/workflows/CI.yml)
 [![Coverage](https://codecov.io/github/ARLQCI/NoiseTAI.jl/branch/master/graph/badge.svg)](https://app.codecov.io/github/ARLQCI/NoiseTAI.jl)
 
-Generate planar acceleration noise with a prescribed [power spectral density (PSD)](https://en.wikipedia.org/wiki/Spectral_density) for simulations of atom interferometers aboard moving platforms. The package builds the density from measured vibration spectra, an isolator, and the share of the motion that deforms the platform. It draws realizations of the noise as sums of random sinusoids, which can be evaluated at any time inside a propagator. All quantities are in SI units.
+Generate planar acceleration noise with a prescribed [power spectral density (PSD)](https://en.wikipedia.org/wiki/Spectral_density) for simulations of atom interferometers aboard moving platforms. The package builds the density from measured vibration spectra, an isolator, and the share of the motion that deforms the platform. It draws realizations of the noise as sums of random sinusoids, which can be evaluated at any time inside a propagator, and checks an ensemble of realizations against the density. All quantities are in SI units.
 
 ## Installation
 
