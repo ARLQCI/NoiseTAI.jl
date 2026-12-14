@@ -3,30 +3,34 @@ using Statistics: mean, std
 
 
 @doc raw"""
-Hann window of length ``N``.
+Hann window of length ``N``, a smooth taper for the ends of a trace.
 
 ```julia
 w = NoiseTAI.hann_window(N)
 ```
-returns the ``N`` values
+returns a vector with the ``N`` values
 
 ```math
 w_n = \frac{1 - \cos(2\pi n/N)}{2}, \qquad n = 0, \dots, N - 1.
 ```
 
+Multiplying a trace by the window before a Fourier transform keeps the power of
+a strong peak from spreading over all frequencies ([leakage](https://en.wikipedia.org/wiki/Spectral_leakage)).
 """
 hann_window(N::Integer) = [0.5 * (1 - cos(2π * n / N)) for n = 0:(N-1)]
 
 
 @doc raw"""
-One-sided frequencies of the discrete Fourier transform of a record.
+Frequencies of the discrete Fourier transform of a trace, without the negative ones.
 
 ```julia
 f_grid = NoiseTAI.fourier_frequencies(N, dt)
 ```
-returns the ``\lfloor N/2 \rfloor + 1`` non-negative frequencies
-``k/(N \Delta t)`` in Hz of a record of ``N`` = `N` samples with spacing
-``\Delta t`` = `dt` (s), the axis of [`NoiseTAI.periodogram`](@ref).
+returns a vector of the ``\lfloor N/2 \rfloor + 1`` frequencies
+``0, 1/(N \Delta t), 2/(N \Delta t), \dots`` in Hz for a trace of ``N`` = `N`
+samples with the time step ``\Delta t`` = `dt` (s). The spacing
+``1/(N \Delta t)`` is the frequency resolution of the trace. The frequencies
+belong to the values returned by [`NoiseTAI.periodogram`](@ref).
 """
 fourier_frequencies(N::Integer, dt::Real) = collect(rfftfreq(N, 1 / dt))
 
@@ -41,24 +45,27 @@ end
 
 
 @doc raw"""
-One-sided Hann-windowed periodogram of a record.
+Estimate of the one-sided PSD of a trace from its Fourier transform.
 
 ```julia
 P = NoiseTAI.periodogram(x; dt)
 ```
-multiplies the samples `x`, taken on a uniform time grid with spacing
-``\Delta t`` = `dt` (s), by the [`Hann window`](@ref NoiseTAI.hann_window)
-``w_n``, takes the discrete Fourier transform ``X`` of the windowed record, and
-returns the one-sided density
+takes the vector `x` of ``N`` real samples with the uniform time step
+``\Delta t`` = `dt` (s), multiplies it by the
+[`Hann window`](@ref NoiseTAI.hann_window) ``w_n``, and returns the [periodogram](https://en.wikipedia.org/wiki/Periodogram)
 
 ```math
-P = \frac{2 |X|^2}{\sum_n w_n^2 / \Delta t}
+P = \frac{2 |X|^2}{\sum_n w_n^2 / \Delta t},
 ```
 
-on the frequencies [`NoiseTAI.fourier_frequencies`](@ref), in units²/Hz
-(without the factor 2 at zero frequency and at the Nyquist frequency). The
-periodogram estimates the one-sided PSD of the process of which `x` is one
-realization; ``\int P df`` approximates the mean square of `x`.
+where ``X`` is the discrete Fourier transform of the product. The result is a
+vector on the frequencies [`NoiseTAI.fourier_frequencies`](@ref)`(N, dt)`, in the
+square of the unit of `x` per Hz. At zero frequency and at the highest frequency
+``1/(2\Delta t)`` (if ``N`` is even), there is no factor 2.
+
+The integral of ``P`` over the frequency approximates the mean square of `x`. The
+periodogram of a single trace scatters strongly around the PSD; average it over
+many realizations, as [`ensemble_psd`](@ref) does.
 """
 function periodogram(x::AbstractVector{<:Real}; dt::Real)
     N = length(x)
@@ -69,22 +76,25 @@ end
 
 
 @doc raw"""
-One-sided Hann-windowed cross-periodogram of two records.
+Estimate of the one-sided cross-spectral density of two traces.
 
 ```julia
 P_xy = NoiseTAI.cross_periodogram(x, y; dt)
 ```
-returns
+takes two vectors `x` and `y` of ``N`` real samples each, with the uniform time
+step ``\Delta t`` = `dt` (s), and returns
 
 ```math
-P_{xy} = \frac{2 X^* Y}{\sum_n w_n^2 / \Delta t}
+P_{xy} = \frac{2 X^* Y}{\sum_n w_n^2 / \Delta t},
 ```
 
-on the frequencies [`NoiseTAI.fourier_frequencies`](@ref), with ``X`` and ``Y``
-the transforms of the Hann-windowed records `x` and `y`. This is the estimate
-of the one-sided cross-spectral density
-``S_{xy}(f) = (2/T) \langle X^*(f) Y(f) \rangle`` (complex, units²/Hz). For
-`y = x`, it equals [`NoiseTAI.periodogram`](@ref).
+where ``X`` and ``Y`` are the discrete Fourier transforms of `x` and `y`
+multiplied by the [`Hann window`](@ref NoiseTAI.hann_window) ``w_n``. The result
+is a complex vector on the same frequencies as for
+[`NoiseTAI.periodogram`](@ref), which it equals for `y = x`.
+
+Averaged over many realizations, ``P_{xy}`` measures how far the two signals are
+correlated at each frequency. It averages to zero for independent signals.
 """
 function cross_periodogram(x::AbstractVector{<:Real}, y::AbstractVector{<:Real}; dt::Real)
     N = length(x)
@@ -98,16 +108,20 @@ end
 
 
 """
-Logarithmic frequency bins that contain at least one Fourier frequency.
+Frequency bins of equal width on a logarithmic axis.
 
 ```julia
 bins = NoiseTAI.log_bins(f_grid; f_min, f_max, n_bins=50)
 ```
-divides the range from `f_min` to `f_max` into `n_bins` intervals of equal
-logarithmic width and keeps those that contain at least one frequency of
-`f_grid` (lower edge included, upper edge excluded). Returns a named tuple with
-the fields `lo` and `hi` (edges, Hz), `f` (geometric midpoints, Hz), and `idx`
-(for each bin, the indices into `f_grid` that fall into it).
+divides the range from `f_min` to `f_max` (Hz) into `n_bins` intervals of equal
+logarithmic width and keeps those that contain at least one frequency of the
+vector `f_grid`, typically from [`NoiseTAI.fourier_frequencies`](@ref). The result
+can therefore have fewer than `n_bins` bins. A bin includes its lower edge, but
+not its upper edge.
+
+Returns a named tuple of vectors with one entry per bin: `lo` and `hi`, the
+edges (Hz); `f`, the geometric mean of the edges (Hz); and `idx`, the vector of
+the indices into `f_grid` that fall into the bin.
 """
 function log_bins(
     f_grid::AbstractVector{<:Real};
@@ -135,62 +149,76 @@ Average a periodogram over frequency bins.
 ```julia
 P̄ = NoiseTAI.binned(P, bins)
 ```
-returns, for each bin of [`NoiseTAI.log_bins`](@ref), the mean of the values of
-`P` (one per Fourier frequency) that fall into it.
+takes a vector `P` with one value for each Fourier frequency, e.g., from
+[`NoiseTAI.expected_periodogram`](@ref), and the `bins` for the same Fourier
+frequencies, from [`NoiseTAI.log_bins`](@ref) or the field `bins` of an
+[`EnsemblePSD`](@ref). Returns a vector with the mean of `P` in each bin.
 """
 binned(P::AbstractVector, bins) = [mean(@view P[sel]) for sel in bins.idx]
 
 
 """
-Average a density over the same bins as a periodogram.
+Average a density over frequency bins.
 
 ```julia
 S̄ = NoiseTAI.binned_reference(S, bins; sub=200)
 ```
-samples the density `S(f)` at `sub` evenly spaced points across each bin of
-[`NoiseTAI.log_bins`](@ref) and returns their means, the counterpart of
-[`NoiseTAI.binned`](@ref) for a density known at all frequencies. It ignores the
-finite resolution of the record; see [`NoiseTAI.expected_periodogram`](@ref)
-for the exact expectation.
+returns a vector with the mean of the density `S`, a callable `S(f)`, in each of
+the `bins` from [`NoiseTAI.log_bins`](@ref), computed from `sub` evenly spaced
+frequencies across the bin.
+
+The result does not account for the finite duration and time step of a trace. To
+check an estimate from [`ensemble_psd`](@ref), use
+[`NoiseTAI.expected_periodogram`](@ref) instead.
 """
 binned_reference(S, bins; sub::Integer = 200) =
     [mean(S.(range(bins.lo[i], bins.hi[i]; length = sub))) for i in eachindex(bins.lo)]
 
 
 @doc raw"""
-Expected Hann-windowed periodogram of a record with a given density.
+Exact average of the periodogram over an infinite ensemble of traces.
 
 ```julia
 P = NoiseTAI.expected_periodogram(S, N, dt; f_min, f_max, oversampling=32)
 ```
-returns the expectation of [`NoiseTAI.periodogram`](@ref) for records of `N`
-samples with spacing `dt` (s) of a stationary process with the one-sided density
-``S(f)`` from `f_min` to `f_max` and zero outside, on the frequencies
-[`NoiseTAI.fourier_frequencies`](@ref). This is the density convolved with the
-squared transform of the window, including the leakage from steep parts of the
-density, the finite resolution ``1/(N \Delta t)``, and aliasing from above the
-Nyquist frequency. It is the reference to compare an ensemble estimate against.
-Because of these three effects, it can differ strongly from the density averaged
-over the same bins ([`NoiseTAI.binned_reference`](@ref)) where the density
-changes by orders of magnitude within a few resolution widths or extends past
-the Nyquist frequency. For the deformation density of the van spectrum in
-`data/platforms` (``f_{\rm el}`` = 22 Hz) behind an elastomer mount (``f_0`` =
-12 Hz, ``\zeta = 0.5``), on 0.01 to ``10^4`` Hz, with ``N = 1024`` and
-``\Delta t`` = 1/2048 s (a resolution of 2 Hz), the two differ by a factor of up
-to 2.4 below 10 Hz and by 73% near 900 Hz, and agree within 7% between 20 and
-400 Hz. The expectation holds for the ensemble of [`NoiseRealization`](@ref)s on
-the band from `f_min` to `f_max` for any number of sinusoids and any sampling
-density.
+returns the expectation value of [`NoiseTAI.periodogram`](@ref) for traces of `N`
+samples with the time step `dt` (s). The traces are noise with the one-sided
+density `S`, a callable `S(f)`, between the frequencies `f_min` and `f_max` (Hz),
+and no noise outside. The result is a vector on the frequencies
+[`NoiseTAI.fourier_frequencies`](@ref)`(N, dt)`.
 
-The convolution is evaluated on a frequency grid `oversampling` times finer
-than the Fourier grid. The density is integrated over each cell by four-point
-Gauss–Legendre quadrature, and the mass of each cell is split between its two
-nearest grid points so that its first moment is kept. Within the band, the
-relative error is of the order of ``1/L^2`` near steep features and band
-edges, with ``L`` = `oversampling`, and far smaller elsewhere
-(``2 \times 10^{-4}`` at most and ``5 \times 10^{-9}`` typically for the van
-density with the default). Values below about ``10^{-14}`` of the maximum
-are at the round-off floor of the convolution.
+Compare the result of [`ensemble_psd`](@ref) with this expectation rather than
+with the density itself, because the periodogram of a finite trace differs from
+the density in three ways:
+
+* A trace of the duration ``N \Delta t`` cannot resolve frequencies closer than
+  about ``1/(N \Delta t)``, which smooths the density over that width.
+* A small part of the power at a strong peak appears at distant frequencies
+  ([leakage](https://en.wikipedia.org/wiki/Spectral_leakage)).
+* A vibration above ``1/(2\Delta t)``, the [Nyquist frequency](https://en.wikipedia.org/wiki/Nyquist_frequency), looks the same on
+  the time grid as one below, and its power appears there ([aliasing](https://en.wikipedia.org/wiki/Aliasing)).
+
+The difference is large where the density is steep on the scale of
+``1/(N \Delta t)`` and near the Nyquist frequency. For example, take the
+deformation density of the van in `data/platforms` (``f_{\rm el}`` = 22 Hz) behind
+an elastomer mount (``f_0`` = 12 Hz, ``\zeta = 0.5``) from 0.01 to ``10^4`` Hz,
+with ``N = 1024`` and ``\Delta t`` = 1/2048 s, a resolution of 2 Hz. Averaged over
+30 logarithmic bins from 2 to 1000 Hz, the expected periodogram is up to 2.4 times
+the density below 10 Hz and 1.7 times the density near 900 Hz, and the two agree
+within about 7% between 20 and 400 Hz.
+
+The expectation holds for the x and y components of [`NoiseRealization`](@ref)s
+with [`IndependentDirections`](@ref) on the band from `f_min` to `f_max`, for any
+number of sinusoids and any sampling density. For the other directions, multiply
+it by the factors given for [`ensemble_psd`](@ref).
+
+The result is the convolution of the density with the squared Fourier transform
+of the window, evaluated on a frequency grid with the spacing
+``1/(L N \Delta t)``, where ``L`` = `oversampling`. The relative error between
+`f_min` and `f_max` is of the order of ``1/L^2`` near steep features and the
+edges of the band, and far smaller elsewhere (at most ``2 \times 10^{-4}`` and
+typically ``5 \times 10^{-9}`` for the example above). Values below about
+``10^{-14}`` of the maximum are lost in rounding errors.
 """
 function expected_periodogram(
     S,
@@ -249,28 +277,28 @@ end
 
 
 @doc raw"""
-Spectral densities of an ensemble of realizations, averaged over log bins.
+Estimate of the PSD of an ensemble of realizations, with error bars.
 
 ```julia
 estimate = ensemble_psd(realizations, tlist; f_min, f_max, n_bins=50)
 ```
-evaluates each [`NoiseRealization`](@ref) on the uniform time grid `tlist`
-(s), takes the Hann-windowed (cross-)periodograms of its acceleration
-components, see [`NoiseTAI.periodogram`](@ref), and averages them over the
-realizations and over the logarithmic bins of [`NoiseTAI.log_bins`](@ref) from
-`f_min` to `f_max`. This is the measurement of a spectral density applied to the
-model, with the duration of `tlist` as the segment. The error bars are the
-standard errors of the bin means over the realizations, valid for any sampling
-density. Compare with [`NoiseTAI.expected_periodogram`](@ref) (binned with
-[`NoiseTAI.binned`](@ref)) or with [`NoiseTAI.binned_reference`](@ref), times
-the cross-spectral factors of the direction rule: ``S_{ij} = \delta_{ij} S``
-for [`IndependentDirections`](@ref), ``n_i n_j S`` for
-[`FixedDirection`](@ref), and ``\delta_{ij} S/2`` for
-[`RandomCommonDirection`](@ref).
+takes a vector of [`NoiseRealization`](@ref)s and evaluates the acceleration of
+each on the uniform time grid `tlist` (s). It computes the
+[`NoiseTAI.periodogram`](@ref) of the x and y components and their
+[`NoiseTAI.cross_periodogram`](@ref), and averages them over the realizations and
+over the `n_bins` frequency bins of [`NoiseTAI.log_bins`](@ref) from `f_min` to
+`f_max` (Hz), without the bins that contain no Fourier frequency.
 
-# Returns
+Returns an [`EnsemblePSD`](@ref) with the averages and their [standard errors](https://en.wikipedia.org/wiki/Standard_error),
+which follow from the scatter between the realizations.
 
-An [`EnsemblePSD`](@ref).
+To check the ensemble, compare the averages with
+[`NoiseTAI.expected_periodogram`](@ref) for the density `S`, averaged over the
+same bins with [`NoiseTAI.binned`](@ref). The PSDs ``S_{xx}`` and ``S_{yy}`` of the
+two components and their [cross-spectral density](https://en.wikipedia.org/wiki/Spectral_density#Cross-spectral_density) ``S_{xy}`` depend on the
+directions of the sinusoids: ``S_{ij} = \delta_{ij} S`` for
+[`IndependentDirections`](@ref), ``n_i n_j S`` for the [`FixedDirection`](@ref)
+``\vec{n}``, and ``\delta_{ij} S/2`` for [`RandomCommonDirection`](@ref).
 """
 function ensemble_psd(
     realizations::AbstractVector{NoiseRealization},
@@ -335,23 +363,25 @@ end
 
 
 """
-Binned ensemble estimate of the spectral densities, returned by `ensemble_psd`.
+Estimate of the PSD of an ensemble, with error bars.
 
-```julia
-estimate = ensemble_psd(realizations, tlist; f_min, f_max)
-```
+The function [`ensemble_psd`](@ref) returns an object of this type, with the
+averages over the ensemble for the x and y components of the acceleration.
 
 # Fields
-- `f`, `lo`, `hi`: geometric midpoints and edges of the bins (Hz)
+- `f`, `lo`, `hi`: centers (geometric means of the edges) and edges of the
+  frequency bins (Hz)
 - `n_grid`: number of Fourier frequencies in each bin
-- `S_xx`, `S_yy`: binned ensemble means of the periodograms of ``a_x`` and ``a_y``
+- `S_xx`, `S_yy`, `S_xy`: PSDs of the two components and their (complex)
+  cross-spectral density, averaged over the realizations and over each bin
   ((m/s²)²/Hz)
-- `S_xy`: binned ensemble mean of the cross-periodogram (complex)
-- `σ_xx`, `σ_yy`, `σ_xy_re`, `σ_xy_im`: standard errors of these means over the
-  realizations (of the real and imaginary parts for `S_xy`)
-- `n_realizations`, `N`, `dt`: size of the ensemble and of the records
-- `f_grid`, `P_xx`, `P_yy`, `P_xy`: the Fourier frequencies and the unbinned
-  ensemble means
+- `σ_xx`, `σ_yy`, `σ_xy_re`, `σ_xy_im`: standard errors of `S_xx`, of `S_yy`, and
+  of the real and imaginary parts of `S_xy` (`NaN` for a single realization)
+- `n_realizations`: number of realizations
+- `N`, `dt`: number of times and time step (s) of each trace
+- `f_grid`: Fourier frequencies (Hz)
+- `P_xx`, `P_yy`, `P_xy`: averages over the realizations at each Fourier
+  frequency, without bins
 - `bins`: the bins, as returned by [`NoiseTAI.log_bins`](@ref)
 """
 struct EnsemblePSD{B}

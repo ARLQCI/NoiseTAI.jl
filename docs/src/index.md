@@ -14,23 +14,19 @@ version_badge = "![v$VERSION](https://img.shields.io/badge/version-v$(replace("$
 Markdown.parse("$github_badge $version_badge")
 ```
 
-Documentation for [NoiseTAI](https://github.com/ARLQCI/NoiseTAI.jl).
+The NoiseTAI package generates random acceleration noise for simulations of [atom interferometers](https://en.wikipedia.org/wiki/Atom_interferometer) and other sensors aboard moving platforms, such as a van, a ship, an aircraft, or a space station. The noise has an x and a y component in a plane, and it follows a given [power spectral density](https://en.wikipedia.org/wiki/Spectral_density) (PSD), the distribution of the mean-square acceleration over frequency. The package builds this density from measured vibration spectra. From the density, it draws random samples of the noise as sums of sinusoids. Each sample, called a realization, gives the acceleration, velocity, and displacement at any time, so that a simulation of the dynamics can evaluate the noise at its own time steps. The package can also check that an ensemble of realizations reproduces the density.
 
-## Overview
+The name refers to the tractor atom interferometer (TAI). The package only generates the noise; it does not simulate an interferometer.
 
-`NoiseTAI` generates synthetic random vibration time series with a prescribed
-acceleration [Power Spectral Density
-(PSD)](https://en.wikipedia.org/wiki/Spectral_density), for use in Trapped
-Atom Interferometer (TAI) noise simulations.
+The [Overview](overview.md) gives the formulas of the noise model and explains how the parts of the package fit together. The [How-to guides](howto.md) show the code for common tasks, with the example spectra in the `data/platforms` folder of the repository, and the [API](api.md) page documents every function.
 
-The primary workflow is:
+## Installation
 
-1. Load a measured or analytically defined target PSD from a two-column ASCII
-   file via [`PSDData`](@ref).
-2. Generate a matching random waveform by superimposing `M` random sinusoids
-   with physically derived amplitudes Aₖ = √(2·S(fₖ)·Δf/M) via
-   [`AccelerationTrace`](@ref), optionally rescaled to a desired target RMS
-   acceleration.
-5. Write time-trace and spectrum files for use in physics simulations via
-   [`write_acceleration_trace`](@ref) and
-   [`write_acceleration_spectrum`](@ref).
+```julia
+using Pkg
+Pkg.add(url="https://github.com/ARLQCI/NoiseTAI.jl")
+```
+
+## Units
+
+All quantities are in SI units, as input and as output: frequencies in Hz, spectral densities in (m/s²)²/Hz, times in s, accelerations in m/s², velocities in m/s, and displacements in m. To read a measured spectrum in other units, such as g²/Hz, pass the keyword `acceleration_unit` to [`PSDData`](@ref).

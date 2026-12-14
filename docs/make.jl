@@ -11,7 +11,12 @@ GITHUB = "https://github.com/ARLQCI/NoiseTAI.jl"
 
 println("Starting makedocs")
 
-PAGES = ["Home" => "index.md", "API" => "api.md"]
+PAGES = [
+    "Home" => "index.md",
+    "Overview" => "overview.md",
+    "How-to guides" => "howto.md",
+    "API" => "api.md",
+]
 
 makedocs(;
     authors = AUTHORS,
@@ -20,6 +25,7 @@ makedocs(;
         prettyurls = true,
         canonical = "https://ARLQCI.github.io/NoiseTAI.jl",
         edit_link = "master",
+        size_threshold_warn = 150 * 1024,  # bytes; the API page is about 100 KiB
         footer = "[$NAME.jl]($GITHUB) v$VERSION docs powered by [Documenter.jl](https://github.com/JuliaDocs/Documenter.jl).",
         assets = String[],
     ),

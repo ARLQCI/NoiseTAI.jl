@@ -2,37 +2,32 @@ using QuadGK: quadgk
 
 
 @doc raw"""
-Estimated density below the measured range: the rigid-body motion of a platform.
+Estimated density below the measured range, from the slow motion of the platform.
 
 ```julia
-S = low_continuation(f, f_e, S_e, f_rb, σ_rb)
+S = NoiseTAI.low_continuation(f, f_e, S_e, f_rb, σ_rb)
 ```
-evaluates the continuation of a measured density, with the value ``S_e`` =
-`S_e` at its lower edge ``f_e`` = `f_e`, toward ``f = 0``,
+returns the density ``S(f) = 2 S_{\rm rb} x^2/(1 + x^{2 + \xi})`` in (m/s²)²/Hz at
+the frequency `f` (Hz), with ``x = f/f_{\rm rb}`` and
+``S_{\rm rb} = \sigma_{\rm rb}^2/f_{\rm rb}``. The frequency ``f_{\rm rb}`` =
+`f_rb` (Hz) of the rigid-body motion and its rms acceleration ``\sigma_{\rm rb}``
+= `σ_rb` (m/s²) near ``f_{\rm rb}`` set the density ``S(f_{\rm rb}) = S_{\rm rb}``.
+The exponent ``\xi`` is solved so that ``S(f_e) = S_e`` at the lower edge
+``f_e`` = `f_e` (Hz) of the measured range, where the measured density is
+``S_e`` = `S_e` ((m/s²)²/Hz). Above ``f_{\rm rb}``, the density falls as
+``f^{-\xi}``, and below, as ``f^2``, so that the density ``S(f)/(2\pi f)^2`` of the
+velocity stays finite toward ``f = 0``.
 
-```math
-S(f) = \frac{2 S_{\rm rb} x^2}{1 + x^{2 + \xi}},
-\qquad
-x = \frac{f}{f_{\rm rb}},
-\qquad
-S_{\rm rb} = \frac{\sigma_{\rm rb}^2}{f_{\rm rb}}.
-```
-
-The frequency ``f_{\rm rb}`` = `f_rb` (Hz) and the rms acceleration
-``\sigma_{\rm rb}`` = `σ_rb` (m/s²) of the rigid-body motion near
-``f_{\rm rb}`` set the density ``S(f_{\rm rb}) = S_{\rm rb}`` there. Below
-``f_{\rm rb}``, the density falls as ``f^2`` (a bounded velocity), and above it
-as ``f^{-\xi}``, with the exponent ``\xi`` solved so that ``S(f_e) = S_e``.
 Throws an `ArgumentError` if no such ``\xi`` exists, i.e., if
 ``2 S_{\rm rb} x_e^2 / S_e \le 1`` with ``x_e = f_e/f_{\rm rb}``, or if
 ``f_{\rm rb} \ge f_e``.
 
-The continuation from 0 to ``2 f_{\rm rb}`` holds roughly ``\sigma_{\rm rb}^2``
-(between ``0.8 \sigma_{\rm rb}^2`` and ``1.6 \sigma_{\rm rb}^2`` for
-``0.6 \le \xi \le 6``). The continuation as a whole, up to ``f_e``, can hold
-more when it falls slowly above ``f_{\rm rb}``: for the DC-8, with
-``\sigma_{\rm rb}`` = 0.05 m/s² and ``\xi \approx 0.6`` up to ``f_e`` = 5.2 Hz,
-it holds 0.17 m/s² rms.
+The mean square acceleration between 0 and ``2 f_{\rm rb}`` is close to
+``\sigma_{\rm rb}^2`` (between ``0.8 \sigma_{\rm rb}^2`` and
+``1.6 \sigma_{\rm rb}^2`` for ``0.6 \le \xi \le 6``). Up to ``f_e``, it can be
+much larger if the density falls slowly above ``f_{\rm rb}``: for the DC-8
+spectrum in `data/platforms`, with ``\sigma_{\rm rb}`` = 0.05 m/s² and
+``\xi \approx 0.6``, the rms acceleration up to ``f_e`` = 5.2 Hz is 0.17 m/s².
 """
 function low_continuation(f, f_e, S_e, f_rb, σ_rb)
     S_rb, ξ = _low_continuation_parameters(f_e, S_e, f_rb, σ_rb)
@@ -72,16 +67,20 @@ end
 
 
 @doc raw"""
-Exponent of the power law fitted to the upper decade of a tabulated density.
+Exponent of the power law that continues a measured density above its range.
 
 ```julia
-b = upper_slope(f, S)
+b = NoiseTAI.upper_slope(f, S)
 ```
-returns the least-squares slope of ``\log S`` against ``\log f`` over the
-samples with ``f \ge f_{\max}/10``, where ``f_{\max}`` = `f[end]`, clamped to
-``b \le 0``: a density that rises toward its upper edge is continued flat. The
-result depends on the samples within the decade, e.g., on how many densities
-entered a [`psd_envelope`](@ref).
+takes the vectors of the sample frequencies `f` (Hz, ascending) and of the
+densities `S` ((m/s²)²/Hz) and fits a power law ``S \propto f^b`` to the samples
+in the highest decade, ``f \ge f_{\max}/10`` with ``f_{\max}`` = `f[end]` (a
+least-squares fit of ``\log S`` against ``\log f``). It returns ``b``, or 0 if
+the fitted exponent is positive: a density that rises toward its upper edge is
+continued as a constant.
+
+All samples have the same weight in the fit, so the result for a
+[`psd_envelope`](@ref) also depends on how many spectra it combines.
 """
 function upper_slope(f, S)
     sel = f .>= last(f) / 10
@@ -98,33 +97,48 @@ Measured density continued below and above its range, defined for all ``f > 0``.
 ```julia
 S_PSD = ContinuedPSD(psd; f_rb, σ_rb)
 ```
-wraps the tabulated [`PSDData`](@ref) `psd`. Within the tabulated range, from
-`psd.f_min` to `psd.f_max`, `S_PSD(f)` is `psd(f)`. Below `psd.f_min`, it is the
-[`low_continuation`](@ref) of the rigid-body motion with the frequency `f_rb`
-(Hz) and the rms acceleration `σ_rb` (m/s²) near `f_rb`, which meets the first
-sample. Above `psd.f_max`, it is the power law
+wraps the measured [`PSDData`](@ref) `psd`. The call `S_PSD(f)` returns the
+density in (m/s²)²/Hz at any frequency `f` > 0 in Hz:
 
-```math
-S(f) = S_{\max} \left(\frac{f}{f_{\max}}\right)^b
-```
+* Within the measured range, from `psd.f_min` to `psd.f_max`, it is `psd(f)`.
+* Below `psd.f_min`, the platform moves as a whole, as a [rigid body](https://en.wikipedia.org/wiki/Rigid_body). The density
+  of this motion follows from an estimate of its frequency ``f_{\rm rb}`` =
+  `f_rb` (Hz) and of its rms acceleration ``\sigma_{\rm rb}`` = `σ_rb` (m/s²)
+  near that frequency,
 
-through the last sample ``(f_{\max}, S_{\max})``, with the slope ``b`` =
-[`upper_slope`](@ref)`(psd.f, psd.S)` from a least-squares fit to the samples in
-the upper decade (``b = 0``, flat, where the fitted slope is positive).
+  ```math
+  S(f) = \frac{2 S_{\rm rb} x^2}{1 + x^{2 + \xi}},
+  \qquad
+  x = \frac{f}{f_{\rm rb}},
+  \qquad
+  S_{\rm rb} = \frac{\sigma_{\rm rb}^2}{f_{\rm rb}},
+  ```
 
-For ``b \ge -1`` (in particular ``b = 0``, the flat continuation of a density
-that rises toward its upper edge, as for the ISS), the mean square
-``\int S(f) df`` grows without bound with the upper end of the band, which must
-then be chosen explicitly.
+  with the exponent ``\xi`` solved so that the density meets the first sample
+  (see [`NoiseTAI.low_continuation`](@ref low_continuation)).
+* Above `psd.f_max`, it is the power law
+
+  ```math
+  S(f) = S_{\max} \left(\frac{f}{f_{\max}}\right)^b
+  ```
+
+  through the last sample ``(f_{\max}, S_{\max})``, with the exponent ``b`` from
+  a fit to the samples in the highest decade, or the constant ``S_{\max}``
+  (``b = 0``) if the measured density rises there (see
+  [`NoiseTAI.upper_slope`](@ref upper_slope)).
+
+For ``b \ge -1``, the mean square ``\int S(f) df`` grows without bound with the
+upper end of the frequency band. Choose that end explicitly in this case, e.g.,
+for the ISS spectrum in `data/platforms`, which continues as a constant.
 
 # Fields
-- `psd`: the measured density
+- `psd`: the measured density, a [`PSDData`](@ref)
 - `f_rb`, `σ_rb`: frequency (Hz) and rms acceleration near `f_rb` (m/s²) of the
   rigid-body motion
-- `S_rb`: density ``S_{\rm rb} = \sigma_{\rm rb}^2/f_{\rm rb}`` of the
-  rigid-body motion at `f_rb` ((m/s²)²/Hz)
-- `ξ`: exponent ``\xi`` of the low continuation above `f_rb`
-- `upper_slope`: exponent ``b`` of the continuation above `psd.f_max`
+- `S_rb`: density ``S_{\rm rb}`` of the rigid-body motion at `f_rb`
+  ((m/s²)²/Hz)
+- `ξ`: exponent ``\xi`` of the density below the measured range
+- `upper_slope`: exponent ``b`` of the power law above `psd.f_max`
 """
 struct ContinuedPSD{P<:PSDData} <: SpectralDensity
     psd::P
@@ -170,27 +184,29 @@ end
 
 
 @doc raw"""
-Deformation share ``\alpha_{\rm el}(f)`` of the amplitude.
+Share ``\alpha_{\rm el}(f)`` of the vibration amplitude that deforms the platform.
 
 ```julia
 α_el = deformation_share(f, f_el)
 ```
-returns the share
+returns
 
 ```math
 \alpha_{\rm el}(f) = \frac{f^2}{\sqrt{f^4 + f_{\rm el}^4}}
 ```
 
-of the amplitude of a sinusoid at the frequency `f` that deforms the platform,
-for the lowest elastic mode ``f_{\rm el}`` = `f_el` (Hz). A sinusoid of
-amplitude ``A`` splits into a deformation ``\alpha_{\rm el} A`` and a
-translation ``(1 - \alpha_{\rm el}) A`` with the same phase. The deformation
-density is ``\alpha_{\rm el}^2`` times the full density, a second-order
-high-pass without a resonance, and the translation density is
-``(1 - \alpha_{\rm el})^2`` times the full density. The two densities do not add
-to the full one: ``\alpha_{\rm el}^2 + (1 - \alpha_{\rm el})^2 < 1`` between the
-limits, the difference being the correlation of the two parts. With
-`f_el = 0`, returns 1.
+for the frequency `f` (Hz) and the lowest [elastic mode](https://en.wikipedia.org/wiki/Normal_mode) ``f_{\rm el}`` = `f_el`
+(Hz) of the platform, the lowest frequency at which its structure vibrates by
+bending or stretching. Vibration far below ``f_{\rm el}`` moves the platform as a
+rigid body (``\alpha_{\rm el} \to 0``), and vibration far above deforms it
+(``\alpha_{\rm el} \to 1``). With `f_el = 0`, the function returns 1.
+
+A sinusoid of amplitude ``A`` splits into a deformation ``\alpha_{\rm el} A`` and
+a translation of the whole platform ``(1 - \alpha_{\rm el}) A`` with the same
+phase. A density is proportional to the square of the amplitude, so the density
+of the deformation is ``\alpha_{\rm el}^2`` times the full density, and that of
+the translation ``(1 - \alpha_{\rm el})^2`` times the full density. These two do
+not add up to the full density, since the amplitudes add, not their squares.
 """
 function deformation_share(f::Real, f_el::Real)
     f_el == 0 && return one(float(f))
@@ -205,39 +221,48 @@ Input density of the noise model, ``S(f) = F(f) \alpha_{\rm el}^2(f) S_{\rm PSD}
 ```julia
 S = ModelDensity(S_PSD; isolator=nothing, f_el=nothing)
 ```
-composes the platform density ``S_{\rm PSD}`` = `S_PSD` (any density defined
-for ``f > 0``, typically a [`ContinuedPSD`](@ref)) with the power transfer
-function ``F(f)`` of an [`Isolator`](@ref) (or a tuple of isolators in series,
-whose transfer functions multiply) and the square of the
-[`deformation_share`](@ref) ``\alpha_{\rm el}(f)`` for the lowest elastic mode
-``f_{\rm el}`` = `f_el` (Hz). With `isolator=nothing`, ``F = 1``; with
-`f_el=nothing`, ``\alpha_{\rm el} = 1``.
+multiplies the density ``S_{\rm PSD}`` = `S_PSD` of the platform by two factors.
+The platform density can be any callable that returns a PSD in (m/s²)²/Hz at the
+frequency in Hz, typically a [`ContinuedPSD`](@ref), which is defined for all
+``f > 0``.
 
-The object keeps its parts accessible:
+The power transfer function ``F(f)`` describes the vibration isolation between
+the platform and the sensor. The `isolator` is an [`Isolator`](@ref), a tuple of
+`Isolator`s in series, whose factors multiply, or a function ``F(f)`` (see
+[`TransferFunction`](@ref)). With `isolator=nothing`, ``F = 1``.
 
-* `S(f)`: the deformation density ``F \alpha_{\rm el}^2 S_{\rm PSD}``, the input
-  of the model
-* [`full_density`](@ref)`(S)`: the full density ``F S_{\rm PSD}`` that the
-  sensor feels
+The deformation share
+
+```math
+\alpha_{\rm el}(f) = \frac{f^2}{\sqrt{f^4 + f_{\rm el}^4}},
+```
+
+as implemented by [`deformation_share`](@ref), is the share of the amplitude
+that deforms the platform. The lowest [elastic mode](https://en.wikipedia.org/wiki/Normal_mode) ``f_{\rm el}`` = `f_el` (Hz)
+is the lowest frequency at which its structure bends; slower vibration moves it
+as a rigid body. With `f_el=nothing`, ``\alpha_{\rm el} = 1``, and `S` is the
+density of the full motion.
+
+The call `S(f)` returns the density of the deformation in (m/s²)²/Hz at the
+frequency `f` in Hz. Three functions return a `ModelDensity` for each part of
+the same motion:
+
+* [`deformation_density`](@ref)`(S)`: ``\alpha_{\rm el}^2 F S_{\rm PSD}``, the
+  deformation, as `S` itself
 * [`translation_density`](@ref)`(S)`: ``(1 - \alpha_{\rm el})^2 F S_{\rm PSD}``,
-  the translation of the platform
-* [`deformation_density`](@ref)`(S)`: ``F \alpha_{\rm el}^2 S_{\rm PSD}``, as
-  `S` itself
+  the translation of the platform as a rigid body
+* [`full_density`](@ref)`(S)`: ``F S_{\rm PSD}``, the sum of both motions
 
-Realizations of the three densities from one [`SinusoidDraw`](@ref) have
-amplitudes that add, deformation plus translation equals full, to rounding.
-
-Toward ``f = 0``, the deformation density of a [`ContinuedPSD`](@ref) falls as
-``f^6``, so its displacement density rises as ``f^2`` and the mean-square
-displacement converges. The translation density falls only as ``f^2``, so its
-displacement diverges as the lower end of the band goes to zero.
+For a [`ContinuedPSD`](@ref), the density of the deformation falls as ``f^6``
+toward ``f = 0``, and its rms displacement is finite. The density of the
+translation falls only as ``f^2``, and its rms displacement grows without bound
+as the lower end of the frequency band goes to zero.
 
 # Fields
 - `S_PSD`: the platform density
 - `isolators`: tuple of isolators (empty for none)
-- `f_el`: frequency of the lowest elastic mode (Hz); 0 for no split
-- `share`: `:deformation`, `:full`, or `:translation`, the density that the
-  object evaluates
+- `f_el`: frequency of the lowest elastic mode (Hz); 0 if not given
+- `share`: the part of the motion, `:deformation`, `:full`, or `:translation`
 """
 struct ModelDensity{D,I<:Tuple} <: SpectralDensity
     S_PSD::D
@@ -287,35 +312,42 @@ end
 
 
 @doc raw"""
-Full density ``F(f) S_{\rm PSD}(f)`` of a `ModelDensity`, without the deformation share.
+Density ``F(f) S_{\rm PSD}(f)`` of the full motion, the deformation plus the translation.
 
 ```julia
 S_full = full_density(S)
 ```
+returns the [`ModelDensity`](@ref) `S` without the square of the
+[`deformation_share`](@ref) ``\alpha_{\rm el}(f)``.
 """
 full_density(S::ModelDensity) = ModelDensity(S.S_PSD, S.isolators, S.f_el, :full)
 
 
 @doc raw"""
-Translation density ``(1 - \alpha_{\rm el}(f))^2 F(f) S_{\rm PSD}(f)`` of a `ModelDensity`.
+Density ``(1 - \alpha_{\rm el}(f))^2 F(f) S_{\rm PSD}(f)`` of the translation of a platform.
 
 ```julia
 S_tr = translation_density(S)
 ```
-returns the density of the rigid-body translation of the platform that
-complements the deformation density `S` (see [`deformation_share`](@ref)).
-Its displacement diverges as the lower end of the band goes to zero.
+returns, for the [`ModelDensity`](@ref) `S` of the deformation, the density of
+the remaining motion, in which the platform moves as a rigid body. Here,
+``\alpha_{\rm el}(f) = f^2/\sqrt{f^4 + f_{\rm el}^4}`` is the
+[`deformation_share`](@ref). The rms displacement of the translation grows
+without bound as the lower end of the frequency band goes to zero. If `S` has no
+`f_el`, the translation density is zero.
 """
 translation_density(S::ModelDensity) =
     ModelDensity(S.S_PSD, S.isolators, S.f_el, :translation)
 
 
 @doc raw"""
-Deformation density ``F(f) \alpha_{\rm el}^2(f) S_{\rm PSD}(f)`` of a `ModelDensity`.
+Density ``\alpha_{\rm el}^2(f) F(f) S_{\rm PSD}(f)`` of the deformation of a platform.
 
 ```julia
 S_el = deformation_density(S)
 ```
+undoes [`full_density`](@ref) and [`translation_density`](@ref). A newly
+constructed [`ModelDensity`](@ref) already is the density of the deformation.
 """
 deformation_density(S::ModelDensity) =
     ModelDensity(S.S_PSD, S.isolators, S.f_el, :deformation)
@@ -335,19 +367,22 @@ end
 
 
 """
-Frequencies at which a density has kinks or corners.
+Frequencies at which a density has kinks or corners, for numerical integration.
 
 ```julia
 f_break = NoiseTAI.breakpoints(S)
 ```
-returns the frequencies (Hz) where the density `S` is not smooth or changes
-its behavior: the sample frequencies of a [`PSDData`](@ref), the rigid-body
-frequency `f_rb` of a [`ContinuedPSD`](@ref), and the resonance frequencies of
-the isolators and the elastic-mode frequency `f_el` of a
-[`ModelDensity`](@ref); an empty vector for other callables. To integrate ``S(f)``
-times a weight of your own, split the quadrature at these frequencies, as
-[`rms_acceleration`](@ref) does. The result may be unsorted and contain
-duplicates.
+returns a vector of the frequencies (Hz) where the density `S` is not smooth or
+changes its behavior: the sample frequencies of a [`PSDData`](@ref), in addition
+the frequency `f_rb` of a [`ContinuedPSD`](@ref), and in addition the resonance
+frequencies of the isolators and the frequency `f_el` of a
+[`ModelDensity`](@ref). For any other callable, the vector is empty. It may be
+unsorted and contain duplicates.
+
+An adaptive quadrature such as `quadgk` from QuadGK.jl converges slowly across
+a kink. To integrate ``S(f)`` times a weight of your own, sort the breakpoints
+within the integration range, integrate from each to the next, and add the
+results, as [`rms_acceleration`](@ref) does.
 """
 breakpoints(S) = Float64[]
 breakpoints(psd::PSDData) = psd.f
@@ -381,7 +416,7 @@ end
 
 
 @doc raw"""
-RMS acceleration of a density over a band.
+RMS acceleration of a density over a frequency band.
 
 ```julia
 a_rms = rms_acceleration(S; f_min, f_max)
@@ -392,13 +427,14 @@ returns
 a_{\rm rms} = \sqrt{\int_{f_{\min}}^{f_{\max}} S(f) df}
 ```
 
-in m/s² for a density `S` in (m/s²)²/Hz (any [`SpectralDensity`](@ref) or
-callable). The integral is evaluated adaptively in ``\log f``, with the sample
-frequencies of an underlying [`PSDData`](@ref) and the corner frequencies of
-isolators and of the deformation share as breakpoints. For a `PSDData` itself,
-the band is clipped to the tabulated range and the integral is exact for the
-interpolant, and `f_min`, `f_max` default to the full range. See also
-[`rms_displacement`](@ref).
+in m/s², between the frequencies `f_min` and `f_max` (Hz), for a density `S` in
+(m/s²)²/Hz, which can be any [`SpectralDensity`](@ref) or other callable. The
+integral is evaluated numerically, in pieces between the
+[`NoiseTAI.breakpoints`](@ref) of the density.
+
+For a [`PSDData`](@ref), the band is clipped to the tabulated range, and
+`f_min` and `f_max` default to that range. The integral is then exact for the
+power laws between the samples. See also [`rms_displacement`](@ref).
 """
 function rms_acceleration(S; f_min::Real, f_max::Real)
     return sqrt(_band_integral(S, f_min, f_max, 0))
@@ -413,7 +449,7 @@ end
 
 
 @doc raw"""
-RMS displacement of an acceleration density over a band.
+RMS displacement of an acceleration density over a frequency band.
 
 ```julia
 s_rms = rms_displacement(S; f_min, f_max)
@@ -424,11 +460,11 @@ returns
 s_{\rm rms} = \sqrt{\int_{f_{\min}}^{f_{\max}} \frac{S(f)}{(2\pi f)^4} df}
 ```
 
-in m, for a density `S` in (m/s²)²/Hz, the rms of the stationary displacement
-trace. For a
-[`PSDData`](@ref), the band is clipped to the tabulated range and the integral
-is exact for the interpolant; otherwise it is evaluated numerically as in
-[`rms_acceleration`](@ref).
+in m, for a density `S` of the acceleration in (m/s²)²/Hz and the frequencies
+`f_min` and `f_max` in Hz. A sinusoidal acceleration with the amplitude ``A``
+has the displacement amplitude ``A/(2\pi f)^2``, so low frequencies have the most
+weight; check how the result depends on `f_min`. The arguments and the
+integration are the same as for [`rms_acceleration`](@ref).
 """
 function rms_displacement(S; f_min::Real, f_max::Real)
     return sqrt(_band_integral(S, f_min, f_max, -4) / (2π)^4)

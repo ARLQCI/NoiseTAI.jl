@@ -3,18 +3,19 @@ using StableRNGs: StableRNG
 
 
 @doc raw"""
-Abstract supertype of the sampling densities ``p(f)`` of the sinusoid frequencies.
+Abstract supertype of the probability densities ``p(f)`` of the sinusoid frequencies.
 
-A sampling density is normalized on the band ``[f_{\rm lo}, f_{\rm hi})`` of a
-[`Band`](@ref).
-It drops out of the expected spectral densities of the noise, and so is free
-to set how the sinusoids are spread within a single realization. See
-[`UniformSampling`](@ref) and [`LogUniformSampling`](@ref).
+The frequencies of the sinusoids in a [`Band`](@ref) are random numbers between
+its edges, and the sampling density ``p(f)``, in 1/Hz and with the integral 1
+over the band, is their probability density: [`UniformSampling`](@ref) or
+[`LogUniformSampling`](@ref). The choice does not change the PSD of the noise,
+since the amplitudes compensate for it. It sets where in the band a realization
+has many weak sinusoids and where it has few strong ones.
 
-A concrete subtype `P` implements `NoiseTAI.sample_frequency(p::P, f_lo, f_hi, u)`,
-the frequency for a uniform variate ``u \in [0, 1)`` by inversion of the
-cumulative distribution, and `NoiseTAI.sampling_pdf(p::P, f_lo, f_hi, f)`, the
-normalized density ``p(f)`` in 1/Hz.
+For a sampling density of your own, define a subtype `P` and two methods:
+`NoiseTAI.sampling_pdf(p::P, f_lo, f_hi, f)`, which returns ``p(f)``, and
+`NoiseTAI.sample_frequency(p::P, f_lo, f_hi, u)`, which turns a uniform random
+number ``u \in [0, 1)`` into a frequency with that probability density.
 """
 abstract type SamplingDensity end
 
@@ -25,6 +26,9 @@ Uniform sampling density ``p(f) = 1/(f_{\rm hi} - f_{\rm lo})`` on a band.
 ```julia
 sampling = UniformSampling()
 ```
+puts, on average, the same number of sinusoids into each interval of 1 Hz. Use
+it for a narrow [`Band`](@ref): over several decades, about 90% of the sinusoids
+would lie in the highest one.
 """
 struct UniformSampling <: SamplingDensity end
 
@@ -35,31 +39,36 @@ Log-uniform sampling density ``p(f) = 1/(f \ln(f_{\rm hi}/f_{\rm lo}))`` on a ba
 ```julia
 sampling = LogUniformSampling()
 ```
-allots the same number of sinusoids to each decade.
+puts, on average, the same number of sinusoids into each decade of frequency.
+This is the default for a [`Band`](@ref).
 """
 struct LogUniformSampling <: SamplingDensity end
 
 
 @doc raw"""
-Frequency for a uniform variate by inversion of a sampling density.
+Turn a uniform random number into a frequency with a given sampling density.
 
 ```julia
 f = NoiseTAI.sample_frequency(sampling, f_lo, f_hi, u)
 ```
-returns the frequency ``f \in [f_{\rm lo}, f_{\rm hi})`` with
-``P(f' < f) = u`` under the [`SamplingDensity`](@ref) `sampling` on the band
-from `f_lo` to `f_hi`.
+returns, for a number ``u \in [0, 1)``, the frequency ``f`` in Hz below which the
+[`SamplingDensity`](@ref) `sampling` puts the share ``u`` of the sinusoids on the
+band from `f_lo` to `f_hi` (Hz), that is,
+``\int_{f_{\rm lo}}^{f} p(f') df' = u``. If ``u`` is uniformly distributed, ``f``
+has the probability density ``p(f)``.
 """
 sample_frequency(::UniformSampling, f_lo, f_hi, u) = f_lo + u * (f_hi - f_lo)
 sample_frequency(::LogUniformSampling, f_lo, f_hi, u) = f_lo * (f_hi / f_lo)^u
 
 
 """
-Normalized sampling density ``p(f)`` in 1/Hz on a band.
+Probability density ``p(f)`` of the sinusoid frequencies on a band, in 1/Hz.
 
 ```julia
 p = NoiseTAI.sampling_pdf(sampling, f_lo, f_hi, f)
 ```
+evaluates the [`SamplingDensity`](@ref) `sampling`, normalized on the band from
+`f_lo` to `f_hi` (Hz), at the frequency `f` (Hz) within that band.
 """
 sampling_pdf(::UniformSampling, f_lo, f_hi, f) = 1 / (f_hi - f_lo)
 sampling_pdf(::LogUniformSampling, f_lo, f_hi, f) = 1 / (f * log(f_hi / f_lo))
@@ -73,18 +82,17 @@ _inverse_pdf(p::SamplingDensity, f_lo, f_hi, f) = 1 / sampling_pdf(p, f_lo, f_hi
 
 
 @doc raw"""
-Abstract supertype of the rules for the directions ``\vec{n}_k`` of the sinusoids.
+Abstract supertype of the rules that set the directions of the sinusoids.
 
-The noise is planar: each sinusoid ``k`` has a unit vector
-``\vec{n}_k = (n_x, n_y)`` in the plane. See [`IndependentDirections`](@ref),
-[`RandomCommonDirection`](@ref), and [`FixedDirection`](@ref). The rule fixes
-the dimension ``d`` in the amplitudes
+The acceleration of each sinusoid ``k`` oscillates along a unit vector
+``\vec{n}_k`` in the plane. Choose the rule for a [`Band`](@ref) by what is known
+about the direction of the vibration:
 
-```math
-A_k = \sqrt{\frac{2 d S(f_k)}{M p(f_k)}},
-```
-
-see [`amplitude_dimension`](@ref).
+* [`IndependentDirections`](@ref): a random direction for each sinusoid, for
+  vibration that is equally strong in all directions
+* [`FixedDirection`](@ref): one given direction, the same in every realization
+* [`RandomCommonDirection`](@ref): one direction for all sinusoids, drawn anew
+  for each realization
 """
 abstract type DirectionRule end
 
@@ -95,54 +103,52 @@ Directions drawn independently and uniformly on the circle for each sinusoid.
 ```julia
 directions = IndependentDirections()
 ```
-gives isotropic planar noise, with the cross-spectral densities
-``S_{ij}(f) = \delta_{ij} S(f)`` in the ensemble: each of the two axes carries
-the full density ``S`` (``d = 2``). The noise is isotropic also within each
-realization, up to an anisotropy of ``O(1/\sqrt{M})``. Compare
-[`FixedDirection`](@ref) (one axis for all realizations) and
-[`RandomCommonDirection`](@ref) (one axis per realization). A band with a single
-sinusoid (a line) puts the mean square ``2 \int S(f) df`` of the band on one
-random axis per realization.
+gives noise that is equally strong in all directions of the plane, the default
+for a [`Band`](@ref). Averaged over the ensemble, the x and y components of the
+acceleration each have the full PSD ``S(f)`` and are uncorrelated, so that the
+[cross-spectral densities](https://en.wikipedia.org/wiki/Spectral_density#Cross-spectral_density) are ``S_{ij}(f) = \delta_{ij} S(f)``. A single
+realization of ``M`` sinusoids is isotropic up to random deviations of the order
+of ``1/\sqrt{M}``. With ``M = 1``, it oscillates along one random axis, with the
+mean square ``2 \int S(f) df`` on average.
 """
 struct IndependentDirections <: DirectionRule end
 
 
 @doc raw"""
-One direction for all sinusoids of a band, drawn uniformly on the circle.
+One random direction for all sinusoids, drawn anew for each realization.
 
 ```julia
 directions = RandomCommonDirection(; shared=true)
 ```
-puts the noise of the band along a single axis ``\vec{n}``, fixed within a
-realization but drawn anew for each, with the full density ``S`` along that
-axis (``d = 1``). The ensemble has the cross-spectral densities
-``S_{ij}(f) = \langle n_i n_j \rangle S(f) = \delta_{ij} S(f)/2``: isotropic
-over the realizations, but along one axis within each.
-This differs from [`FixedDirection`](@ref), whose axis is the same in all
-realizations, and from [`IndependentDirections`](@ref), which is isotropic
-also within each realization.
+puts the noise of each realization along a single axis ``\vec{n}``, which is
+drawn uniformly on the circle, for example for vibration whose direction changes
+from one run of an experiment to the next. Along its axis, the noise has the
+full PSD ``S(f)``. Averaged over the ensemble, the x and y components each have
+the PSD ``S(f)/2`` and are uncorrelated, since ``n_x^2`` and ``n_y^2`` average to
+1/2 and ``n_x n_y`` to 0. The cross-spectral densities are thus
+``S_{ij}(f) = \delta_{ij} S(f)/2``.
 
-To reproduce a spectrum ``S(f)`` measured along a single fixed axis, the
-redrawn axis must carry ``2 S(f)``, so that each axis holds ``S(f)`` over the
-ensemble. A
-quantity linear in the trace then has the same variance over the realizations
-as for independent directions with ``S``, but its distribution has heavier tails.
-Since a realization accepts any callable density, this is
+To reproduce a spectrum ``S(f)`` measured along one axis of the laboratory, the
+noise must therefore have the PSD ``2 S(f)`` along its random axis. Any callable
+can be the density of a realization:
 
 ```julia
 band = Band(0.01, 1e4, 20_000; directions = RandomCommonDirection())
-r = NoiseRealization(draw_sinusoids(seed, band), f -> 2 * S(f))
+r = NoiseRealization(seed, f -> 2 * S(f), band)
 ```
-for a [`ModelDensity`](@ref) `S`. The closure has no
-[`NoiseTAI.breakpoints`](@ref), so band diagnostics are best taken of `S`
-itself, e.g., ``\sqrt{2}`` times [`rms_acceleration`](@ref)`(S; f_min, f_max)`.
 
-With `shared=true` (the default), all bands of a draw that use a shared
-`RandomCommonDirection` have the same axis, drawn once per realization; this
-models noise along an axis that is drawn anew for each measurement cycle. With
-`shared=false`, each band draws its own axis, so that the bands stay
-independent realizations. For a plan with a single band, both give the same
-realization from the same seed.
+The x and y components then have the same PSD as with
+[`IndependentDirections`](@ref) and the density `S`, but large values are more
+frequent, from the realizations whose axis lies close to x or y.
+
+The rms acceleration along the random axis is ``\sqrt{2}`` times
+[`rms_acceleration`](@ref)`(S; f_min, f_max)`, which is faster to evaluate than
+the integral of `f -> 2 * S(f)`.
+
+The keyword `shared` matters only if several bands use this rule. With
+`shared=true` (the default), all bands with a shared `RandomCommonDirection` in
+one realization have the same axis. With `shared=false`, each band draws its
+own.
 """
 struct RandomCommonDirection <: DirectionRule
     shared::Bool
@@ -152,17 +158,17 @@ RandomCommonDirection(; shared::Bool = true) = RandomCommonDirection(shared)
 
 
 @doc raw"""
-One given direction for all sinusoids of a band, the same in every realization.
+One given direction for all sinusoids, the same in every realization.
 
 ```julia
 directions = FixedDirection(n_x, n_y)
 ```
-puts the noise of the band along the axis ``\vec{n} = (n_x, n_y)``, normalized
-on construction and the same in every realization, with the full density ``S``
-along it (``d = 1``), so that ``S_{ij}(f) = n_i n_j S(f)``: the full density
-along ``\vec{n}`` and none across it, an anisotropic ensemble.
-`FixedDirection(1, 0)` gives scalar noise along x. For an axis drawn anew for
-each realization, see [`RandomCommonDirection`](@ref).
+puts the noise along the axis ``\vec{n} = (n_x, n_y)``, given by two real numbers
+that the constructor normalizes to a unit vector. The noise has the full PSD
+``S(f)`` along ``\vec{n}`` and vanishes perpendicular to it. `FixedDirection(1, 0)`
+gives noise along x only. The cross-spectral densities are
+``S_{ij}(f) = n_i n_j S(f)``, so that the x component, for example, has the PSD
+``n_x^2 S(f)``.
 """
 struct FixedDirection <: DirectionRule
     n_x::Float64
@@ -176,24 +182,22 @@ end
 
 
 @doc raw"""
-Dimension ``d`` of a direction rule in the amplitudes of the sinusoids.
+Number ``d`` of axes over which a direction rule distributes the noise.
 
 ```julia
 d = amplitude_dimension(rule)
 ```
-returns the factor ``d`` in the amplitudes
+returns 2 if the [`DirectionRule`](@ref) `rule` is
+[`IndependentDirections`](@ref), and 1 for [`RandomCommonDirection`](@ref) and
+[`FixedDirection`](@ref). This number enters the amplitude of the sinusoid ``k``,
 
 ```math
 A_k = \sqrt{\frac{2 d S(f_k)}{M p(f_k)}},
 ```
 
-2 for [`IndependentDirections`](@ref) and 1 for
-[`RandomCommonDirection`](@ref) and [`FixedDirection`](@ref). This is the only
-place the factor is defined. Its meaning: the density along each axis that the
-noise fills is ``S(f)``. With independent directions, the noise fills both axes
-of the plane, each with the density ``S``; with a common direction, it fills
-one axis, along which it has the density ``S``, so that a direction drawn for
-each realization gives the ensemble density ``S/2`` per axis.
+for ``M`` sinusoids with the sampling density ``p(f)``, so that the noise has the
+density ``S(f)`` along both x and y for independent directions, and along the
+common axis for the other two rules.
 """
 amplitude_dimension(::IndependentDirections) = 2
 amplitude_dimension(::RandomCommonDirection) = 1
@@ -201,20 +205,29 @@ amplitude_dimension(::FixedDirection) = 1
 
 
 @doc raw"""
-A frequency band of a sampling plan: edges, sinusoids, and their distribution.
+Frequency band of the noise, with the number and distribution of its sinusoids.
 
 ```julia
 band = Band(f_lo, f_hi, M; sampling=LogUniformSampling(), directions=IndependentDirections())
 ```
-describes `M` sinusoids with frequencies drawn from the
-[`SamplingDensity`](@ref) `sampling` on the half-open interval
-``[f_{\rm lo}, f_{\rm hi})`` (Hz, ``0 < f_{\rm lo} < f_{\rm hi}``), so that
-[`restrict`](@ref) to the edges of a band keeps all of its sinusoids, and
-directions following the [`DirectionRule`](@ref) `directions`. Several disjoint
-bands (stratified sampling) are independent realizations of the noise on their
-bands, which add, except that bands with a shared
-[`RandomCommonDirection`](@ref) have the same axis. A band narrower than ``1/T``
-with `M = 1` is a line of the record of duration ``T``.
+describes `M` sinusoids (an integer) with random frequencies between `f_lo` and
+`f_hi` (Hz, ``0 < f_{\rm lo} < f_{\rm hi}``). The [`SamplingDensity`](@ref)
+`sampling` sets how the frequencies are distributed over the band, and the
+[`DirectionRule`](@ref) `directions` sets the directions in the plane.
+
+A [`NoiseRealization`](@ref) can combine several bands that do not overlap, for
+example to put more sinusoids into the range of frequencies to which a simulated
+system responds ([stratified sampling](https://en.wikipedia.org/wiki/Stratified_sampling)). The noise of the bands is independent and
+adds, except that bands with a shared [`RandomCommonDirection`](@ref) have the
+same axis.
+
+The frequencies lie in the half-open interval ``[f_{\rm lo}, f_{\rm hi})``, so
+that [`restrict`](@ref) to the edges of a band keeps all of its sinusoids. To
+model a single spectral line, such as the vibration of a motor, use a band with
+`M = 1` that is narrower than ``1/T`` for a simulation of duration ``T``.
+
+The fields are `f_lo`, `f_hi`, `n_sinusoids` (= `M`), `sampling`, and
+`directions`.
 """
 struct Band{P<:SamplingDensity,D<:DirectionRule}
     f_lo::Float64
@@ -265,32 +278,35 @@ end
 
 
 @doc raw"""
-The random draws of one realization, independent of any density.
+Random frequencies, phases, and directions of the sinusoids of one realization.
 
 ```julia
 draw = draw_sinusoids(seed, bands...)
 draw = draw_sinusoids(rng, bands...)
 ```
 draws the frequencies ``f_k``, phases ``\varphi_k``, and directions
-``\vec{n}_k`` of the sinusoids of all [`Band`](@ref)s, and computes the weights
+``\vec{n}_k`` of the sinusoids of all [`Band`](@ref)s `bands`, which must not
+overlap but may share edges. To get noise, combine the draw with a density
+``S(f)`` in a [`NoiseRealization`](@ref), which gives each sinusoid the amplitude
+``A_k = \sqrt{w_k S(f_k)}`` with the weight
 
 ```math
 w_k = \frac{2 d}{M_b p_b(f_k)}
 ```
 
-of the band ``b`` of sinusoid ``k``, so that the amplitudes for a density ``S``
-are ``A_k = \sqrt{w_k S(f_k)}``, see [`NoiseRealization`](@ref). The same draw
-with another density (another platform, isolator, or `f_el`, or a translation
-density) gives a realization with the same frequencies, phases, and directions.
+that the draw stores. Here, ``M_b`` is the number of sinusoids and ``p_b(f)`` the
+[`SamplingDensity`](@ref) of the band ``b`` to which the sinusoid belongs, and
+``d`` is the number of axes from [`amplitude_dimension`](@ref). One draw can be
+combined with several densities, e.g., for two isolators.
 
-With an integer `seed`, the random numbers come from `StableRNG(seed)`
-(StableRNGs.jl), whose stream does not change between Julia versions, so the
-ensemble member `seed` is reproducible; any `AbstractRNG` is also accepted. The
-draws consume uniform variates `rand(rng, Float64)` in this order:
+For an integer `seed`, the random numbers come from `StableRNG(seed)` of the
+package StableRNGs.jl, whose output for a given seed does not change between
+Julia versions. Any `AbstractRNG` `rng` can take its place. The uniform random
+numbers `rand(rng, Float64)` are drawn in this order:
 
 1. for each band in order, for each of its sinusoids: ``u_f``, then
-   ``u_\varphi``, with ``f_k`` from ``u_f`` by inversion of the sampling
-   density and ``\varphi_k = 2\pi u_\varphi``;
+   ``u_\varphi``, which give ``f_k`` (see [`NoiseTAI.sample_frequency`](@ref))
+   and ``\varphi_k = 2\pi u_\varphi``;
 2. for each band in order: for [`IndependentDirections`](@ref), one
    ``u_\vartheta`` per sinusoid; for `RandomCommonDirection(; shared=false)`,
    one ``u_\vartheta`` for the band; for `RandomCommonDirection(; shared=true)`
@@ -298,14 +314,14 @@ draws consume uniform variates `rand(rng, Float64)` in this order:
 3. one ``u_\vartheta`` for the axis shared by all bands with
    `RandomCommonDirection(; shared=true)`, if there are any;
 
-with ``\vec{n}_k = (\cos 2\pi u_\vartheta, \sin 2\pi u_\vartheta)``.
+with ``\vec{n}_k = (\cos 2\pi u_\vartheta, \sin 2\pi u_\vartheta)``. The
+frequencies and phases therefore do not depend on the direction rules.
 
-Frequencies and phases thus depend only on the seed and on the edges, numbers
-of sinusoids, and sampling densities of the bands, not on the direction rules.
-The bands must be disjoint (shared edges are allowed).
-
-The fields `f`, `φ`, `n_x`, `n_y`, `weight`, and `band` (the index of the band
-of each sinusoid) are plain vectors; `bands` holds the bands.
+# Fields
+- `f`, `φ`, `n_x`, `n_y`, `weight`: vectors of the frequencies (Hz), phases
+  (rad), direction components, and weights (Hz)
+- `band`: vector with the index in `bands` for each sinusoid
+- `bands`: vector of the bands
 """
 struct SinusoidDraw
     f::Vector{Float64}
@@ -319,17 +335,16 @@ end
 
 
 """
-Draw the sinusoids of one realization for a list of bands.
+Draw the random frequencies, phases, and directions of one realization.
 
 ```julia
 draw = draw_sinusoids(seed, bands...)
 ```
-returns the [`SinusoidDraw`](@ref) of the [`Band`](@ref)s `bands`, from the
-stream of `StableRNG(seed)` for an integer `seed`, or from any `AbstractRNG`
-in place of `seed`. Members of an ensemble are identified by their integer
-seed: member j is `draw_sinusoids(j, bands...)`, reproducible across Julia
-versions. See [`SinusoidDraw`](@ref) for the order in which the random numbers
-are consumed.
+returns a [`SinusoidDraw`](@ref) for one or more [`Band`](@ref)s `bands`. Combine
+it with a density in a [`NoiseRealization`](@ref) to get the noise. The same
+integer `seed` always gives the same sinusoids, in any version of Julia, so use a
+different seed for each member of an ensemble. An `AbstractRNG` can take the
+place of `seed`.
 """
 draw_sinusoids(seed::Integer, bands::Band...) = draw_sinusoids(StableRNG(seed), bands...)
 
@@ -431,18 +446,20 @@ end
 
 
 @doc raw"""
-Keep the sinusoids of a draw or realization within a frequency interval.
+Keep the sinusoids of a realization within a frequency interval.
 
 ```julia
-draw_band = restrict(draw, f_lo, f_hi)
-r_band = restrict(r, f_lo, f_hi)
+r_part = restrict(r, f_lo, f_hi)
+draw_part = restrict(draw, f_lo, f_hi)
 ```
-keeps the sinusoids with ``f_{\rm lo} \le f_k < f_{\rm hi}``, with their draws
-(and amplitudes) unchanged. Restrictions to the intervals of a partition sum to
-the full realization, each sinusoid counted once. Since the frequencies of a
-[`Band`](@ref) are drawn in the same half-open interval
-``[f_{\rm lo}, f_{\rm hi})``, the restriction to the edges of a band keeps all
-of its sinusoids; see also [`select_bands`](@ref).
+returns the [`NoiseRealization`](@ref) `r` or the [`SinusoidDraw`](@ref) `draw`
+with only the sinusoids at frequencies ``f_{\rm lo} \le f_k < f_{\rm hi}`` (Hz).
+Their frequencies, phases, directions, and amplitudes do not change. The
+restrictions of a realization to adjacent intervals, such as ``[f_1, f_2)`` and
+``[f_2, f_3)``, add up to its restriction to ``[f_1, f_3)``.
+
+The restriction to the edges of a [`Band`](@ref) keeps all of its sinusoids. To
+select sinusoids by their band, see [`select_bands`](@ref).
 """
 function restrict(draw::SinusoidDraw, f_lo::Real, f_hi::Real)
     return _select(draw, findall(f -> f_lo <= f < f_hi, draw.f))
@@ -450,15 +467,16 @@ end
 
 
 """
-Keep the sinusoids of a draw or realization that belong to the given bands.
+Keep the sinusoids of a realization that belong to the given bands.
 
 ```julia
-draw_sel = select_bands(draw, b...)
-r_sel = select_bands(r, b...)
+r_part = select_bands(r, b...)
+draw_part = select_bands(draw, b...)
 ```
-keeps the sinusoids drawn in the bands with the indices `b` (positions in the
-list of bands given to [`draw_sinusoids`](@ref)). The list of bands is kept,
-so that band indices are unchanged.
+returns the [`NoiseRealization`](@ref) `r` or the [`SinusoidDraw`](@ref) `draw`
+with only the sinusoids from the bands with the indices `b`, one or more
+integers that give the positions in the original list of bands. The result still
+lists all of these bands, so that the band indices do not change.
 """
 function select_bands(draw::SinusoidDraw, b::Integer...)
     return _select(draw, findall(in(b), draw.band))
@@ -479,58 +497,63 @@ end
 
 
 """
-Frequencies ``f_k`` (Hz) of the sinusoids of a draw or realization.
+Frequencies ``f_k`` (Hz) of the sinusoids of a realization.
 
 ```julia
 f = frequencies(r)
 ```
-returns the stored vector (do not mutate).
+returns the vector stored in the realization or [`SinusoidDraw`](@ref) `r`; do
+not modify it.
 """
 frequencies(draw::SinusoidDraw) = draw.f
 
 
 @doc raw"""
-Phases ``\varphi_k`` (rad) of the sinusoids of a draw or realization.
+Phases ``\varphi_k`` (rad) of the sinusoids of a realization.
 
 ```julia
 φ = phases(r)
 ```
-returns the stored vector (do not mutate).
+returns the vector stored in the realization or [`SinusoidDraw`](@ref) `r`; do
+not modify it.
 """
 phases(draw::SinusoidDraw) = draw.φ
 
 
 @doc raw"""
-Direction components of the sinusoids of a draw or realization.
+Directions ``\vec{n}_k`` of the sinusoids of a realization.
 
 ```julia
 (n_x, n_y) = directions(r)
 ```
-returns the stored vectors of the components of the unit vectors ``\vec{n}_k``
-(do not mutate).
+returns two vectors, the x and the y components of the unit vectors
+``\vec{n}_k``, as stored in the realization or [`SinusoidDraw`](@ref) `r`; do not
+modify them.
 """
 directions(draw::SinusoidDraw) = (draw.n_x, draw.n_y)
 
 
 """
-Band index of each sinusoid of a draw or realization.
+Band to which each sinusoid of a realization belongs.
 
 ```julia
 b = band_indices(r)
 ```
-returns the stored vector (do not mutate); `b[k]` is the position of the band
-of sinusoid ``k`` in the list of bands given to [`draw_sinusoids`](@ref).
+returns a vector of integers: `b[k]` is the position of the band of sinusoid
+``k`` in the list of bands from which the realization or
+[`SinusoidDraw`](@ref) `r` was drawn. Do not modify the vector.
 """
 band_indices(draw::SinusoidDraw) = draw.band
 
 
 @doc raw"""
-Weights ``w_k = 2 d/(M_b p_b(f_k))`` of the sinusoids of a draw, in Hz.
+Weights ``w_k``, in Hz, that turn a density into the amplitudes of the sinusoids.
 
 ```julia
 w = amplitude_weights(draw)
 ```
-The amplitude of sinusoid ``k`` for a density ``S`` is
-``A_k = \sqrt{w_k S(f_k)}``.
+returns the vector of the weights stored in the [`SinusoidDraw`](@ref) `draw`,
+which also gives their formula; do not modify it. For a density ``S(f)``, the
+sinusoid ``k`` has the amplitude ``A_k = \sqrt{w_k S(f_k)}``.
 """
 amplitude_weights(draw::SinusoidDraw) = draw.weight

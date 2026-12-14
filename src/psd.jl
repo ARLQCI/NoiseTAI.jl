@@ -4,9 +4,12 @@ using RecipesBase: RecipesBase, @recipe
 """
 Abstract supertype of the acceleration power spectral densities ``S(f)``.
 
-Every concrete `SpectralDensity` is callable, `S(f)` → one-sided acceleration
-PSD in (m/s²)²/Hz at the frequency `f` in Hz. Functions that take a density
-also accept any other callable with that meaning.
+Every concrete `SpectralDensity` is callable: `S(f)` returns the one-sided
+acceleration PSD in (m/s²)²/Hz at the frequency `f` in Hz. One-sided means that
+the integral of ``S(f)`` over the positive frequencies alone is the mean square
+of the acceleration. The functions that integrate a density or draw noise from
+it, such as [`rms_acceleration`](@ref) and [`NoiseRealization`](@ref), also
+accept any other callable with that meaning, e.g., `f -> 1e-4 / f`.
 """
 abstract type SpectralDensity end
 
@@ -68,17 +71,17 @@ end
 
 
 @doc raw"""
-Tabulated one-sided acceleration PSD ``S(f)``, from a file or from arrays.
+Measured one-sided acceleration PSD ``S(f)``, tabulated in a file or in arrays.
 
 ```julia
 psd = PSDData(file; acceleration_unit=1.0)
 ```
-reads the power spectral density (PSD) from `file`. The `file` must contain
-two whitespace-separated columns; lines starting with `#` are ignored as
-comments:
+reads the [power spectral density](https://en.wikipedia.org/wiki/Spectral_density) (PSD) from the text file with the path `file`
+(a string). The `file` must contain two whitespace-separated columns; lines
+starting with `#` are ignored as comments:
 
-* Column 1: frequency (Hz), sorted in ascending order
-* Column 2: one-sided acceleration PSD in a²/Hz
+* Column 1: frequency (Hz), positive and in strictly ascending order
+* Column 2: one-sided acceleration PSD in a²/Hz, positive
 
 The `acceleration_unit` is the conversion factor from the file's acceleration
 unit ``a`` to m/s²: `acceleration_unit=9.80665` if the PSD is in g²/Hz, `1.0` if
@@ -87,14 +90,15 @@ it is already in (m/s²)²/Hz.
 ```julia
 psd = PSDData(f, S)
 ```
-takes the frequencies `f` (Hz, strictly ascending, positive) and the density
-`S` in (m/s²)²/Hz (positive) directly.
+takes a vector of frequencies `f` (Hz, strictly ascending, positive) and a
+vector `S` of the densities at these frequencies in (m/s²)²/Hz (positive).
 
-The resulting `psd` is a [`SpectralDensity`](@ref), callable as `psd(f)` →
+The resulting `psd` is a [`SpectralDensity`](@ref): the call `psd(f)` returns
 ``S(f)`` in (m/s²)²/Hz within the tabulated range, from `psd.f_min` to
-`psd.f_max`, interpolated as a power law between the samples (linear in
-``\log f`` and ``\log S``). It throws an error outside that range; use
-[`ContinuedPSD`](@ref) for a density defined at all ``f > 0``.
+`psd.f_max`. Between two samples, it interpolates with a power law, a straight
+line in a plot of ``\log S`` against ``\log f``. It throws an error outside the
+tabulated range; use [`ContinuedPSD`](@ref) for a density defined at all
+``f > 0``.
 
 A `PSDData` object can be plotted directly with any `Plots`-compatible backend,
 showing ``S(f)`` in (m/s²)²/Hz vs frequency in Hz.
@@ -103,8 +107,8 @@ showing ``S(f)`` in (m/s²)²/Hz vs frequency in Hz.
 - `f_min`: lowest tabulated frequency (Hz)
 - `f_max`: highest tabulated frequency (Hz)
 - `n_samples`: number of tabulated points
-- `rms`: ``\sqrt{\int S(f) df}`` from `f_min` to `f_max` in m/s², exact for the
-  interpolant
+- `rms`: rms acceleration ``\sqrt{\int S(f) df}`` from `f_min` to `f_max` in
+  m/s², integrated exactly for the power laws between the samples
 - `f`: tabulated frequencies (Hz)
 - `S`: tabulated density ((m/s²)²/Hz)
 """
@@ -183,17 +187,20 @@ end
 
 
 """
-Pointwise maximum of several tabulated PSDs.
+Pointwise maximum of several measured spectra.
 
 ```julia
 envelope = psd_envelope(psds...)
 ```
-returns a [`PSDData`](@ref) with log-log interpolation, sampled on the union of
-the sample frequencies of all `psds` within the range they all cover. At each of
-these frequencies, the envelope takes the maximum of the densities, each
-interpolated log-log between its own samples. Between the nodes, the envelope
-is again interpolated log-log, so it can fall slightly below the larger
-density where two of them cross between nodes.
+takes one or more [`PSDData`](@ref) objects `psds`, e.g., the spectra of
+several runs or several locations on one platform, and returns a new `PSDData`
+with the largest of their densities at each frequency.
+
+The envelope covers the range that all `psds` have in common (an
+`ArgumentError` if there is none), and its samples are at the sample
+frequencies of all `psds` within that range. Between its samples, it
+interpolates with a power law, like any `PSDData`, so it can fall slightly below
+the larger of two spectra that cross there.
 """
 function psd_envelope(psds::PSDData...)
     isempty(psds) && throw(ArgumentError("psd_envelope needs at least one PSD"))

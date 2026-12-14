@@ -17,37 +17,29 @@ end
 
 
 @doc raw"""
-One realization of planar acceleration noise, a superposition of sinusoids.
-
-```julia
-r = NoiseRealization(draw, S)
-```
-combines the frequencies ``f_k``, phases ``\varphi_k``, and directions
-``\vec{n}_k`` of the [`SinusoidDraw`](@ref) `draw` with the density `S`. The
-density may be any callable `S(f)` that returns the one-sided acceleration PSD
-in (m/s²)²/Hz at the frequency `f` in Hz, typically a [`ModelDensity`](@ref). It
-must be finite and non-negative at each ``f_k``, or the constructor throws a
-`DomainError`. The amplitudes are
-
-```math
-A_k = \sqrt{w_k S(f_k)} = \sqrt{\frac{2 d S(f_k)}{M_b p_b(f_k)}},
-```
-
-with the weights ``w_k`` of the draw ([`amplitude_weights`](@ref)). Here
-``M_b`` is the number of sinusoids and ``p_b(f)`` the sampling density of the
-band ``b`` of sinusoid ``k``, and ``d`` is 2 for [`IndependentDirections`](@ref)
-and 1 for [`FixedDirection`](@ref) and [`RandomCommonDirection`](@ref)
-([`amplitude_dimension`](@ref)).
+One random sample of planar acceleration noise, a sum of sinusoids.
 
 ```julia
 r = NoiseRealization(seed, S, bands...)
 r = NoiseRealization(rng, S, bands...)
 ```
-is short for `NoiseRealization(draw_sinusoids(seed, bands...), S)`. It draws the
-sinusoids of the [`Band`](@ref)s `bands` from `StableRNG(seed)` for an integer
-`seed`, or from the `AbstractRNG` `rng`.
+draws the random frequencies, phases, and directions of the sinusoids of one or
+more [`Band`](@ref)s `bands` and sets their amplitudes from the density `S`. The
+same integer `seed` always gives the same realization; a random number generator
+`rng` (an `AbstractRNG`) can take its place. The density can be any callable
+that returns the one-sided acceleration PSD in (m/s²)²/Hz at the frequency in
+Hz, typically a [`ModelDensity`](@ref). It must be finite and non-negative at
+each ``f_k``, or the constructor throws a `DomainError`.
 
-# Kinematics
+```julia
+r = NoiseRealization(draw, S)
+```
+takes the frequencies ``f_k``, phases ``\varphi_k``, and directions ``\vec{n}_k``
+from the [`SinusoidDraw`](@ref) `draw`, the result of [`draw_sinusoids`](@ref).
+Use this form to combine the same random sinusoids with several densities. The
+first form is short for `NoiseRealization(draw_sinusoids(seed, bands...), S)`.
+
+# Acceleration, velocity, and displacement
 
 The realization `r` describes the acceleration (m/s²), velocity (m/s), and
 displacement (m)
@@ -60,16 +52,25 @@ displacement (m)
 \end{aligned}
 ```
 
-with ``\omega_k = 2\pi f_k``. The velocity and displacement are the termwise
-integrals, without integration constants. There is no rescaling to a target
-rms; the expected mean square follows from the density, see
-[`mean_square`](@ref).
+with ``\omega_k = 2\pi f_k``. The velocity and displacement are the integrals of
+each term, without integration constants. The amplitudes are
 
-A [`ModelDensity`](@ref) `S` evaluates its deformation density, so
-`NoiseRealization(draw, S)` is the deformation of the platform. With the same
-`draw`, [`translation_density`](@ref)`(S)` and [`full_density`](@ref)`(S)` give
-the translation and the full motion from the same sinusoids. The amplitudes of
-the deformation and the translation add to those of the full motion.
+```math
+A_k = \sqrt{\frac{2 d S(f_k)}{M_b p_b(f_k)}},
+```
+
+with the number ``M_b`` of sinusoids and the [`SamplingDensity`](@ref)
+``p_b(f)`` of the band ``b`` to which the sinusoid belongs. The number ``d`` of
+axes over which the noise is distributed is 2 for
+[`IndependentDirections`](@ref) and 1 otherwise.
+
+A realization is not rescaled to a target rms. Its mean square, from
+[`mean_square`](@ref), scatters between seeds around the value given by the
+density.
+
+For a [`ModelDensity`](@ref) `S`, the realization describes the deformation of
+the platform. With the same `draw`, [`translation_density`](@ref)`(S)` gives its
+motion as a rigid body, and [`full_density`](@ref)`(S)` the sum of both.
 
 # Evaluation
 
@@ -77,11 +78,9 @@ the deformation and the translation add to those of the full motion.
 (a, u, s) = r(t)
 ```
 returns ``\vec{a}(t)``, ``\vec{u}(t)``, and ``\vec{s}(t)`` at the time `t` in
-s, each as an `SVector{2,Float64}` of its x and y components. The call makes
-one pass over the sinusoids, shares the `sincos` of each among the three
-quantities, and does not allocate. [`evaluate!`](@ref) fills arrays on a grid
-of times, in place and threaded. A realization is immutable, so several threads
-can evaluate it at once.
+s, each as an `SVector{2,Float64}` of its x and y components. The call does not
+allocate memory, and several threads can evaluate the same realization at once.
+For many times, use [`evaluate!`](@ref).
 
 # Fields
 
@@ -90,11 +89,9 @@ can evaluate it at once.
 - `A`: the amplitudes ``A_k`` in m/s²
 - `terms`: the constants of each sinusoid for the evaluation (internal)
 
-The functions [`amplitudes`](@ref), [`frequencies`](@ref), [`phases`](@ref),
-[`directions`](@ref), and [`band_indices`](@ref) return the stored vectors,
-which must not be mutated. [`restrict`](@ref) and [`select_bands`](@ref) return
-a realization with a subset of the sinusoids, and [`mean_square`](@ref) gives
-the mean square of a realization as a 2 × 2 matrix.
+To read the vectors, use [`amplitudes`](@ref), [`frequencies`](@ref),
+[`phases`](@ref), [`directions`](@ref), and [`band_indices`](@ref). To keep only
+some of the sinusoids, use [`restrict`](@ref) or [`select_bands`](@ref).
 """
 struct NoiseRealization
     draw::SinusoidDraw
@@ -165,19 +162,22 @@ end
 
 
 """
-Evaluate a realization on a grid of times, in place and threaded.
+Evaluate a realization at a list of times, in place and with all threads.
 
 ```julia
 evaluate!(a, u, s, r, tlist)
 ```
-fills the columns of the 2 × `length(tlist)` matrices `a` (m/s²), `u` (m/s),
-and `s` (m) with the x and y components of the acceleration, velocity, and
-displacement of the [`NoiseRealization`](@ref) `r` at the times `tlist` (s).
-The outputs may be views into larger matrices (e.g., the concatenated time
-grids of several propagation segments). Any of `a`, `u`, `s` may be `nothing`
-to skip storing it. The times are
-distributed over the threads; each column equals the scalar call `r(t)`
-bitwise, independent of the number of threads. Returns `nothing`.
+writes the noise trace of the [`NoiseRealization`](@ref) `r` at the times `tlist`
+into the matrices `a` (acceleration, m/s²), `u` (velocity, m/s), and `s`
+(displacement, m). Each matrix has the size 2 × `length(tlist)`: the column `i`
+holds the x and y components at the time `tlist[i]`. The `tlist` is any vector of
+times in s, evenly spaced or not, such as the time steps of a simulation. Pass
+`nothing` for any of `a`, `u`, and `s` that is not needed. Returns `nothing`.
+
+The matrices can be views into larger arrays, e.g., one view for each part of a
+simulation with different time steps. Each column is identical to the result of
+`r(tlist[i])`, for any number of threads. Start Julia with `--threads=auto` to
+use more than one thread.
 """
 function evaluate!(a, u, s, r::NoiseRealization, tlist::AbstractVector{<:Real})
     N = length(tlist)
@@ -206,7 +206,7 @@ Amplitudes ``A_k`` (m/s²) of the sinusoids of a realization.
 ```julia
 A = amplitudes(r)
 ```
-returns the stored vector (do not mutate).
+returns the vector stored in the [`NoiseRealization`](@ref) `r`; do not modify it.
 """
 amplitudes(r::NoiseRealization) = r.A
 
@@ -231,28 +231,29 @@ _select(r::NoiseRealization, idx) =
 
 
 @doc raw"""
-Mean square of a realization's sinusoids, as a 2 × 2 matrix.
+Mean square acceleration of a realization, as a 2 × 2 matrix.
 
 ```julia
 C = mean_square(r)
 ```
-returns
+returns, for the [`NoiseRealization`](@ref) `r`,
 
 ```math
 C = \sum_k \frac{A_k^2}{2} \vec{n}_k \vec{n}_k^{\rm T}
 ```
 
-in (m/s²)², the time average of ``\vec{a}(t) \vec{a}(t)^{\rm T}`` over times
-long compared with every period. It is the window-independent measure of the
-content of a realization: it depends only on the draws and the density, not on
-a time grid, whereas the mean square of a sampled record also depends on how
-many cycles of the slowest sinusoids the record holds. Its expectation over the
-draws of a band is ``\int S(f) df`` times the identity for
-[`IndependentDirections`](@ref), times ``\vec{n} \vec{n}^{\rm T}`` for a
-[`FixedDirection`](@ref) ``\vec{n}``, and times half the identity for a
-[`RandomCommonDirection`](@ref). For these rules and with uniform sampling of
-``S = \text{const}`` (or log-uniform sampling of ``S \propto 1/f``), the trace
-of ``C`` equals ``d \int S(f) df`` exactly for every draw.
+in (m/s²)², the average over an infinitely long time: `C[1, 1]` and `C[2, 2]` are
+the mean squares of the x and y components, and `C[1, 2]` is the mean of their
+product. The mean square of a trace with a finite duration differs from it.
+
+Averaged over the ensemble, ``C`` is ``\int S(f) df``, over the band of the
+realization, times a matrix that depends on the directions: the identity for
+[`IndependentDirections`](@ref), half the identity for
+[`RandomCommonDirection`](@ref), and ``\vec{n} \vec{n}^{\rm T}`` for the
+[`FixedDirection`](@ref) ``\vec{n}``. A single realization scatters around this
+average. Only if all sinusoids of a band have the same amplitude, for a constant
+density with [`UniformSampling`](@ref) or ``S(f) \propto 1/f`` with
+[`LogUniformSampling`](@ref), is ``C_{xx} + C_{yy}`` the same for every seed.
 """
 function mean_square(r::NoiseRealization)
     C_xx = C_xy = C_yy = 0.0
