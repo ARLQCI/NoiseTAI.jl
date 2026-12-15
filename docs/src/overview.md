@@ -2,6 +2,8 @@
 
 The package represents acceleration noise as a sum of sinusoids with random frequencies, phases, and directions. The amplitudes of the sinusoids follow from a [power spectral density](https://en.wikipedia.org/wiki/Spectral_density) (PSD), which the package builds from measured vibration spectra. The [How-to guides](howto.md) give the code for specific tasks.
 
+This is a variant of the spectral representation method [ShinozukaCS1972, ShinozukaAMR1991](@cite), with frequencies that are random [ChenJAM2013](@cite) instead of evenly spaced.
+
 One such sum is a *realization* of the noise. Its values on a time grid, the input of a simulation, are a *noise trace*. Many independent realizations form an *ensemble*, over which the results of the simulations are averaged.
 
 ## The noise model
@@ -18,7 +20,7 @@ A realization is a sum of ``M`` sinusoids with random frequencies ``f_k``, phase
 
 with ``\omega_k = 2\pi f_k``. The phases are uniform in ``[0, 2\pi)``. The frequencies are random numbers in a band ``[f_{\rm lo}, f_{\rm hi})`` with the probability density ``p(f)``, called the sampling density.
 
-The PSD ``S(f)`` of the acceleration, in (m/s²)²/Hz, is one-sided: its integral over positive frequencies is the mean square of the acceleration. In this documentation, "density" without further qualification means a PSD. The sinusoids reproduce ``S(f)`` if their amplitudes are
+The PSD ``S(f)`` of the acceleration, in (m/s²)²/Hz, is one-sided: its integral over positive frequencies is the mean square of the acceleration. In this documentation, "density" without further qualification means a PSD. For background on PSDs and how to measure them, see [BendatPiersol2010](@cite). The sinusoids reproduce ``S(f)`` if their amplitudes are
 
 ```math
 A_k = \sqrt{\frac{2 d S(f_k)}{M p(f_k)}},
@@ -34,7 +36,7 @@ where ``d`` is the number of axes over which the noise is distributed: 2 if each
 
 In the last case, the x and y components each have only half of the density along the random axis. To reproduce a spectrum ``S(f)`` measured along one axis of the laboratory, the noise must therefore have the density ``2 S(f)`` along its random axis.
 
-These spectral densities hold for any ``M`` and any ``p(f)``, as averages over the ensemble. A single realization scatters around them, and its rms is not rescaled to a target value. The frequency range can also be divided into several bands, each with its own number of sinusoids ``M_b``, sampling density ``p_b(f)``, and rule for the directions. The bands add as independent noise ([stratified sampling](https://en.wikipedia.org/wiki/Stratified_sampling)).
+These spectral densities hold for any ``M`` and any ``p(f)``, as averages over the ensemble (see [ChenJAM2013](@cite) for noise along a single axis). A single realization scatters around them, and its rms is not rescaled to a target value. The frequency range can also be divided into several bands, each with its own number of sinusoids ``M_b``, sampling density ``p_b(f)``, and rule for the directions. The bands add as independent noise ([stratified sampling](https://en.wikipedia.org/wiki/Stratified_sampling)).
 
 ## The density of a platform
 
@@ -54,9 +56,9 @@ S_{\rm PSD}(f) = \frac{2 S_{\rm rb} x^2}{1 + x^{2 + \xi}},
 
 with ``x = f/f_{\rm rb}`` and ``S_{\rm rb} = \sigma_{\rm rb}^2/f_{\rm rb}``. You supply estimates of the frequency ``f_{\rm rb}`` of this motion and of its rms acceleration ``\sigma_{\rm rb}`` near ``f_{\rm rb}``. The exponent ``\xi`` is solved so that the density meets the first measured sample. Above the measured range, ``S_{\rm PSD}(f)`` continues as a power law through the last sample, with the exponent fitted to the samples in the highest decade, or as a constant if the measured density rises there.
 
-An isolator multiplies the vibration amplitude at each frequency by its [transmissibility](https://en.wikipedia.org/wiki/Transmissibility_%28vibration%29) ``\mathcal{T}(f)``, down to a floor at which the isolation levels off. The PSD is proportional to the square of the amplitude, so the factor is ``F(f) = \mathcal{T}(f)^2 + \text{floor}^2``, the power transfer function of the isolator.
+An isolator multiplies the vibration amplitude at each frequency by its [transmissibility](https://en.wikipedia.org/wiki/Transmissibility_%28vibration%29) ``\mathcal{T}(f)``, down to a floor at which the isolation levels off. The PSD is proportional to the square of the amplitude, so the factor is ``F(f) = \mathcal{T}(f)^2 + \text{floor}^2``, the power transfer function of the isolator. The package has the transmissibilities of a mass on a rubber mount [Snowdon1979](@cite) and on a spring with a viscous damper [Gavin2026](@cite).
 
-The deformation share ``\alpha_{\rm el}(f) = f^2/\sqrt{f^4 + f_{\rm el}^4}`` depends on the lowest [elastic mode](https://en.wikipedia.org/wiki/Normal_mode) ``f_{\rm el}`` of the platform, the lowest frequency at which its structure vibrates by bending or stretching. Vibration far below ``f_{\rm el}`` moves the platform as a rigid body (``\alpha_{\rm el} \to 0``), and vibration far above deforms it (``\alpha_{\rm el} \to 1``). If you give ``f_{\rm el}``, the noise model keeps only the deformation; otherwise, ``\alpha_{\rm el} = 1``, and the noise is the full motion. The rest of the amplitude, ``1 - \alpha_{\rm el}(f)``, is the translation of the platform as a rigid body, with the density ``(1 - \alpha_{\rm el})^2 F S_{\rm PSD}``. Both parts of a sinusoid have the same phase, so their amplitudes add up to that of the full motion, with the density ``F S_{\rm PSD}``.
+The deformation share ``\alpha_{\rm el}(f) = f^2/\sqrt{f^4 + f_{\rm el}^4}`` depends on the lowest [elastic mode](https://en.wikipedia.org/wiki/Normal_mode) ``f_{\rm el}`` of the platform, the lowest frequency at which its structure vibrates by bending or stretching. Vibration far below ``f_{\rm el}`` moves the platform as a rigid body (``\alpha_{\rm el} \to 0``), and vibration far above deforms it (``\alpha_{\rm el} \to 1``). This is the amplitude response of a second-order [Butterworth high-pass filter](https://en.wikipedia.org/wiki/Butterworth_filter), a simple form with these two limits. If you give ``f_{\rm el}``, the noise model keeps only the deformation; otherwise, ``\alpha_{\rm el} = 1``, and the noise is the full motion. The rest of the amplitude, ``1 - \alpha_{\rm el}(f)``, is the translation of the platform as a rigid body, with the density ``(1 - \alpha_{\rm el})^2 F S_{\rm PSD}``. Both parts of a sinusoid have the same phase, so their amplitudes add up to that of the full motion, with the density ``F S_{\rm PSD}``.
 
 ## How the parts fit together
 

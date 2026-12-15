@@ -4,7 +4,7 @@ The examples use measured vibration spectra from the `data/platforms` folder of 
 
 ## Build the density of a platform from measured spectra
 
-Read a measured [power spectral density](https://en.wikipedia.org/wiki/Spectral_density) (PSD) of the acceleration with [`PSDData`](@ref), from a text file with two columns: the frequency in Hz and the one-sided PSD in (m/s²)²/Hz. For a file in g²/Hz, pass `acceleration_unit = 9.80665`. If there are several measurements of the same platform, [`psd_envelope`](@ref) combines them into the largest density at each frequency. Here, these are the spectra of a van along two horizontal axes, from three runs:
+Read a measured [power spectral density](https://en.wikipedia.org/wiki/Spectral_density) (PSD) of the acceleration with [`PSDData`](@ref), from a text file with two columns: the frequency in Hz and the one-sided PSD in (m/s²)²/Hz. For a file in g²/Hz, pass `acceleration_unit = 9.80665`. If there are several measurements of the same platform, [`psd_envelope`](@ref) combines them into the largest density at each frequency. Here, these are the spectra of a van along two horizontal axes, from three runs [BoroczAS2020](@cite):
 
 ```@example howto
 using NoiseTAI
@@ -31,22 +31,22 @@ S = ModelDensity(S_PSD_van; isolator = elastomer, f_el = 22.0)
 S(25.0)  # (m/s²)²/Hz
 ```
 
-The type [`HystereticIsolator`](@ref) describes a spring that is damped by its own material, as rubber is: each cycle turns a fixed part of the elastic energy into heat, which the `loss_factor` sets. The `floor` is the smallest share of the vibration amplitude that the mount lets through, here 1%.
+The type [`HystereticIsolator`](@ref) describes a spring that is damped by its own material, as rubber is: each cycle turns a fixed part of the elastic energy into heat, which the `loss_factor` sets [Snowdon1979](@cite). The `floor` is the smallest share of the vibration amplitude that the mount lets through, here 1%.
 
 The call `S(f)` returns ``F \alpha_{\rm el}^2 S_{\rm PSD}``, the density of the deformation alone. If your simulation should include the motion of the platform as a rigid body, leave out `f_el` or use [`full_density`](@ref)`(S)`. Without the keyword `isolator`, there is no isolator. The keyword also accepts a tuple of isolators in series, or any function ``F(f)`` by which the isolation multiplies the PSD.
 
-The same steps apply to the other platforms in `data/platforms`, with these parameters. They are estimates for the examples, not part of the package:
+The same steps apply to the other platforms in `data/platforms`, with these parameters. They are estimates for the examples, not part of the package. Citations mark the sources of the spectra and of the frequencies that are not our own estimates:
 
 | Platform | Files | `f_rb` (Hz) | `σ_rb` (m/s²) | `f_el` (Hz) |
 |:---------|:------|:------------|:--------------|:------------|
-| Van | `van_ducato_borocz2020_*.dat` (6 spectra) | 0.2 | 0.7 | 22 |
-| DC-8 aircraft | `dc8_handbook_*.dat` (5 spectra) | 0.24 | 0.05 | 2.5 |
-| Frigate | `ship_aectp200_f70_frigate.dat` | 0.1 | 0.5 | 2 |
-| International Space Station (ISS) | `iss_sams_lab1p4_baseline.dat` | 1.8e-4 | 1e-5 | 0.1 |
+| Van [BoroczAS2020](@cite) | `van_ducato_borocz2020_*.dat` (6 spectra) | 0.2 | 0.7 | 22 [DeCarvalhoPinheiro2019](@cite) |
+| DC-8 aircraft [DC8-Handbook](@cite) | `dc8_handbook_*.dat` (5 spectra) | 0.24 [Teper1969](@cite) | 0.05 | 2.5 |
+| Frigate [AECTP-200](@cite) | `ship_aectp200_f70_frigate.dat` | 0.1 [AECTP-200](@cite) | 0.5 | 2 |
+| International Space Station (ISS) [PIMS-ISS](@cite) | `iss_sams_lab1p4_baseline.dat` | 1.8e-4 [McPherson2016](@cite) | 1e-5 | 0.1 [McPherson2016](@cite) |
 
 ## Check the rms acceleration and displacement in a band
 
-Compute the rms acceleration and displacement that a density contains between two frequencies with [`rms_acceleration`](@ref) and [`rms_displacement`](@ref), for example to compare isolators. The platform density `S_PSD_van` of a van and its `elastomer` mount are those of [Build the density of a platform from measured spectra](@ref). The third case is a very soft mount with a resonance at 0.5 Hz, with parameters for the commercial isolator Minus K BM-4:
+Compute the rms acceleration and displacement that a density contains between two frequencies with [`rms_acceleration`](@ref) and [`rms_displacement`](@ref), for example to compare isolators. The platform density `S_PSD_van` of a van and its `elastomer` mount are those of [Build the density of a platform from measured spectra](@ref). The third case is a very soft mount with a resonance at 0.5 Hz, with parameters for the commercial isolator Minus K BM-4 [MinusK-BM4](@cite), which cancels most of the stiffness of its springs by a mechanism with negative stiffness [PlatusSPIE1992](@cite):
 
 ```@example howto
 minus_k = HystereticIsolator(; f₀ = 0.5, loss_factor = 0.25, floor = 1e-3)
@@ -258,7 +258,7 @@ If several bands use `RandomCommonDirection()`, they share one axis in each real
 
 ## Check an ensemble against the density
 
-Estimate the PSD of an ensemble with [`ensemble_psd`](@ref), and compare it with the average that the density predicts, from [`NoiseTAI.expected_periodogram`](@ref). The estimate evaluates each realization on a uniform time grid, computes the [periodogram](https://en.wikipedia.org/wiki/Periodogram) of each component (the squared modulus of the Fourier transform, scaled to a PSD), and averages it over the realizations and over logarithmic frequency bins. The scatter between realizations gives the [standard error](https://en.wikipedia.org/wiki/Standard_error). With the density `S` of [Build the density of a platform from measured spectra](@ref):
+Estimate the PSD of an ensemble with [`ensemble_psd`](@ref), and compare it with the average that the density predicts, from [`NoiseTAI.expected_periodogram`](@ref). The estimate evaluates each realization on a uniform time grid, computes the [periodogram](https://en.wikipedia.org/wiki/Periodogram) of each component (the squared modulus of the Fourier transform, scaled to a PSD [Solomon1991](@cite)), and averages it over the realizations and over logarithmic frequency bins. The scatter between realizations gives the [standard error](https://en.wikipedia.org/wiki/Standard_error). With the density `S` of [Build the density of a platform from measured spectra](@ref):
 
 ```@example howto
 band = Band(0.01, 1e4, 2_000)
@@ -294,7 +294,7 @@ For a production run, choose a [`Band`](@ref) wide enough that its edges do not 
 
 Put the lower edge of the band at least a decade below the lowest frequency to which the simulated system responds, which is about ``1/T`` for a simulation of duration ``T``, and the upper edge above the highest. Then move each edge by a decade and check that the result does not change. It can keep changing in two cases, where you have to decide on the edge: at the upper edge, if the density continues as a constant above the data, and at the lower edge, if the result depends on the displacement in the rigid-body translation of the platform (see [Check the rms acceleration and displacement in a band](@ref)).
 
-The number of sinusoids does not affect the PSD of the ensemble, which is correct for any ``M``. It matters because a sum of few sinusoids is not Gaussian. For ``N`` equally strong sinusoids with random phases, the value of the sum at a given time has the [kurtosis](https://en.wikipedia.org/wiki/Kurtosis) ``3 - 3/(2N)`` (the mean fourth power divided by the squared mean square), compared with 3 for a Gaussian. If the sinusoids have different amplitudes ``c_k``, they count as ``N_{\rm eff} = (\sum_k c_k^2)^2/\sum_k c_k^4`` equally strong ones. With ``N_{\rm eff} \ge 100``, the kurtosis is within 0.5% of 3. For the x component of the acceleration, the amplitudes are ``c_k = A_k n_{x,k}``. With ``M = 2{,}000`` and the density `S` of [Build the density of a platform from measured spectra](@ref):
+The number of sinusoids does not affect the PSD of the ensemble, which is correct for any ``M``. It matters because a sum of few sinusoids is not Gaussian. For ``N`` equally strong sinusoids with random phases, the value of the sum at a given time has the [kurtosis](https://en.wikipedia.org/wiki/Kurtosis) ``3 - 3/(2N)`` [ChenJAM2013](@cite) (the mean fourth power divided by the squared mean square), compared with 3 for a Gaussian. If the sinusoids have different amplitudes ``c_k``, they count as ``N_{\rm eff} = (\sum_k c_k^2)^2/\sum_k c_k^4`` equally strong ones. With ``N_{\rm eff} \ge 100``, the kurtosis is within 0.5% of 3. For the x component of the acceleration, the amplitudes are ``c_k = A_k n_{x,k}``. With ``M = 2{,}000`` and the density `S` of [Build the density of a platform from measured spectra](@ref):
 
 ```@example howto
 r = NoiseRealization(1, S, Band(0.01, 1e4, 2_000))  # seed 1
@@ -306,6 +306,6 @@ Only about 60 of the 2,000 sinusoids count here, because most of them lie at fre
 
 A system that responds only near a frequency ``f`` depends on fewer sinusoids. About ``M/(f T \ln(f_{\rm hi}/f_{\rm lo}))`` of them lie in an interval of width ``1/T`` around ``f``, for a band from ``f_{\rm lo}`` to ``f_{\rm hi}`` with the default [`LogUniformSampling`](@ref). For ``M = 20{,}000`` between 0.01 Hz and 10 kHz, ``T`` = 0.2 s, and ``f`` = 25 Hz, these are 290 sinusoids. If there are too few, see [Put more sinusoids into part of the spectrum](@ref). To confirm the choice, repeat the calculation with ``2M``.
 
-The statistical error of an ensemble average decreases as ``1/\sqrt{n}``. The variance of a Gaussian quantity, estimated from ``n`` realizations, has the relative standard error ``\sqrt{2/n}``: 10% for ``n = 200`` and 3% for ``n = 2{,}000``. In general, it is ``\sqrt{(\kappa - 1)/n}`` with the kurtosis ``\kappa`` of the quantity. For the acceleration along x with a random axis in each realization ([`RandomCommonDirection`](@ref)), ``\kappa = 4.5``, and the same error takes 1.75 times as many realizations.
+The statistical error of an ensemble average decreases as ``1/\sqrt{n}``. The variance of a Gaussian quantity, estimated from ``n`` realizations, has the relative standard error ``\sqrt{2/n}``: 10% for ``n = 200`` and 3% for ``n = 2{,}000``. In general, it is [approximately](https://en.wikipedia.org/wiki/Variance#Distribution_of_the_sample_variance) ``\sqrt{(\kappa - 1)/n}`` with the kurtosis ``\kappa`` of the quantity. For the acceleration along x with a random axis in each realization ([`RandomCommonDirection`](@ref)), ``\kappa = 4.5``, and the same error takes 1.75 times as many realizations.
 
 The noise does not limit the time grid, since a realization is exact at any time. For the computing time, see [Evaluate a realization on a time grid](@ref).

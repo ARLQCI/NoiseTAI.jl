@@ -62,7 +62,8 @@ A_k = \sqrt{\frac{2 d S(f_k)}{M_b p_b(f_k)}},
 with the number ``M_b`` of sinusoids and the [`SamplingDensity`](@ref)
 ``p_b(f)`` of the band ``b`` to which the sinusoid belongs. The number ``d`` of
 axes over which the noise is distributed is 2 for
-[`IndependentDirections`](@ref) and 1 otherwise.
+[`IndependentDirections`](@ref) and 1 otherwise. With these amplitudes, the PSD of
+the ensemble is exact for any number of sinusoids [ChenJAM2013](@cite).
 
 A realization is not rescaled to a target rms. Its mean square, from
 [`mean_square`](@ref), scatters between seeds around the value given by the
@@ -92,6 +93,10 @@ For many times, use [`evaluate!`](@ref).
 To read the vectors, use [`amplitudes`](@ref), [`frequencies`](@ref),
 [`phases`](@ref), [`directions`](@ref), and [`band_indices`](@ref). To keep only
 some of the sinusoids, use [`restrict`](@ref) or [`select_bands`](@ref).
+
+# References
+
+* [ChenJAM2013](@cite) Chen et al., J. Appl. Mech. 80, 011001 (2013)
 """
 struct NoiseRealization
     draw::SinusoidDraw

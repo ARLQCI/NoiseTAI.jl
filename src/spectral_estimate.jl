@@ -16,6 +16,11 @@ w_n = \frac{1 - \cos(2\pi n/N)}{2}, \qquad n = 0, \dots, N - 1.
 
 Multiplying a trace by the window before a Fourier transform keeps the power of
 a strong peak from spreading over all frequencies ([leakage](https://en.wikipedia.org/wiki/Spectral_leakage)).
+This is Eq. (27b) of [HarrisPIEEE1978](@cite).
+
+# References
+
+* [HarrisPIEEE1978](@cite) Harris, Proc. IEEE 66, 51 (1978)
 """
 hann_window(N::Integer) = [0.5 * (1 - cos(2π * n / N)) for n = 0:(N-1)]
 
@@ -61,11 +66,18 @@ P = \frac{2 |X|^2}{\sum_n w_n^2 / \Delta t},
 where ``X`` is the discrete Fourier transform of the product. The result is a
 vector on the frequencies [`NoiseTAI.fourier_frequencies`](@ref)`(N, dt)`, in the
 square of the unit of `x` per Hz. At zero frequency and at the highest frequency
-``1/(2\Delta t)`` (if ``N`` is even), there is no factor 2.
+``1/(2\Delta t)`` (if ``N`` is even), there is no factor 2. This is the modified
+periodogram of Welch's method (Sec. 3 of [Solomon1991](@cite)), here as a one-sided
+PSD per Hz.
 
 The integral of ``P`` over the frequency approximates the mean square of `x`. The
 periodogram of a single trace scatters strongly around the PSD; average it over
 many realizations, as [`ensemble_psd`](@ref) does.
+
+# References
+
+* [Solomon1991](@cite) Solomon, *PSD Computations Using Welch's Method*, Sandia
+  Report SAND91-1533 (1991)
 """
 function periodogram(x::AbstractVector{<:Real}; dt::Real)
     N = length(x)

@@ -16,7 +16,8 @@ The exponent ``\xi`` is solved so that ``S(f_e) = S_e`` at the lower edge
 ``f_e`` = `f_e` (Hz) of the measured range, where the measured density is
 ``S_e`` = `S_e` ((m/s²)²/Hz). Above ``f_{\rm rb}``, the density falls as
 ``f^{-\xi}``, and below, as ``f^2``, so that the density ``S(f)/(2\pi f)^2`` of the
-velocity stays finite toward ``f = 0``.
+velocity stays finite toward ``f = 0``. This is a simple form with these limits, not
+the result of a mechanical model.
 
 Throws an `ArgumentError` if no such ``\xi`` exists, i.e., if
 ``2 S_{\rm rb} x_e^2 / S_e \le 1`` with ``x_e = f_e/f_{\rm rb}``, or if
@@ -200,6 +201,12 @@ for the frequency `f` (Hz) and the lowest [elastic mode](https://en.wikipedia.or
 bending or stretching. Vibration far below ``f_{\rm el}`` moves the platform as a
 rigid body (``\alpha_{\rm el} \to 0``), and vibration far above deforms it
 (``\alpha_{\rm el} \to 1``). With `f_el = 0`, the function returns 1.
+
+This is the amplitude response of a second-order
+[Butterworth high-pass filter](https://en.wikipedia.org/wiki/Butterworth_filter)
+with the cutoff frequency ``f_{\rm el}``, a simple form with these two limits. It
+has no resonance at ``f_{\rm el}``, since a measured spectrum already contains the
+resonances of the platform.
 
 A sinusoid of amplitude ``A`` splits into a deformation ``\alpha_{\rm el} A`` and
 a translation of the whole platform ``(1 - \alpha_{\rm el}) A`` with the same

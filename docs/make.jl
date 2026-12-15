@@ -1,5 +1,6 @@
 using NoiseTAI
 using Documenter
+using DocumenterCitations
 import Pkg
 
 
@@ -9,6 +10,8 @@ NAME = PROJECT_TOML["name"]
 AUTHORS = join(PROJECT_TOML["authors"], ", ") * " and contributors"
 GITHUB = "https://github.com/ARLQCI/NoiseTAI.jl"
 
+bib = CitationBibliography(joinpath(@__DIR__, "src", "refs.bib"))
+
 println("Starting makedocs")
 
 PAGES = [
@@ -16,6 +19,7 @@ PAGES = [
     "Overview" => "overview.md",
     "How-to guides" => "howto.md",
     "API" => "api.md",
+    "References" => "references.md",
 ]
 
 makedocs(;
@@ -30,6 +34,7 @@ makedocs(;
         assets = String[],
     ),
     pages = PAGES,
+    plugins = [bib],
 )
 
 println("Finished makedocs")

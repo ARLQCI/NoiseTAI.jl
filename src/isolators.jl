@@ -49,12 +49,20 @@ with the resonance frequency ``f_0`` = `f₀` (Hz) and the loss factor
 ``\zeta`` = `loss_factor` (dimensionless), the energy lost per cycle divided by
 ``2\pi`` times the largest elastic energy in the cycle. The isolator amplifies
 the vibration by ``\sqrt{1 + 1/\zeta^2}`` at the resonance and attenuates it as
-``(f_0/f)^2`` far above.
+``(f_0/f)^2`` far above. This is Eq. (15) of [Snowdon1979](@cite) for a rubber mount
+whose stiffness and loss factor do not depend on the frequency.
 
 The factor on the PSD is ``F(f) = \mathcal{T}(f)^2 + \text{floor}^2``, where
 `floor` is the amplitude ratio at which the isolation levels off: with
 `floor=1e-2`, at least 1% of the amplitude passes at any frequency. Note that
 ``F(0) = 1 + \text{floor}^2``.
+
+# References
+
+* [Snowdon1979](@cite) Snowdon, *Vibration Isolation: Use and Characterization*,
+  NBS Handbook 128 (1979)
+* [PlatusSPIE1992](@cite) Platus, Proc. SPIE 1619, 44 (1992). Figure 6 compares
+  hysteretic with viscous damping.
 """
 struct HystereticIsolator <: Isolator
     f₀::Float64
@@ -86,10 +94,16 @@ with the resonance frequency ``f_0`` = `f₀` (Hz) and the [quality factor](http
 `Q` (dimensionless; the weaker the damping, the larger). The isolator amplifies
 the vibration by ``\sqrt{1 + Q^2}`` at the resonance. Far above, the vibration
 passes mostly through the damper, and ``\mathcal{T}`` falls only as
-``f_0/(Q f)``, more slowly than for a [`HystereticIsolator`](@ref).
+``f_0/(Q f)``, more slowly than for a [`HystereticIsolator`](@ref). This is
+Eq. (97) of [Gavin2026](@cite) with the damping ratio ``1/(2Q)``.
 
 The factor on the PSD is ``F(f) = \mathcal{T}(f)^2 + \text{floor}^2``, where
 `floor` is the amplitude ratio at which the isolation levels off.
+
+# References
+
+* [Gavin2026](@cite) Gavin, *Dynamics of Simple Oscillators*, lecture notes, Duke
+  University (2026)
 """
 struct ViscousIsolator <: Isolator
     f₀::Float64
