@@ -1,0 +1,10 @@
+# https://docs.codecov.com/docs/commit-status
+coverage:
+  status:
+    project:
+      default:
+        target: auto  # coverage of the previous commit
+        threshold: 2%  # allowed decrease
+    patch:
+      default:
+        target: 80%  # of the changed lines
