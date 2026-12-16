@@ -324,6 +324,9 @@ end
         @test band_indices(r_line) == [2]
         @test select_bands(r, 2).A == r_line.A
         @test band_indices(select_bands(r, 1, 3)) == vcat(fill(1, 300), fill(3, 700))
+        @test_throws ArgumentError select_bands(r, 4)
+        @test_throws ArgumentError select_bands(r, 0, 1)
+        @test_throws ArgumentError select_bands(draw, 4)
         @test restrict(draw, 20.0, 30.0).f == frequencies(r_line)
         # limits as keywords, with open sides by default
         @test restrict(r; f_lo = 20.0, f_hi = 30.0).A == r_line.A

@@ -278,7 +278,7 @@ restrict(r::NoiseRealization; f_lo::Real = 0.0, f_hi::Real = Inf) = restrict(r, 
 
 
 function select_bands(r::NoiseRealization, b::Integer...)
-    return _select(r, findall(in(b), r.draw.band))
+    return _select(r, _band_members(r.draw, b))
 end
 
 

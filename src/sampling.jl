@@ -512,11 +512,22 @@ draw_part = select_bands(draw, b...)
 ```
 returns the [`NoiseRealization`](@ref) `r` or the [`SinusoidDraw`](@ref) `draw`
 with only the sinusoids from the bands with the indices `b`, one or more
-integers that give the positions in the original list of bands. The result still
-lists all of these bands, so that the band indices do not change.
+integers that give the positions in the original list of bands. An index without
+a band is an error. The result still lists all of these bands, so that the band
+indices do not change.
 """
 function select_bands(draw::SinusoidDraw, b::Integer...)
-    return _select(draw, findall(in(b), draw.band))
+    return _select(draw, _band_members(draw, b))
+end
+
+# Indices of the sinusoids from the bands `b`
+function _band_members(draw::SinusoidDraw, b)
+    for i in b
+        if !(i in eachindex(draw.bands))
+            throw(ArgumentError("No band $i in a draw from $(length(draw.bands)) band(s)"))
+        end
+    end
+    return findall(in(b), draw.band)
 end
 
 
