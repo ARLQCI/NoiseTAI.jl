@@ -146,7 +146,7 @@ r = NoiseRealization(1, S, Band(; f_lo = 0.01, f_hi = 1e4, M = 2_000))  # seed 1
 (a, u, s) = r(0.1)
 ```
 
-If you know the time steps in advance, evaluate the realization once for all of them with [`evaluate`](@ref), which uses all threads, and pass the resulting arrays to the simulation. This is faster than calling `r(t)` in each step. Many solvers treat the acceleration as constant within a time step. For these, use the midpoints of the steps:
+If you know the time steps in advance, evaluate the realization once for all of them with [`evaluate`](@ref), and pass the resulting arrays to the simulation. This is faster than calling `r(t)` in each step. Many solvers treat the acceleration as constant within a time step. For these, use the midpoints of the steps:
 
 ```@example howto
 T = 0.2  # duration (s)
@@ -182,7 +182,37 @@ for seed = 1:3
 end
 ```
 
-The evaluation takes about 12 ns per sinusoid and time on one core. For 24,000 times and 20,000 sinusoids, it took 5.6 s on one thread and 0.54 s on 16 threads (on 12 performance and 4 efficiency cores); with 50,000 sinusoids, 15.5 s and 1.3 s. Start Julia with `--threads=auto`, or set `JULIA_NUM_THREADS`, to use more than one thread. The results do not depend on the number of threads.
+The evaluation takes about 12 ns per sinusoid and time on one core. For 24,000 times and 20,000 sinusoids, it took 5.6 s on one thread and 0.54 s on 16 threads (on 12 performance and 4 efficiency cores); with 50,000 sinusoids, 15.5 s and 1.3 s. The next section describes how to use several threads.
+
+## Use several threads or processes
+
+By default, every function of the package runs only on the thread that calls it, also if Julia has more than one. You decide at which level to parallelize.
+
+For a single long trace, pass `use_threads=true` to [`evaluate`](@ref), [`evaluate!`](@ref), [`ensemble_psd`](@ref), or [`write_trace`](@ref). This distributes the times over all threads of the Julia process. Start Julia with `--threads=auto`, or set `JULIA_NUM_THREADS`, to have more than one. The result is identical for any number of threads:
+
+```@example howto
+evaluate(r, t_mid; use_threads = true) == evaluate(r, t_mid)
+```
+
+For an ensemble, it is usually better to run whole realizations in parallel, including the simulation that uses the noise. Leave `use_threads` at `false` then, so that the evaluation does not compete with the other realizations for the same cores. Several threads can draw and evaluate realizations at the same time, as long as each writes to its own arrays:
+
+```@example howto
+band = Band(; f_lo = 0.01, f_hi = 1e4, M = 2_000)
+seeds = 1:8
+rms_x = zeros(length(seeds))  # stands for the result of a simulation
+Threads.@sync for chunk in Iterators.partition(seeds, cld(length(seeds), Threads.nthreads()))
+    Threads.@spawn begin
+        a = zeros(2, length(t_mid))  # one array per task
+        for seed in chunk
+            evaluate!(NoiseRealization(seed, S, band), t_mid; a)
+            rms_x[seed] = sqrt(sum(abs2, a[1, :]) / length(t_mid))
+        end
+    end
+end
+nothing  # hide
+```
+
+On a cluster, separate processes can each take a range of seeds, since a seed gives the same realization in any process.
 
 ## Write a noise trace to a file
 

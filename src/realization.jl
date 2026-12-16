@@ -167,10 +167,10 @@ end
 
 
 """
-Evaluate a realization at a list of times, with all threads.
+Evaluate a realization at a list of times.
 
 ```julia
-(a, u, s) = evaluate(r, tlist)
+(a, u, s) = evaluate(r, tlist; use_threads=false)
 a = evaluate(r, tlist).a
 ```
 returns the noise trace of the [`NoiseRealization`](@ref) `r` at the times `tlist`
@@ -180,27 +180,36 @@ the column `i` holds the x and y components at the time `tlist[i]`. The `tlist` 
 any vector of times in s, evenly spaced or not, such as the time steps of a
 simulation.
 
-The result is identical for any number of threads. Start Julia with
-`--threads=auto` to use more than one thread. To write into existing arrays
-instead, e.g., to use the same memory for all members of a large ensemble, see
-[`evaluate!`](@ref).
+By default, the evaluation runs only on the thread that calls the function, also
+if Julia has more than one. With `use_threads=true`, it distributes the times over
+all threads of the Julia process (start Julia with `--threads=auto` to have more
+than one). The result is identical in both cases. Leave `use_threads` at `false`
+if the program already runs several realizations in parallel, in threads or in
+separate processes.
+
+To write into existing arrays instead, e.g., to use the same memory for all
+members of a large ensemble, see [`evaluate!`](@ref).
 """
-function evaluate(r::NoiseRealization, tlist::AbstractVector{<:Real})
+function evaluate(
+    r::NoiseRealization,
+    tlist::AbstractVector{<:Real};
+    use_threads::Bool = false
+)
     N = length(tlist)
     a = Matrix{Float64}(undef, 2, N)
     u = Matrix{Float64}(undef, 2, N)
     s = Matrix{Float64}(undef, 2, N)
-    evaluate!(a, u, s, r, tlist)
+    evaluate!(a, u, s, r, tlist; use_threads)
     return (; a, u, s)
 end
 
 
 """
-Evaluate a realization at a list of times, in place and with all threads.
+Evaluate a realization at a list of times, in place.
 
 ```julia
-evaluate!(r, tlist; a=nothing, u=nothing, s=nothing)
-evaluate!(a, u, s, r, tlist)
+evaluate!(r, tlist; a=nothing, u=nothing, s=nothing, use_threads=false)
+evaluate!(a, u, s, r, tlist; use_threads=false)
 ```
 writes the noise trace of the [`NoiseRealization`](@ref) `r` at the times `tlist`
 into the matrices `a` (acceleration, m/s²), `u` (velocity, m/s), and `s`
@@ -214,10 +223,25 @@ place in the second form. Returns `nothing`. To get new arrays instead, use
 
 The matrices can be views into larger arrays, e.g., one view for each part of a
 simulation with different time steps. Each column is identical to the result of
-`r(tlist[i])`, for any number of threads. Start Julia with `--threads=auto` to
-use more than one thread.
+`r(tlist[i])`.
+
+By default, the evaluation runs only on the thread that calls the function, also
+if Julia has more than one. With `use_threads=true`, it distributes the times over
+all threads of the Julia process (start Julia with `--threads=auto` to have more
+than one). The result is identical in both cases. See [`evaluate`](@ref) for when
+to use this option.
 """
-function evaluate!(a, u, s, r::NoiseRealization, tlist::AbstractVector{<:Real})
+function evaluate!(
+    a,
+    u,
+    s,
+    r::NoiseRealization,
+    tlist::AbstractVector{<:Real};
+    use_threads::Bool = false
+)
+    if isnothing(a) && isnothing(u) && isnothing(s)
+        throw(ArgumentError("evaluate! needs at least one of the arrays a, u, and s"))
+    end
     N = length(tlist)
     Base.require_one_based_indexing(tlist)
     for X in (a, u, s)
@@ -228,11 +252,14 @@ function evaluate!(a, u, s, r::NoiseRealization, tlist::AbstractVector{<:Real})
         end
     end
     terms = r.terms
-    Threads.@threads for i = 1:N
-        aᵢ, uᵢ, sᵢ = _kinematics(terms, Float64(tlist[i]))
-        _store!(a, aᵢ, i)
-        _store!(u, uᵢ, i)
-        _store!(s, sᵢ, i)
+    if use_threads
+        Threads.@threads for i = 1:N
+            _evaluate_column!(a, u, s, terms, tlist, i)
+        end
+    else
+        for i = 1:N
+            _evaluate_column!(a, u, s, terms, tlist, i)
+        end
     end
     return nothing
 end
@@ -242,12 +269,18 @@ function evaluate!(
     tlist::AbstractVector{<:Real};
     a = nothing,
     u = nothing,
-    s = nothing
+    s = nothing,
+    use_threads::Bool = false
 )
-    if isnothing(a) && isnothing(u) && isnothing(s)
-        throw(ArgumentError("evaluate! needs at least one of the arrays a, u, and s"))
-    end
-    return evaluate!(a, u, s, r, tlist)
+    return evaluate!(a, u, s, r, tlist; use_threads)
+end
+
+@inline function _evaluate_column!(a, u, s, terms, tlist, i)
+    aᵢ, uᵢ, sᵢ = _kinematics(terms, Float64(tlist[i]))
+    _store!(a, aᵢ, i)
+    _store!(u, uᵢ, i)
+    _store!(s, sᵢ, i)
+    return nothing
 end
 
 @inline _store!(::Nothing, v, i) = nothing

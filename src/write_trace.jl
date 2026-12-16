@@ -5,11 +5,12 @@ using Printf: @printf
 Write the noise trace of a realization to a text file.
 
 ```julia
-write_trace(file, r, tlist)
+write_trace(file, r, tlist; use_threads=false)
 ```
 evaluates the [`NoiseRealization`](@ref) `r` at the times `tlist`, a vector of
 times in s, as [`evaluate`](@ref) does, and writes the result to `file`, the path
 of a file or an open `IO` stream. An existing file is replaced. Returns `nothing`.
+The keyword argument `use_threads` is passed to `evaluate`.
 
 The file starts with comment lines that begin with `#` and name the columns. Then,
 there is one line for each time, with seven columns separated by spaces: the time
@@ -20,15 +21,21 @@ which give its exact value when read back, and the other columns have 9.
 function write_trace(
     file::AbstractString,
     r::NoiseRealization,
-    tlist::AbstractVector{<:Real}
+    tlist::AbstractVector{<:Real};
+    use_threads::Bool = false
 )
-    trace = evaluate(r, tlist)  # before an existing file is emptied
+    trace = evaluate(r, tlist; use_threads)  # before an existing file is emptied
     open(io -> _write_trace(io, tlist, trace), file, "w")
     return nothing
 end
 
-function write_trace(io::IO, r::NoiseRealization, tlist::AbstractVector{<:Real})
-    return _write_trace(io, tlist, evaluate(r, tlist))
+function write_trace(
+    io::IO,
+    r::NoiseRealization,
+    tlist::AbstractVector{<:Real};
+    use_threads::Bool = false
+)
+    return _write_trace(io, tlist, evaluate(r, tlist; use_threads))
 end
 
 

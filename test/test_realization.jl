@@ -21,6 +21,7 @@ using NoiseTAI:
     band_indices,
     directions,
     draw_sinusoids,
+    ensemble_psd,
     evaluate,
     evaluate!,
     frequencies,
@@ -226,6 +227,20 @@ isdefined(@__MODULE__, :PLATFORMS) || include("platforms.jl")
 end
 
 
+# List of times that records the tasks that read it
+struct TaskRecorder <: AbstractVector{Float64}
+    t::Vector{Float64}
+    tasks::Vector{Task}
+    lock::ReentrantLock
+end
+TaskRecorder(t) = TaskRecorder(t, Task[], ReentrantLock())
+Base.size(x::TaskRecorder) = size(x.t)
+function Base.getindex(x::TaskRecorder, i::Int)
+    @lock x.lock push!(x.tasks, current_task())
+    return x.t[i]
+end
+
+
 @testset "realization" begin
 
     bands = (
@@ -295,6 +310,30 @@ end
         @test_throws ArgumentError evaluate!(shifted, nothing, nothing, r, tlist)
         @test_throws ArgumentError evaluate(r, OffsetArray(collect(tlist), 1))
         @test all(iszero, big)
+    end
+
+    @testset "threads only on request" begin
+        tlist = TaskRecorder(collect(range(0.0, 0.3; length = 101)))
+        tasks() = (t = unique(tlist.tasks); empty!(tlist.tasks); t)
+        ref = evaluate(r, tlist)
+        @test tasks() == [current_task()]
+        out = (; a = zeros(2, 101), u = zeros(2, 101), s = zeros(2, 101))
+        evaluate!(r, tlist; out...)
+        evaluate!(out.a, out.u, out.s, r, tlist)
+        ensemble_psd([r], tlist; f_min = 5.0, f_max = 100.0)
+        @test tasks() == [current_task()]
+        for f in (
+            () -> evaluate(r, tlist; use_threads = true),
+            () -> (evaluate!(r, tlist; out..., use_threads = true); out),
+            () -> (evaluate!(out..., r, tlist; use_threads = true); out)
+        )
+            foreach(x -> fill!(x, NaN), out)
+            @test f() == ref
+            @test !(current_task() in tasks())
+        end
+        estimate(; kw...) = ensemble_psd([r], tlist; f_min = 5.0, f_max = 100.0, kw...)
+        @test estimate(; use_threads = true).S_xx == estimate().S_xx
+        @test_throws ArgumentError evaluate!(nothing, nothing, nothing, r, tlist)
     end
 
     @testset "u̇ = a and ṡ = u" begin

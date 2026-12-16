@@ -38,5 +38,8 @@ using NoiseTAI: Band, NoiseRealization, evaluate, write_trace
     io = IOBuffer()
     @test isnothing(write_trace(io, r, tlist))
     check(readlines(seekstart(io)))
+    io_threads = IOBuffer()
+    write_trace(io_threads, r, tlist; use_threads = true)
+    @test take!(io_threads) == take!(io)
 
 end

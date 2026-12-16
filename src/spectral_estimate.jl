@@ -294,7 +294,7 @@ end
 Estimate of the PSD of an ensemble of realizations, with error bars.
 
 ```julia
-estimate = ensemble_psd(realizations, tlist; f_min, f_max, n_bins=50)
+estimate = ensemble_psd(realizations, tlist; f_min, f_max, n_bins=50, use_threads=false)
 ```
 takes a vector of [`NoiseRealization`](@ref)s and evaluates the acceleration of
 each on the uniform time grid `tlist` (s). It computes the
@@ -313,13 +313,17 @@ two components and their [cross-spectral density](https://en.wikipedia.org/wiki/
 directions of the sinusoids: ``S_{ij} = \delta_{ij} S`` for
 [`IndependentDirections`](@ref), ``n_i n_j S`` for the [`FixedDirection`](@ref)
 ``\vec{n}``, and ``\delta_{ij} S/2`` for [`RandomCommonDirection`](@ref).
+
+With `use_threads=true`, [`evaluate!`](@ref) distributes the times of each
+realization over all threads of the Julia process. The result is identical.
 """
 function ensemble_psd(
     realizations::AbstractVector{NoiseRealization},
     tlist::AbstractVector{<:Real};
     f_min::Real,
     f_max::Real,
-    n_bins::Integer = 50
+    n_bins::Integer = 50,
+    use_threads::Bool = false
 )
     n_r = length(realizations)
     n_r > 0 || throw(ArgumentError("ensemble_psd needs at least one realization"))
@@ -347,7 +351,7 @@ function ensemble_psd(
     P_xy = zeros(ComplexF64, length(f_grid))
     a = zeros(2, N)
     for (j, r) in enumerate(realizations)
-        evaluate!(a, nothing, nothing, r, tlist)
+        evaluate!(a, nothing, nothing, r, tlist; use_threads)
         x = a[1, :]
         y = a[2, :]
         p_xx = periodogram(x; dt)
