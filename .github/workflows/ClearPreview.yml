@@ -6,6 +6,8 @@ on:
 
 jobs:
   doc-preview-cleanup:
+    permissions:
+      contents: write  # to push to `gh-pages`
     runs-on: ubuntu-latest
     steps:
       - name: Checkout gh-pages branch
