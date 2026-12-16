@@ -166,7 +166,7 @@ nothing  # hide
 fig  # hide
 ```
 
-The trace is a fast vibration of several m/s². About half of its mean square comes from the peak of the density between 200 and 400 Hz.
+The trace is a fast vibration of several m/s². About two thirds of its mean square comes from the peak of the density between 200 and 400 Hz.
 
 ## Check the ensemble against the density
 

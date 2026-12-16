@@ -310,10 +310,12 @@ that the draw stores. Here, ``M_b`` is the number of sinusoids and ``p_b(f)`` th
 ``d`` is the number of axes from [`amplitude_dimension`](@ref). One draw can be
 combined with several densities, e.g., for two isolators.
 
-For an integer `seed`, the random numbers come from `StableRNG(seed)` of the
-package StableRNGs.jl, whose output for a given seed does not change between
-Julia versions. Any `AbstractRNG` `rng` can take its place. The uniform random
-numbers `rand(rng, Float64)` are drawn in this order:
+For an integer `seed`, the random numbers come from a `StableRNG` of the package
+StableRNGs.jl, whose output does not change between Julia versions. Its own seed
+is a scrambled form of `seed`, so that consecutive integers give independent
+realizations. The `seed` must not be negative. Any `AbstractRNG` `rng` can take
+its place. The uniform random numbers `rand(rng, Float64)` are drawn in this
+order:
 
 1. for each band in order, for each of its sinusoids: ``u_f``, then
    ``u_\varphi``, which give ``f_k`` (see [`NoiseTAI.sample_frequency`](@ref))
@@ -357,7 +359,25 @@ integer `seed` always gives the same sinusoids, in any version of Julia, so use 
 different seed for each member of an ensemble. An `AbstractRNG` can take the
 place of `seed`.
 """
-draw_sinusoids(seed::Integer, bands::Band...) = draw_sinusoids(StableRNG(seed), bands...)
+draw_sinusoids(seed::Integer, bands::Band...) = draw_sinusoids(_seeded_rng(seed), bands...)
+
+
+# Random number generator for an integer seed
+#
+# `StableRNG(seed)` uses the seed directly as the state of a linear generator, so
+# each of its random numbers changes by the same amount (modulo 1) from one seed
+# to the next, and the members of an ensemble with the seeds 1, 2, 3, … would be
+# correlated. The output function of SplitMix64 scrambles the seed first. It maps
+# different seeds to different states.
+function _seeded_rng(seed::Integer)
+    if !(0 <= seed <= typemax(UInt64))
+        throw(ArgumentError("The seed must be between 0 and $(typemax(UInt64)), got $seed"))
+    end
+    z = UInt64(seed) + 0x9e3779b97f4a7c15
+    z = (z ⊻ (z >> 30)) * 0xbf58476d1ce4e5b9
+    z = (z ⊻ (z >> 27)) * 0x94d049bb133111eb
+    return StableRNG(z ⊻ (z >> 31))
+end
 
 
 function draw_sinusoids(rng::AbstractRNG, bands::Band...)

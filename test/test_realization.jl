@@ -1,6 +1,7 @@
 using Test
 using Random: Xoshiro
 using StableRNGs: StableRNG
+using Statistics: mean, std
 
 using NoiseTAI:
     Band,
@@ -104,7 +105,7 @@ isdefined(@__MODULE__, :PLATFORMS) || include("platforms.jl")
             ),
         )
         draw = draw_sinusoids(7, bands...)
-        rng = StableRNG(7)
+        rng = NoiseTAI._seeded_rng(7)
         u = [rand(rng, Float64) for _ = 1:(2*13+4+1+1)]
         u_f = u[1:2:26]
         u_φ = u[2:2:26]
@@ -173,8 +174,25 @@ isdefined(@__MODULE__, :PLATFORMS) || include("platforms.jl")
         # ensemble member identified by its seed
         @test frequencies(
             draw_sinusoids(1, Band(1.0, 2.0, 1; sampling = UniformSampling()))
-        )[1] == 1.0 + rand(StableRNG(1), Float64)
+        )[1] == 1.0 + rand(NoiseTAI._seeded_rng(1), Float64)
         @test rand(StableRNG(1), Float64) == 0.5851946422124186
+        @test rand(NoiseTAI._seeded_rng(1), Float64) == 0.873123519274366
+        @test_throws ArgumentError draw_sinusoids(-1, Band(1.0, 2.0, 1))
+    end
+
+    @testset "consecutive seeds are independent" begin
+        # The average of C_xy over the ensemble is zero for a random common
+        # direction. With correlated seeds, the axis turns by a nearly constant
+        # angle from one seed to the next, which depends on the number M of
+        # sinusoids, and the deviation reaches 19 standard errors for some M.
+        z = map(50:5:1000) do M
+            band = Band(1.0, 100.0, M; directions = RandomCommonDirection())
+            C_xy =
+                [mean_square(NoiseRealization(j, f -> 1 / f, band))[1, 2] for j = 1:50]
+            mean(C_xy) / (std(C_xy) / sqrt(50))
+        end
+        @test maximum(abs, z) < 4.5
+        @test sqrt(mean(abs2, z)) < 1.3
     end
 
     @testset "shared and unshared common directions" begin
@@ -271,9 +289,10 @@ end
     end
 
     @testset "u̇ = a and ṡ = u" begin
-        h = 1e-5
+        h = 2.5e-6
         for t in (0.0, 0.0371, 0.5, 3.2)
-            # fourth-order central differences
+            # fourth-order central differences, whose relative error (ωh)⁴/30 at
+            # the highest frequency, 10 kHz, is 2e-5
             D(g) = (-g(t + 2h) + 8g(t + h) - 8g(t - h) + g(t - 2h)) / (12h)
             a, u, _ = r(t)
             @test D(τ -> r(τ)[2]) ≈ a rtol = 1e-6
