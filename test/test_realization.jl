@@ -1,4 +1,5 @@
 using Test
+using OffsetArrays: OffsetArray
 using Random: Xoshiro
 using StableRNGs: StableRNG
 using Statistics: mean, std
@@ -286,6 +287,12 @@ end
         @test big[2:3, 2:2:end] == a
         @test all(isnan, big[1, :]) && all(isnan, big[2:3, 1:2:end])
         @test_throws DimensionMismatch evaluate!(zeros(2, 3), nothing, nothing, r, tlist)
+        # An array with other axes would be written outside its bounds
+        big = zeros(2, 3 * length(tlist))
+        shifted = OffsetArray(view(big, :, axes(tlist, 1)), 0, 1)
+        @test_throws ArgumentError evaluate!(shifted, nothing, nothing, r, tlist)
+        @test_throws ArgumentError evaluate(r, OffsetArray(collect(tlist), 1))
+        @test all(iszero, big)
     end
 
     @testset "u̇ = a and ṡ = u" begin

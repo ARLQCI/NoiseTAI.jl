@@ -219,8 +219,11 @@ use more than one thread.
 """
 function evaluate!(a, u, s, r::NoiseRealization, tlist::AbstractVector{<:Real})
     N = length(tlist)
+    Base.require_one_based_indexing(tlist)
     for X in (a, u, s)
-        if !isnothing(X) && size(X) != (2, N)
+        isnothing(X) && continue
+        Base.require_one_based_indexing(X)
+        if size(X) != (2, N)
             throw(DimensionMismatch("Output arrays must have size (2, $N)"))
         end
     end
