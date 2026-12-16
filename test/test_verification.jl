@@ -255,6 +255,11 @@ end
     bins = NoiseTAI.log_bins(f_grid; f_min = 1.0, f_max = 50.0, n_bins = 10)
     @test all(length.(bins.idx) .≥ 1)
     @test bins.f ≈ sqrt.(bins.lo .* bins.hi)
+    # `f_min` on a Fourier frequency: exp10(log10(5.0)) > 5.0
+    bins = NoiseTAI.log_bins(f_grid; f_min = 5.0, f_max = 20.0, n_bins = 4)
+    @test (bins.lo[1], bins.hi[end]) == (5.0, 20.0)
+    @test f_grid[bins.idx[1][1]] == 5.0
+    @test f_grid[bins.idx[end][end]] == 19.0  # the upper edge is excluded
     # a common sinusoid in quadrature: the cross-periodogram is imaginary at 5 Hz
     i = findfirst(≈(5.0), f_grid)
     P_xy = NoiseTAI.cross_periodogram(x, y; dt)

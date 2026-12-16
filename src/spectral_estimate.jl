@@ -143,6 +143,8 @@ function log_bins(
 )
     0 < f_min < f_max || throw(ArgumentError("Need 0 < f_min < f_max"))
     edges = exp10.(range(log10(f_min), log10(f_max); length = n_bins + 1))
+    # Without rounding errors, so that a frequency equal to `f_min` is included
+    edges[1], edges[end] = f_min, f_max
     lo, hi, idx = Float64[], Float64[], Vector{Int}[]
     for i = 1:n_bins
         sel = findall(f -> edges[i] <= f < edges[i+1], f_grid)
