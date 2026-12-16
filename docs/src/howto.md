@@ -205,14 +205,14 @@ bands = (
     Band(; f_lo = 20.0, f_hi = 30.0, M = 1_000, sampling = UniformSampling()),
     Band(; f_lo = 30.0, f_hi = 1e4, M = 1_000)
 )
-r_strat = NoiseRealization(1, S, bands...)  # seed 1
+r_split = NoiseRealization(1, S, bands...)  # seed 1
 ```
 
 The function [`select_bands`](@ref) keeps the sinusoids of one or more bands, given by their positions in the list. This is the same as restricting the realization to the edges of the band:
 
 ```@example howto
-r_mid = select_bands(r_strat, 2)
-frequencies(r_mid) == frequencies(restrict(r_strat; f_lo = 20.0, f_hi = 30.0))
+r_mid = select_bands(r_split, 2)
+frequencies(r_mid) == frequencies(restrict(r_split; f_lo = 20.0, f_hi = 30.0))
 ```
 
 To model a vibration with a single sharp frequency, such as that of a motor, use a band with one sinusoid, narrower than ``1/T`` for a simulation of duration ``T``.

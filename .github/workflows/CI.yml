@@ -113,7 +113,7 @@ jobs:
               exit(1)
           end
       - name: Spell Check
-        uses: crate-ci/typos@master
+        uses: crate-ci/typos@v1.53.0
       - name: Version Check
         shell: julia {0}
         run: |

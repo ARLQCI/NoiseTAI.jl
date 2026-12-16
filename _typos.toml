@@ -1,0 +1,3 @@
+[files]
+# The bibliography has abbreviated journal titles, such as "Comput. Struct."
+extend-exclude = ["docs/src/refs.bib"]
