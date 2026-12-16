@@ -23,9 +23,9 @@ using NoiseTAI: Band, NoiseRealization, evaluate, write_trace
         @test all(length.(rows) .== 7)
         data = reduce(hcat, rows)
         @test data[1, :] == tlist
-        @test isapprox(data[2:3, :], a; rtol = 1e-8)
-        @test isapprox(data[4:5, :], u; rtol = 1e-8)
-        @test isapprox(data[6:7, :], s; rtol = 1e-8)
+        @test data[2:3, :] == a
+        @test data[4:5, :] == u
+        @test data[6:7, :] == s
     end
 
     mktempdir() do dir

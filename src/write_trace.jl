@@ -19,8 +19,8 @@ The keyword argument `use_threads` is passed to `evaluate`.
 The file starts with comment lines that begin with `#` and name the columns. Then,
 there is one line for each time, with seven columns separated by spaces: the time
 (s), the x and y components of the acceleration (m/s²), those of the velocity
-(m/s), and those of the displacement (m). The time has 17 significant digits,
-which give its exact value when read back, and the other columns have 9.
+(m/s), and those of the displacement (m). All numbers have 17 significant digits,
+so that reading them back as `Float64` gives their exact values.
 """
 function write_trace(
     file::AbstractString,
@@ -52,7 +52,7 @@ function _write_trace(io::IO, tlist, (; a, u, s))
     for (i, t) in enumerate(tlist)
         @printf(io, "%23.16E", t)
         for X in (a, u, s), j = 1:2
-            @printf(io, " %15.8E", X[j, i])
+            @printf(io, " %23.16E", X[j, i])
         end
         println(io)
     end
