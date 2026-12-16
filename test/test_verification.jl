@@ -173,10 +173,18 @@ end
     function check(estimate, E_xx, E_yy, E_xy)
         bins = estimate.bins
         z = vcat(
-            zscores(estimate.S_xx, estimate.σ_xx, NoiseTAI.binned(E_xx, bins)),
-            zscores(estimate.S_yy, estimate.σ_yy, NoiseTAI.binned(E_yy, bins)),
-            zscores(real.(estimate.S_xy), estimate.σ_xy_re, NoiseTAI.binned(E_xy, bins)),
-            zscores(imag.(estimate.S_xy), estimate.σ_xy_im, zeros(length(bins.f))),
+            zscores(estimate.S_xx, estimate.standard_error_xx, NoiseTAI.binned(E_xx, bins)),
+            zscores(estimate.S_yy, estimate.standard_error_yy, NoiseTAI.binned(E_yy, bins)),
+            zscores(
+                real.(estimate.S_xy),
+                estimate.standard_error_xy_re,
+                NoiseTAI.binned(E_xy, bins)
+            ),
+            zscores(
+                imag.(estimate.S_xy),
+                estimate.standard_error_xy_im,
+                zeros(length(bins.f))
+            ),
         )
         # Below about 1e-14 of the maximum, as for the translation density at
         # high frequencies, the expectation and the estimate are rounding errors

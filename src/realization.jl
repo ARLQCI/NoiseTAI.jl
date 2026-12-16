@@ -127,8 +127,8 @@ end
 # second step of `NoiseRealization(draw, S)`, and the length of `A` is not
 # checked.
 function NoiseRealization(draw::SinusoidDraw, A::Vector{Float64})
-    terms = map(draw.f, draw.φ, A, draw.n_x, draw.n_y) do f, φ, A_k, n_x, n_y
-        SinusoidTerm(; f, φ, A = A_k, n_x, n_y)
+    terms = map(draw.f, draw.phi, A, draw.n_x, draw.n_y) do f, φ, A_k, n_x, n_y
+        SinusoidTerm(; f, phi = φ, A = A_k, n_x, n_y)
     end
     return NoiseRealization(draw, A, terms)
 end

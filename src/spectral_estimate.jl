@@ -368,7 +368,6 @@ function ensemble_psd(
         P_yy .+= p_yy ./ n_r
         P_xy .+= p_xy ./ n_r
     end
-    se(B) = n_r > 1 ? vec(std(B; dims = 2)) ./ sqrt(n_r) : fill(NaN, size(B, 1))
     return EnsemblePSD(
         bins.f,
         bins.lo,
@@ -377,10 +376,10 @@ function ensemble_psd(
         vec(mean(B_xx; dims = 2)),
         vec(mean(B_yy; dims = 2)),
         vec(mean(B_xy; dims = 2)),
-        se(B_xx),
-        se(B_yy),
-        se(real.(B_xy)),
-        se(imag.(B_xy)),
+        _standard_error(B_xx),
+        _standard_error(B_yy),
+        _standard_error(real.(B_xy)),
+        _standard_error(imag.(B_xy)),
         n_r,
         N,
         dt,
@@ -390,6 +389,18 @@ function ensemble_psd(
         P_xy,
         bins
     )
+end
+
+
+# Standard error of the mean over the realizations (columns of `B`), for each
+# frequency bin (row of `B`)
+function _standard_error(B)
+    n_r = size(B, 2)
+    if n_r > 1
+        return vec(std(B; dims = 2)) ./ sqrt(n_r)
+    else
+        return fill(NaN, size(B, 1))
+    end
 end
 
 
@@ -406,8 +417,9 @@ averages over the ensemble for the x and y components of the acceleration.
 - `S_xx`, `S_yy`, `S_xy`: PSDs of the two components and their (complex)
   cross-spectral density, averaged over the realizations and over each bin
   ((m/s²)²/Hz)
-- `σ_xx`, `σ_yy`, `σ_xy_re`, `σ_xy_im`: standard errors of `S_xx`, of `S_yy`, and
-  of the real and imaginary parts of `S_xy` (`NaN` for a single realization)
+- `standard_error_xx`, `standard_error_yy`, `standard_error_xy_re`,
+  `standard_error_xy_im`: standard errors of `S_xx`, of `S_yy`, and of the real and
+  imaginary parts of `S_xy` (`NaN` for a single realization)
 - `n_realizations`: number of realizations
 - `N`, `dt`: number of times and time step (s) of each trace
 - `f_grid`: Fourier frequencies (Hz)
@@ -423,10 +435,10 @@ struct EnsemblePSD{B}
     S_xx::Vector{Float64}
     S_yy::Vector{Float64}
     S_xy::Vector{ComplexF64}
-    σ_xx::Vector{Float64}
-    σ_yy::Vector{Float64}
-    σ_xy_re::Vector{Float64}
-    σ_xy_im::Vector{Float64}
+    standard_error_xx::Vector{Float64}
+    standard_error_yy::Vector{Float64}
+    standard_error_xy_re::Vector{Float64}
+    standard_error_xy_im::Vector{Float64}
     n_realizations::Int
     N::Int
     dt::Float64

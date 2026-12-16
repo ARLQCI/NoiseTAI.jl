@@ -325,7 +325,7 @@ expected = NoiseTAI.binned(  # average over the same frequency bins
     NoiseTAI.expected_periodogram(S, N, dt; f_min = band.f_lo, f_max = band.f_hi),
     estimate.bins
 )
-z = (estimate.S_xx .- expected) ./ estimate.σ_xx
+z = (estimate.S_xx .- expected) ./ estimate.standard_error_xx
 round.([estimate.f (estimate.S_xx ./ expected) z]; sigdigits = 3)
 ```
 

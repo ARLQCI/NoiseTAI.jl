@@ -335,14 +335,14 @@ with ``\vec{n}_k = (\cos 2\pi u_\vartheta, \sin 2\pi u_\vartheta)``. The
 frequencies and phases therefore do not depend on the direction rules.
 
 # Fields
-- `f`, `φ`, `n_x`, `n_y`, `weight`: vectors of the frequencies (Hz), phases
+- `f`, `phi`, `n_x`, `n_y`, `weight`: vectors of the frequencies (Hz), phases
   (rad), direction components, and weights (Hz)
 - `band`: vector with the index in `bands` for each sinusoid
 - `bands`: vector of the bands
 """
 struct SinusoidDraw
     f::Vector{Float64}
-    φ::Vector{Float64}
+    phi::Vector{Float64}
     n_x::Vector{Float64}
     n_y::Vector{Float64}
     weight::Vector{Float64}
@@ -538,7 +538,7 @@ end
 function _select(draw::SinusoidDraw, idx)
     return SinusoidDraw(
         draw.f[idx],
-        draw.φ[idx],
+        draw.phi[idx],
         draw.n_x[idx],
         draw.n_y[idx],
         draw.weight[idx],
@@ -569,7 +569,7 @@ Phases ``\varphi_k`` (rad) of the sinusoids of a realization.
 returns the vector stored in the realization or [`SinusoidDraw`](@ref) `r`; do
 not modify it.
 """
-phases(draw::SinusoidDraw) = draw.φ
+phases(draw::SinusoidDraw) = draw.phi
 
 
 @doc raw"""

@@ -46,7 +46,7 @@ using NoiseTAI: NoiseTAI, Band, NoiseRealization, evaluate, evaluate!, restrict
         t_max = r.t_max  # about 1,700 years
         for t in (0.1, 100.0, 1e4, -1e4, 1e8, 0.999 * t_max, -0.999 * t_max)
             ω = 2 * big(π) .* big.(r.draw.f)
-            y = ω .* big(t) .+ big.(r.draw.φ)
+            y = ω .* big(t) .+ big.(r.draw.phi)
             a, u, s = r(t)
             for (x, A, g) in (
                 (a[1], r.A .* r.draw.n_x, cos),

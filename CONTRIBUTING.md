@@ -33,6 +33,19 @@ To apply the code style locally, you should have `JuliaFormatter` installed in y
 Alternatively, if you are on Unix and have `make` installed, run `make codestyle`. See `make help` for details.
 
 
+
+## Unicode in Names
+
+Users must be able to use the entire package without typing Unicode, while the Unicode notation remains available to everyone who prefers it. These rules apply to the entire code base, including internal code and tests:
+
+* Use Unicode only for positional arguments and local variables. The names of functions, types, struct fields, and the keys of named tuples are ASCII: `xi`, not `ξ`. Renaming a field locally is a common pattern: `ξ = S_PSD.xi`.
+* A keyword argument always has an ASCII name. Where the Unicode symbol is natural, add it as an alias.
+    * If the keyword is optional, define the function as `f(; xi=0.0, ξ=xi)`. Where reasonable, use the same form for the signature in the docstring.
+    * If the keyword is mandatory, define the function as `f(; xi=nothing, ξ=_mandatory(:xi, xi))`, so that leaving it out throws an `UndefKeywordError` for the ASCII name. The signature in the docstring shows only `f(; xi)`, and the text below documents the alias: "The mandatory keyword `xi` can also be given as its unicode alias `ξ`."
+* ASCII is the default wherever the package names a keyword or field: in the signature at the top of a docstring, in the description of the arguments and fields, in error messages, and in the printed form of an object.
+* Examples, and any documentation that does not directly specify a signature, should prefer the Unicode alias: `ContinuedPSD(psd; f_rb = 0.2, σ_rb = 0.7)`.
+
+
 ## Running the Tests
 
 There are a few way to run the tests:

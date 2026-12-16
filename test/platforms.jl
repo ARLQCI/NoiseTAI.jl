@@ -32,10 +32,10 @@ function platform_densities()
     frigate = PSDData(path("ship_aectp200_f70_frigate"))
     iss = PSDData(path("iss_sams_lab1p4_baseline"))
     return Dict(
-        "van" => (psd = van, f_rb = 0.2, σ_rb = 0.7, f_el = 22.0),
-        "dc8" => (psd = dc8, f_rb = 0.24, σ_rb = 0.05, f_el = 2.5),
-        "frigate" => (psd = frigate, f_rb = 0.1, σ_rb = 0.5, f_el = 2.0),
-        "iss" => (psd = iss, f_rb = 1.8e-4, σ_rb = 1e-5, f_el = 0.1),
+        "van" => (psd = van, f_rb = 0.2, sigma_rb = 0.7, f_el = 22.0),
+        "dc8" => (psd = dc8, f_rb = 0.24, sigma_rb = 0.05, f_el = 2.5),
+        "frigate" => (psd = frigate, f_rb = 0.1, sigma_rb = 0.5, f_el = 2.0),
+        "iss" => (psd = iss, f_rb = 1.8e-4, sigma_rb = 1e-5, f_el = 0.1),
     )
 end
 

@@ -41,7 +41,7 @@ model_density(name, iso; share = identity) = share(
         ContinuedPSD(
             PLATFORMS[name].psd;
             f_rb = PLATFORMS[name].f_rb,
-            σ_rb = PLATFORMS[name].σ_rb
+            σ_rb = PLATFORMS[name].sigma_rb
         );
         isolator = ISOLATORS[iso],
         f_el = PLATFORMS[name].f_el
@@ -168,21 +168,22 @@ end
 
     for (name, p) in PLATFORMS
         ref = REF_PLATFORMS[name]
-        S_PSD = ContinuedPSD(p.psd; f_rb = p.f_rb, σ_rb = p.σ_rb)
+        S_PSD = ContinuedPSD(p.psd; f_rb = p.f_rb, σ_rb = p.sigma_rb)
         f_e = p.psd.f_min
         f_max = p.psd.f_max
         @testset "$name: low continuation" begin
             for f in exp10.(range(log10(f_e) - 6, log10(f_e); length = 50))[1:(end-1)]
-                @test S_PSD(f) == Ref_.low_continuation(f, f_e, p.psd.S[1], p.f_rb, p.σ_rb)
                 @test S_PSD(f) ==
-                      NoiseTAI.low_continuation(f, f_e, p.psd.S[1], p.f_rb, p.σ_rb)
+                      Ref_.low_continuation(f, f_e, p.psd.S[1], p.f_rb, p.sigma_rb)
+                @test S_PSD(f) ==
+                      NoiseTAI.low_continuation(f, f_e, p.psd.S[1], p.f_rb, p.sigma_rb)
             end
             # meets the first sample, falls as f² toward zero
             @test S_PSD(prevfloat(f_e)) ≈ p.psd.S[1] rtol = 1e-12
             f₁ = 1e-6 * p.f_rb
             @test S_PSD(f₁ / 2) / S_PSD(f₁) ≈ 1 / 4 rtol = 1e-5
             # level S_rb = σ_rb²/f_rb at f_rb
-            @test S_PSD(p.f_rb) ≈ p.σ_rb^2 / p.f_rb rtol = 1e-12
+            @test S_PSD(p.f_rb) ≈ p.sigma_rb^2 / p.f_rb rtol = 1e-12
         end
         @testset "$name: upper continuation" begin
             b = S_PSD.upper_slope
@@ -195,7 +196,7 @@ end
         @test ContinuedPSD(PLATFORMS["iss"].psd; f_rb = 1.8e-4, σ_rb = 1e-5).upper_slope ==
               0.0
         S_dc8 = ContinuedPSD(PLATFORMS["dc8"].psd; f_rb = 0.24, σ_rb = 0.05)
-        @test S_dc8.ξ ≈ 0.605 atol = 1e-3
+        @test S_dc8.xi ≈ 0.605 atol = 1e-3
         # σ_rb is a level parameter: the continuation of the DC-8 carries 3.4 σ_rb
         cont_rms = rms_acceleration(S_dc8; f_min = 1e-8, f_max = S_dc8.psd.f_min)
         @test cont_rms / 0.05 ≈ 3.44 atol = 0.01
@@ -205,7 +206,7 @@ end
         psd = PLATFORMS["van"].psd
         S_ascii = ContinuedPSD(psd; f_rb = 0.2, sigma_rb = 0.7)
         S_unicode = ContinuedPSD(psd; f_rb = 0.2, σ_rb = 0.7)
-        @test S_ascii.σ_rb == 0.7
+        @test S_ascii.sigma_rb == S_unicode.sigma_rb == 0.7
         @test S_ascii(0.5) == S_unicode(0.5)
         @test_throws UndefKeywordError(:sigma_rb) ContinuedPSD(psd; f_rb = 0.2)
     end
@@ -231,7 +232,7 @@ end
     f = exp10.(range(-3, 5; length = 801))
     @testset "hysteretic" begin
         for (iso, ref) in ((ELASTOMER_MOUNT, Ref_.ELASTOMER), (MINUS_K_BM4, Ref_.MINUS_K))
-            @test all(transmissibility(iso, x) == ref.𝒯(x) for x in f)
+            @test all(transmissibility(iso, x) == ref.transmissibility(x) for x in f)
             @test all(power_transfer(iso, x) == Ref_.power_transfer(ref, x) for x in f)
             @test all(iso(x) == power_transfer(iso, x) for x in f)
         end
@@ -239,7 +240,7 @@ end
     end
     @testset "viscous" begin
         iso = ViscousIsolator(; f₀ = 1.0, Q = 3.0, floor = 8e-3)
-        ref(x) = Ref_.transmissibility_viscous(x; f₀ = 1.0, Q = 3.0)
+        ref(x) = Ref_.transmissibility_viscous(x, 1.0, 3.0)
         @test all(transmissibility(iso, x) == ref(x) for x in f)
         @test all(power_transfer(iso, x) == ref(x)^2 + 8e-3^2 for x in f)
         # peak near f₀ of height ≈ Q
@@ -258,6 +259,8 @@ end
         @test HystereticIsolator(; f_0 = 12.0, loss_factor = 0.5) ==
               HystereticIsolator(; f₀ = 12.0, loss_factor = 0.5)
         @test ViscousIsolator(; f_0 = 1.0, Q = 3.0) == ViscousIsolator(; f₀ = 1.0, Q = 3.0)
+        @test HystereticIsolator(; f₀ = 12.0, loss_factor = 0.5).f_0 == 12.0
+        @test ViscousIsolator(; f₀ = 1.0, Q = 3.0).f_0 == 1.0
         @test_throws UndefKeywordError(:f_0) HystereticIsolator(; loss_factor = 0.5)
         @test_throws UndefKeywordError(:f_0) ViscousIsolator(; Q = 3.0)
     end
@@ -349,7 +352,7 @@ end
 @testset "breakpoints" begin
 
     p = PLATFORMS["van"]
-    S_PSD = ContinuedPSD(p.psd; f_rb = p.f_rb, σ_rb = p.σ_rb)
+    S_PSD = ContinuedPSD(p.psd; f_rb = p.f_rb, σ_rb = p.sigma_rb)
     S = ModelDensity(S_PSD; isolator = ELASTOMER_MOUNT, f_el = 22.0)
     @test NoiseTAI.breakpoints(p.psd) == p.psd.f
     @test sort(unique(NoiseTAI.breakpoints(S))) == sort(unique([p.psd.f; 0.2; 12.0; 22.0]))
@@ -363,7 +366,7 @@ end
 
     @testset "numerical integration matches exact log-log integral" begin
         for (name, p) in PLATFORMS
-            S = ModelDensity(ContinuedPSD(p.psd; f_rb = p.f_rb, σ_rb = p.σ_rb))
+            S = ModelDensity(ContinuedPSD(p.psd; f_rb = p.f_rb, σ_rb = p.sigma_rb))
             a, b = p.psd.f_min, p.psd.f_max
             @test rms_acceleration(S; f_min = a, f_max = b) ≈ p.psd.rms rtol = 1e-9
             @test rms_displacement(S; f_min = a, f_max = b) ≈ rms_displacement(p.psd) rtol =
@@ -386,7 +389,7 @@ end
 
     @testset "flat upper continuation grows without bound" begin
         p = PLATFORMS["iss"]
-        S = ModelDensity(ContinuedPSD(p.psd; f_rb = p.f_rb, σ_rb = p.σ_rb))
+        S = ModelDensity(ContinuedPSD(p.psd; f_rb = p.f_rb, σ_rb = p.sigma_rb))
         ms(f_max) = rms_acceleration(S; f_min = p.psd.f_max, f_max = f_max)^2
         @test ms(1e5) / ms(1e4) ≈ (1e5 - p.psd.f_max) / (1e4 - p.psd.f_max) rtol = 1e-8
     end

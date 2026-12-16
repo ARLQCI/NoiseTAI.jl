@@ -59,10 +59,10 @@ function _low_continuation_parameters(f_e, S_e, f_rb, σ_rb)
         throw(
             ArgumentError(
                 "No continuation from the rigid-body motion (f_rb = $f_rb Hz, " *
-                "σ_rb = $σ_rb m/s²) meets the measured density S_e = $S_e " *
+                "sigma_rb = $σ_rb m/s²) meets the measured density S_e = $S_e " *
                 "(m/s²)²/Hz at f_e = $f_e Hz: it requires " *
-                "2 S_rb x_e² / S_e > 1 with S_rb = σ_rb²/f_rb and x_e = f_e/f_rb, " *
-                "but 2 S_rb x_e² / S_e = $arg. Increase σ_rb or lower f_rb."
+                "2 S_rb x_e² / S_e > 1 with S_rb = sigma_rb²/f_rb and x_e = f_e/f_rb, " *
+                "but 2 S_rb x_e² / S_e = $arg. Increase sigma_rb or lower f_rb."
             )
         )
     end
@@ -100,18 +100,18 @@ end
 Measured density continued below and above its range, defined for all ``f > 0``.
 
 ```julia
-S_PSD = ContinuedPSD(psd; f_rb, σ_rb)
+S_PSD = ContinuedPSD(psd; f_rb, sigma_rb)
 ```
-wraps the measured [`PSDData`](@ref) `psd`. The keyword `σ_rb` can also be
-written as `sigma_rb`. The call `S_PSD(f)` returns the density in (m/s²)²/Hz at
-any frequency `f` > 0 in Hz:
+wraps the measured [`PSDData`](@ref) `psd`. The mandatory keyword `sigma_rb` can
+also be given as its unicode alias `σ_rb`. The call `S_PSD(f)` returns the density
+in (m/s²)²/Hz at any frequency `f` > 0 in Hz:
 
 * Within the measured range, from `psd.f_min` to `psd.f_max`, it is `psd(f)`.
 * Below `psd.f_min`, it is an estimate that is consistent with what is known
   independently about the rigid-body motion of the platform, the slow motion in
   which the platform moves as a whole, as a [rigid body](https://en.wikipedia.org/wiki/Rigid_body), without bending. From
   the frequency ``f_{\rm rb}`` = `f_rb` (Hz) of this motion and its rms
-  acceleration ``\sigma_{\rm rb}`` = `σ_rb` (m/s²) near that frequency, the
+  acceleration ``\sigma_{\rm rb}`` = `sigma_rb` (m/s²) near that frequency, the
   density is
 
   ```math
@@ -148,19 +148,19 @@ for the ISS spectrum in `data/platforms`, which continues as a constant.
 
 # Fields
 - `psd`: the measured density, a [`PSDData`](@ref)
-- `f_rb`, `σ_rb`: frequency (Hz) and rms acceleration near `f_rb` (m/s²) of the
+- `f_rb`, `sigma_rb`: frequency (Hz) and rms acceleration near `f_rb` (m/s²) of the
   rigid-body motion
 - `S_rb`: density ``S_{\rm rb}`` of the rigid-body motion at `f_rb`
   ((m/s²)²/Hz)
-- `ξ`: exponent ``\xi`` of the density below the measured range
+- `xi`: exponent ``\xi`` of the density below the measured range
 - `upper_slope`: exponent ``b`` of the power law above `psd.f_max`
 """
 struct ContinuedPSD{P<:PSDData} <: SpectralDensity
     psd::P
     f_rb::Float64
-    σ_rb::Float64
+    sigma_rb::Float64
     S_rb::Float64
-    ξ::Float64
+    xi::Float64
     upper_slope::Float64
 end
 
@@ -181,7 +181,8 @@ function (S::ContinuedPSD)(f::Real)
     psd = S.psd
     if f < psd.f_min
         x = f / S.f_rb
-        return 2 * S.S_rb * x^2 / (1 + x^(2 + S.ξ))
+        ξ = S.xi
+        return 2 * S.S_rb * x^2 / (1 + x^(2 + ξ))
     elseif f > psd.f_max
         return psd.S[end] * (f / psd.f_max)^S.upper_slope
     else
@@ -191,14 +192,14 @@ end
 
 
 function Base.show(io::IO, S::ContinuedPSD)
-    print(io, "ContinuedPSD(", S.psd, "; f_rb=", S.f_rb, ", σ_rb=", S.σ_rb, ")")
+    print(io, "ContinuedPSD(", S.psd, "; f_rb=", S.f_rb, ", sigma_rb=", S.sigma_rb, ")")
 end
 
 
 function Base.show(io::IO, ::MIME"text/plain", S::ContinuedPSD)
     println(io, "ContinuedPSD S_PSD(f) for f > 0")
     println(io, "   measured range: ", S.psd.f_min, " – ", S.psd.f_max, " Hz")
-    println(io, "   f_rb: ", S.f_rb, " Hz, σ_rb: ", S.σ_rb, " m/s², ξ: ", S.ξ)
+    println(io, "   f_rb: ", S.f_rb, " Hz, sigma_rb: ", S.sigma_rb, " m/s², xi: ", S.xi)
     print(io, "   upper slope: ", S.upper_slope)
 end
 

@@ -276,10 +276,10 @@ end
         @test allocated(r, 0.1) == 0
         @test (@inferred r(0.1)) isa NTuple{3,typeof(r(0.0)[1])}
         a, u, s = r(0.123)
-        @test a[1] ≈ sum(r.A .* cos.(2π .* draw.f .* 0.123 .+ draw.φ) .* draw.n_x) rtol =
+        @test a[1] ≈ sum(r.A .* cos.(2π .* draw.f .* 0.123 .+ draw.phi) .* draw.n_x) rtol =
             1e-12
         @test u[2] ≈ sum(
-            r.A ./ (2π .* draw.f) .* sin.(2π .* draw.f .* 0.123 .+ draw.φ) .* draw.n_y
+            r.A ./ (2π .* draw.f) .* sin.(2π .* draw.f .* 0.123 .+ draw.phi) .* draw.n_y
         ) rtol = 1e-12
     end
 

@@ -20,20 +20,20 @@ using StaticArrays: SVector
 
 # Per-sinusoid constants of the inner loop, 64 bytes
 struct SinusoidTerm
-    ν::Float64    # 4 fₖ, the angular frequency in quarter turns per second
-    θ::Float64    # φₖ / (π/2), the phase in quarter turns, between -2 and 2
-    a_x::Float64  # Aₖ n_x
-    a_y::Float64  # Aₖ n_y
-    u_x::Float64  # Aₖ n_x / ωₖ
-    u_y::Float64  # Aₖ n_y / ωₖ
-    s_x::Float64  # -Aₖ n_x / ωₖ²
-    s_y::Float64  # -Aₖ n_y / ωₖ²
+    nu::Float64     # 4 fₖ, the angular frequency in quarter turns per second
+    theta::Float64  # φₖ / (π/2), the phase in quarter turns, between -2 and 2
+    a_x::Float64    # Aₖ n_x
+    a_y::Float64    # Aₖ n_y
+    u_x::Float64    # Aₖ n_x / ωₖ
+    u_y::Float64    # Aₖ n_y / ωₖ
+    s_x::Float64    # -Aₖ n_x / ωₖ²
+    s_y::Float64    # -Aₖ n_y / ωₖ²
 end
 
 
-function SinusoidTerm(; f, φ, A, n_x, n_y)
+function SinusoidTerm(; f, phi, A, n_x, n_y)
     ω = 2π * f
-    θ = rem(φ / (π / 2), 4, RoundNearest)
+    θ = rem(phi / (π / 2), 4, RoundNearest)
     a_x, a_y = A * n_x, A * n_y
     return SinusoidTerm(4f, θ, a_x, a_y, a_x / ω, a_y / ω, -a_x / ω^2, -a_y / ω^2)
 end
@@ -157,14 +157,15 @@ end
 # `ROUND_TO_INTEGER` no longer rounds to the nearest integer. The limit has no
 # practical relevance (1,700 years at 10 kHz), so that only `_check_time` uses it,
 # and the documentation does not mention it.
-_max_time(terms::Vector{SinusoidTerm}) = 2.0^51 / maximum(term -> term.ν, terms; init = 0.0)
+_max_time(terms::Vector{SinusoidTerm}) =
+    2.0^51 / maximum(term -> term.nu, terms; init = 0.0)
 
 
 # Acceleration, velocity, and displacement at a single time
 @inline function _kinematics(terms::Vector{SinusoidTerm}, t::Float64)
     a_x = a_y = u_x = u_y = s_x = s_y = 0.0
     @inbounds for term in terms
-        s, c = _sincos(term.ν, t, term.θ)
+        s, c = _sincos(term.nu, t, term.theta)
         a_x = _fma(c, term.a_x, a_x)
         a_y = _fma(c, term.a_y, a_y)
         u_x = _fma(s, term.u_x, u_x)
@@ -203,7 +204,7 @@ function _evaluate_block!(
     @inbounds for term in terms
         # `ivdep`: the arrays do not overlap, so the rows are independent
         @simd ivdep for i = 1:n
-            s, c = _sincos(term.ν, t[i], term.θ)
+            s, c = _sincos(term.nu, t[i], term.theta)
             if with_a
                 sums[i, 2] = _fma(c, term.a_x, sums[i, 2])
                 sums[i, 3] = _fma(c, term.a_y, sums[i, 3])

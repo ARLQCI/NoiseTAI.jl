@@ -39,7 +39,7 @@ _mandatory(name::Symbol, ::Nothing) = throw(UndefKeywordError(name))
 Isolator with hysteretic (structural) damping, such as an elastomer mount.
 
 ```julia
-iso = HystereticIsolator(; f₀, loss_factor, floor=0.0)
+iso = HystereticIsolator(; f_0, loss_factor, floor=0.0)
 ```
 describes a mass on a spring that is damped by its own material, such as rubber
 or another elastomer. The force in such a material depends on whether it is
@@ -56,9 +56,10 @@ The ratio of the vibration amplitudes behind and in front of the isolator is
 r = \frac{f}{f_0},
 ```
 
-with the resonance frequency ``f_0`` = `f₀` (Hz), which can also be passed as
-`f_0`, and the loss factor ``\zeta`` = `loss_factor` (dimensionless), the energy
-lost per cycle divided by ``2\pi`` times the largest elastic energy in the cycle.
+with the resonance frequency ``f_0`` = `f_0` (Hz) and the loss factor ``\zeta`` =
+`loss_factor` (dimensionless), the energy lost per cycle divided by ``2\pi`` times
+the largest elastic energy in the cycle. The mandatory keyword `f_0` can also be
+given as its unicode alias `f₀`.
 The isolator amplifies the vibration by ``\sqrt{1 + 1/\zeta^2}`` at the resonance
 and attenuates it as ``(f_0/f)^2`` far above. This is Eq. (15) of
 [Snowdon1979](@cite) for a rubber mount whose stiffness and loss factor do not
@@ -77,12 +78,12 @@ The factor on the PSD is ``F(f) = \mathcal{T}(f)^2 + \text{floor}^2``, where
   hysteretic with viscous damping.
 """
 struct HystereticIsolator <: Isolator
-    f₀::Float64
+    f_0::Float64
     loss_factor::Float64
     floor::Float64
 
     function HystereticIsolator(f₀::Real, loss_factor::Real, floor::Real)
-        0 < f₀ < Inf || throw(ArgumentError("f₀ must be positive and finite, got $f₀"))
+        0 < f₀ < Inf || throw(ArgumentError("f_0 must be positive and finite, got $f₀"))
         if !(0 <= loss_factor < Inf)
             throw(ArgumentError("loss_factor must be ≥ 0 and finite, got $loss_factor"))
         end
@@ -103,7 +104,7 @@ HystereticIsolator(;
 Isolator with viscous damping, such as the air springs of an optical table.
 
 ```julia
-iso = ViscousIsolator(; f₀, Q, floor=0.0)
+iso = ViscousIsolator(; f_0, Q, floor=0.0)
 ```
 describes a mass on a spring with a [damper](https://en.wikipedia.org/wiki/Damping) whose friction force is proportional
 to the velocity. The ratio of the vibration amplitudes behind and in front of
@@ -115,9 +116,10 @@ the isolator is
 r = \frac{f}{f_0},
 ```
 
-with the resonance frequency ``f_0`` = `f₀` (Hz), which can also be passed as
-`f_0`, and the [quality factor](https://en.wikipedia.org/wiki/Q_factor) ``Q`` = `Q`
-(dimensionless; the weaker the damping, the larger). The isolator amplifies
+with the resonance frequency ``f_0`` = `f_0` (Hz) and the
+[quality factor](https://en.wikipedia.org/wiki/Q_factor) ``Q`` = `Q`
+(dimensionless; the weaker the damping, the larger). The mandatory keyword `f_0`
+can also be given as its unicode alias `f₀`. The isolator amplifies
 the vibration by ``\sqrt{1 + Q^2}`` at the resonance. Far above, the vibration
 passes mostly through the damper, and ``\mathcal{T}`` falls only as
 ``f_0/(Q f)``, more slowly than for a [`HystereticIsolator`](@ref). This is
@@ -132,12 +134,12 @@ The factor on the PSD is ``F(f) = \mathcal{T}(f)^2 + \text{floor}^2``, where
   University (2026)
 """
 struct ViscousIsolator <: Isolator
-    f₀::Float64
+    f_0::Float64
     Q::Float64
     floor::Float64
 
     function ViscousIsolator(f₀::Real, Q::Real, floor::Real)
-        0 < f₀ < Inf || throw(ArgumentError("f₀ must be positive and finite, got $f₀"))
+        0 < f₀ < Inf || throw(ArgumentError("f_0 must be positive and finite, got $f₀"))
         Q > 0 || throw(ArgumentError("Q must be positive, got $Q"))
         0 <= floor < Inf || throw(ArgumentError("floor must be ≥ 0 and finite, got $floor"))
         return new(f₀, Q, floor)
@@ -180,13 +182,13 @@ frequency `f` in Hz (dimensionless), without the floor of the isolator. For a
 """
 function transmissibility(iso::HystereticIsolator, f::Real)
     ζ = iso.loss_factor
-    r = f / iso.f₀
+    r = f / iso.f_0
     return sqrt((1 + ζ^2) / ((1 - r^2)^2 + ζ^2))
 end
 
 function transmissibility(iso::ViscousIsolator, f::Real)
     Q = iso.Q
-    r = f / iso.f₀
+    r = f / iso.f_0
     return sqrt((1 + (r / Q)^2) / ((1 - r^2)^2 + (r / Q)^2))
 end
 
@@ -213,8 +215,8 @@ power_transfer(iso::TransferFunction, f::Real) = iso.F(f)
 function Base.show(io::IO, iso::HystereticIsolator)
     print(
         io,
-        "HystereticIsolator(f₀=",
-        iso.f₀,
+        "HystereticIsolator(f_0=",
+        iso.f_0,
         ", loss_factor=",
         iso.loss_factor,
         ", floor=",
@@ -225,10 +227,10 @@ end
 
 
 function Base.show(io::IO, iso::ViscousIsolator)
-    print(io, "ViscousIsolator(f₀=", iso.f₀, ", Q=", iso.Q, ", floor=", iso.floor, ")")
+    print(io, "ViscousIsolator(f_0=", iso.f_0, ", Q=", iso.Q, ", floor=", iso.floor, ")")
 end
 
 
 # Resonance frequencies of an isolator, see `breakpoints`
-breakpoints(iso::Union{HystereticIsolator,ViscousIsolator}) = [iso.f₀]
+breakpoints(iso::Union{HystereticIsolator,ViscousIsolator}) = [iso.f_0]
 breakpoints(::TransferFunction) = Float64[]

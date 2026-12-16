@@ -10,22 +10,24 @@
 module ReferencePlatforms
 
 # Amplitude transmissibility of a viscously damped mass-spring isolator
-function transmissibility_viscous(f; f₀, Q)
+function transmissibility_viscous(f, f₀, Q)
     r = f / f₀
     return sqrt((1 + (r / Q)^2) / ((1 - r^2)^2 + (r / Q)^2))
 end
 
 # Amplitude transmissibility of a hysteretically damped isolator
-function transmissibility_hysteretic(f; f₀, ζ)
+function transmissibility_hysteretic(f, f₀, ζ)
     r = f / f₀
     return sqrt((1 + ζ^2) / ((1 - r^2)^2 + ζ^2))
 end
 
 # An elastomer mount and a negative-stiffness platform (Minus K BM-4)
-const ELASTOMER = (𝒯 = f -> transmissibility_hysteretic(f; f₀ = 12.0, ζ = 0.5), floor = 1e-2)
-const MINUS_K = (𝒯 = f -> transmissibility_hysteretic(f; f₀ = 0.5, ζ = 0.25), floor = 1e-3)
+const ELASTOMER =
+    (transmissibility = f -> transmissibility_hysteretic(f, 12.0, 0.5), floor = 1e-2)
+const MINUS_K =
+    (transmissibility = f -> transmissibility_hysteretic(f, 0.5, 0.25), floor = 1e-3)
 
-power_transfer(iso, f) = iso.𝒯(f)^2 + iso.floor^2
+power_transfer(iso, f) = iso.transmissibility(f)^2 + iso.floor^2
 
 
 # Frequencies (Hz) and one-sided PSD ((m/s²)²/Hz) from a data file, skipping
@@ -105,7 +107,7 @@ end
 # longitudinal floor spectra of the three runs of Böröcz and Molnár (2020), and
 # for the DC-8, the envelope of the five locations of the experimenter
 # handbook. The rigid-body motion below the lower edge has the frequency `f_rb`
-# (Hz) and the rms acceleration `σ_rb` (m/s²) near f_rb, and `f_el` (Hz) is the
+# (Hz) and the rms acceleration `sigma_rb` (m/s²) near f_rb, and `f_el` (Hz) is the
 # frequency of the lowest elastic mode.
 function platforms(datadir)
     path(name) = joinpath(datadir, name * ".dat")
@@ -119,13 +121,13 @@ function platforms(datadir)
     f_iss, S_iss = read_psd(path("iss_sams_lab1p4_baseline"))
     return [
         (label = "Ducato van", f = f_van, S = S_van,
-         f_rb = 0.2, σ_rb = 0.7, f_el = 22.0),
+         f_rb = 0.2, sigma_rb = 0.7, f_el = 22.0),
         (label = "DC-8 aircraft", f = f_dc8, S = S_dc8,
-         f_rb = 0.24, σ_rb = 0.05, f_el = 2.5),
+         f_rb = 0.24, sigma_rb = 0.05, f_el = 2.5),
         (label = "F70 frigate", f = f_ship, S = S_ship,
-         f_rb = 0.1, σ_rb = 0.5, f_el = 2.0),
+         f_rb = 0.1, sigma_rb = 0.5, f_el = 2.0),
         (label = "ISS", f = f_iss, S = S_iss,
-         f_rb = 1.8e-4, σ_rb = 1e-5, f_el = 0.1),
+         f_rb = 1.8e-4, sigma_rb = 1e-5, f_el = 0.1),
     ]
 end
 
@@ -136,7 +138,7 @@ end
 # and the square of the deformation share
 function model_density(p, iso, f)
     S = if f < first(p.f)
-        low_continuation(f, first(p.f), first(p.S), p.f_rb, p.σ_rb)
+        low_continuation(f, first(p.f), first(p.S), p.f_rb, p.sigma_rb)
     elseif f > last(p.f)
         last(p.S) * (f / last(p.f))^upper_slope(p.f, p.S)
     else
