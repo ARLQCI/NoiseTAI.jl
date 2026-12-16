@@ -50,7 +50,7 @@ power_transfer
 ```@docs
 Band
 draw_sinusoids
-SinusoidDraw
+RandomSinusoids
 SamplingDensity
 UniformSampling
 LogUniformSampling

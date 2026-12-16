@@ -38,7 +38,7 @@ zscores(x, σ, ref) = (x .- ref) ./ σ
 @testset "normalization is exact" begin
 
     # For S = c (uniform sampling) and S = c/f (log-uniform sampling), every
-    # term wₖ S(fₖ) equals 2d c Δf/M or 2d c ln(f_hi/f_lo)/M for any draw, so
+    # term wₖ S(fₖ) equals 2d c Δf/M or 2d c ln(f_hi/f_lo)/M for any seed, so
     # the mean square Σₖ Aₖ²/2 of one realization equals d ∫S df to rounding.
     c = 0.3
     for (sampling, S, integral) in (
@@ -86,7 +86,7 @@ end
 
 @testset "ensemble mean square matches ∫S" begin
 
-    # Monte Carlo over the draws, for the van density: the expectation of
+    # Monte Carlo over the seeds, for the van density: the expectation of
     # Σₖ (Aₖ²/2) nₖnₖᵀ is ∫S df times I (independent), n nᵀ (fixed), and
     # I/2 (random common direction).
     f_lo, f_hi = 0.5, 2000.0
@@ -231,11 +231,11 @@ end
             ),
             Band(20.0, f_hi, 240; directions = IndependentDirections()),
         )
-        draws = [draw_sinusoids(seed, bands...) for seed = 1:n_seeds]
+        samples = [draw_sinusoids(seed, bands...) for seed = 1:n_seeds]
         E₁ = NoiseTAI.expected_periodogram(VAN, N, dt; f_min = f_lo, f_max = 20.0)
         E₂ = NoiseTAI.expected_periodogram(VAN, N, dt; f_min = 20.0, f_max = f_hi)
         estimate = ensemble_psd(
-            [NoiseRealization(draw, VAN) for draw in draws],
+            [NoiseRealization(sinusoids, VAN) for sinusoids in samples],
             tlist;
             f_min = 2.0,
             f_max = 1000.0,
@@ -246,7 +246,7 @@ end
         E₁ = NoiseTAI.expected_periodogram(S_tr, N, dt; f_min = f_lo, f_max = 20.0)
         E₂ = NoiseTAI.expected_periodogram(S_tr, N, dt; f_min = 20.0, f_max = f_hi)
         estimate = ensemble_psd(
-            [NoiseRealization(draw, S_tr) for draw in draws],
+            [NoiseRealization(sinusoids, S_tr) for sinusoids in samples],
             tlist;
             f_min = 2.0,
             f_max = 1000.0,

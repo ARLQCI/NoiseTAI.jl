@@ -45,14 +45,14 @@ using NoiseTAI: NoiseTAI, Band, NoiseRealization, evaluate, evaluate!, restrict
     @testset "accuracy at large times" begin
         t_max = r.t_max  # about 1,700 years
         for t in (0.1, 100.0, 1e4, -1e4, 1e8, 0.999 * t_max, -0.999 * t_max)
-            ω = 2 * big(π) .* big.(r.draw.f)
-            y = ω .* big(t) .+ big.(r.draw.phi)
+            ω = 2 * big(π) .* big.(r.sinusoids.f)
+            y = ω .* big(t) .+ big.(r.sinusoids.phi)
             a, u, s = r(t)
             for (x, A, g) in (
-                (a[1], r.A .* r.draw.n_x, cos),
-                (a[2], r.A .* r.draw.n_y, cos),
-                (u[1], r.A ./ ω .* r.draw.n_x, sin),
-                (s[2], -r.A ./ ω .^ 2 .* r.draw.n_y, cos)
+                (a[1], r.A .* r.sinusoids.n_x, cos),
+                (a[2], r.A .* r.sinusoids.n_y, cos),
+                (u[1], r.A ./ ω .* r.sinusoids.n_x, sin),
+                (s[2], -r.A ./ ω .^ 2 .* r.sinusoids.n_y, cos)
             )
                 @test abs(x - sum(A .* g.(y))) < 1e-13 * sqrt(sum(abs2, A) / 2)
             end
@@ -91,7 +91,7 @@ using NoiseTAI: NoiseTAI, Band, NoiseRealization, evaluate, evaluate!, restrict
 
     @testset "invalid times" begin
         # The sine and cosine are valid for |t| < 2⁴⁹/f at the highest frequency f
-        t_max = 2.0^49 / maximum(r.draw.f)
+        t_max = 2.0^49 / maximum(r.sinusoids.f)
         @test r.t_max ≈ t_max
         for t in (Inf, -Inf, NaN, 1.001 * t_max, -1.001 * t_max)
             @test_throws DomainError r(t)

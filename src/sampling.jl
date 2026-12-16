@@ -293,26 +293,27 @@ end
 
 
 @doc raw"""
-Random frequencies, phases, and directions of the sinusoids of one realization.
+Random sinusoids of one realization: frequencies, phases, and directions.
 
 ```julia
-draw = draw_sinusoids(seed, bands...)
-draw = draw_sinusoids(rng, bands...)
+sinusoids = draw_sinusoids(seed, bands...)
+sinusoids = draw_sinusoids(rng, bands...)
 ```
 draws the frequencies ``f_k``, phases ``\varphi_k``, and directions
 ``\vec{n}_k`` of the sinusoids of all [`Band`](@ref)s `bands`, which must not
-overlap but may share edges. To get noise, combine the draw with a density
-``S(f)`` in a [`NoiseRealization`](@ref), which gives each sinusoid the amplitude
-``A_k = \sqrt{w_k S(f_k)}`` with the weight
+overlap but may share edges. The sinusoids do not have amplitudes yet. To get
+noise, combine them with a density ``S(f)`` in a [`NoiseRealization`](@ref), which
+gives each sinusoid the amplitude ``A_k = \sqrt{w_k S(f_k)}`` with the weight
 
 ```math
 w_k = \frac{2 d}{M_b p_b(f_k)}
 ```
 
-that the draw stores. Here, ``M_b`` is the number of sinusoids and ``p_b(f)`` the
-[`SamplingDensity`](@ref) of the band ``b`` to which the sinusoid belongs, and
-``d`` is the number of axes from [`amplitude_dimension`](@ref). One draw can be
-combined with several densities, e.g., for two isolators.
+that is stored in the field `weight`. Here, ``M_b`` is the number of sinusoids and
+``p_b(f)`` the [`SamplingDensity`](@ref) of the band ``b`` to which the sinusoid
+belongs, and ``d`` is the number of axes from [`amplitude_dimension`](@ref). The
+same random sinusoids can be combined with several densities, e.g., for two
+isolators.
 
 For an integer `seed`, the random numbers come from a `StableRNG` of the package
 StableRNGs.jl, whose output does not change between Julia versions. Its own seed
@@ -340,7 +341,7 @@ frequencies and phases therefore do not depend on the direction rules.
 - `band`: vector with the index in `bands` for each sinusoid
 - `bands`: vector of the bands
 """
-struct SinusoidDraw
+struct RandomSinusoids
     f::Vector{Float64}
     phi::Vector{Float64}
     n_x::Vector{Float64}
@@ -355,12 +356,12 @@ end
 Draw the random frequencies, phases, and directions of one realization.
 
 ```julia
-draw = draw_sinusoids(seed, bands...)
+sinusoids = draw_sinusoids(seed, bands...)
 ```
-returns a [`SinusoidDraw`](@ref) for one or more [`Band`](@ref)s `bands`. Combine
-it with a density in a [`NoiseRealization`](@ref) to get the noise. The same
-integer `seed` always gives the same sinusoids, in any version of Julia, so use a
-different seed for each member of an ensemble. An `AbstractRNG` can take the
+returns the [`RandomSinusoids`](@ref) for one or more [`Band`](@ref)s `bands`.
+Combine them with a density in a [`NoiseRealization`](@ref) to get the noise. The
+same integer `seed` always gives the same sinusoids, in any version of Julia, so
+use a different seed for each member of an ensemble. An `AbstractRNG` can take the
 place of `seed`.
 """
 draw_sinusoids(seed::Integer, bands::Band...) = draw_sinusoids(_seeded_rng(seed), bands...)
@@ -431,7 +432,7 @@ function draw_sinusoids(rng::AbstractRNG, bands::Band...)
             n_y[range] .= s
         end
     end
-    return SinusoidDraw(f, φ, n_x, n_y, weight, band_index, collect(Band, bands))
+    return RandomSinusoids(f, φ, n_x, n_y, weight, band_index, collect(Band, bands))
 end
 
 
@@ -468,14 +469,14 @@ function _check_disjoint(bands)
 end
 
 
-function Base.show(io::IO, draw::SinusoidDraw)
+function Base.show(io::IO, sinusoids::RandomSinusoids)
     print(
         io,
-        "SinusoidDraw(",
-        length(draw.f),
+        "RandomSinusoids(",
+        length(sinusoids.f),
         " sinusoids in ",
-        length(draw.bands),
-        length(draw.bands) == 1 ? " band)" : " bands)"
+        length(sinusoids.bands),
+        length(sinusoids.bands) == 1 ? " band)" : " bands)"
     )
 end
 
@@ -486,25 +487,26 @@ Keep the sinusoids of a realization within a frequency interval.
 ```julia
 r_part = restrict(r; f_lo=0.0, f_hi=Inf)
 r_part = restrict(r, f_lo, f_hi)
-draw_part = restrict(draw; f_lo=0.0, f_hi=Inf)
-draw_part = restrict(draw, f_lo, f_hi)
+sinusoids_part = restrict(sinusoids; f_lo=0.0, f_hi=Inf)
+sinusoids_part = restrict(sinusoids, f_lo, f_hi)
 ```
-returns the [`NoiseRealization`](@ref) `r` or the [`SinusoidDraw`](@ref) `draw`
-with only the sinusoids at frequencies ``f_{\rm lo} \le f_k < f_{\rm hi}`` (Hz).
-With keywords, give only one of the two limits to leave the other side open.
-Their frequencies, phases, directions, and amplitudes do not change. The
-restrictions of a realization to adjacent intervals, such as ``[f_1, f_2)`` and
-``[f_2, f_3)``, add up to its restriction to ``[f_1, f_3)``.
+returns the [`NoiseRealization`](@ref) `r` or the [`RandomSinusoids`](@ref)
+`sinusoids` with only the sinusoids at frequencies
+``f_{\rm lo} \le f_k < f_{\rm hi}`` (Hz). With keywords, give only one of the two
+limits to leave the other side open. Their frequencies, phases, directions, and
+amplitudes do not change. The restrictions of a realization to adjacent
+intervals, such as ``[f_1, f_2)`` and ``[f_2, f_3)``, add up to its restriction to
+``[f_1, f_3)``.
 
 The restriction to the edges of a [`Band`](@ref) keeps all of its sinusoids. To
 select sinusoids by their band, see [`select_bands`](@ref).
 """
-function restrict(draw::SinusoidDraw, f_lo::Real, f_hi::Real)
-    return _select(draw, findall(f -> f_lo <= f < f_hi, draw.f))
+function restrict(sinusoids::RandomSinusoids, f_lo::Real, f_hi::Real)
+    return _select(sinusoids, findall(f -> f_lo <= f < f_hi, sinusoids.f))
 end
 
-restrict(draw::SinusoidDraw; f_lo::Real = 0.0, f_hi::Real = Inf) =
-    restrict(draw, f_lo, f_hi)
+restrict(sinusoids::RandomSinusoids; f_lo::Real = 0.0, f_hi::Real = Inf) =
+    restrict(sinusoids, f_lo, f_hi)
 
 
 """
@@ -512,38 +514,39 @@ Keep the sinusoids of a realization that belong to the given bands.
 
 ```julia
 r_part = select_bands(r, b...)
-draw_part = select_bands(draw, b...)
+sinusoids_part = select_bands(sinusoids, b...)
 ```
-returns the [`NoiseRealization`](@ref) `r` or the [`SinusoidDraw`](@ref) `draw`
-with only the sinusoids from the bands with the indices `b`, one or more
-integers that give the positions in the original list of bands. An index without
-a band is an error. The result still lists all of these bands, so that the band
-indices do not change.
+returns the [`NoiseRealization`](@ref) `r` or the [`RandomSinusoids`](@ref)
+`sinusoids` with only the sinusoids from the bands with the indices `b`, one or
+more integers that give the positions in the original list of bands. An index
+without a band is an error. The result still lists all of these bands, so that
+the band indices do not change.
 """
-function select_bands(draw::SinusoidDraw, b::Integer...)
-    return _select(draw, _band_members(draw, b))
+function select_bands(sinusoids::RandomSinusoids, b::Integer...)
+    return _select(sinusoids, _band_members(sinusoids, b))
 end
 
 # Indices of the sinusoids from the bands `b`
-function _band_members(draw::SinusoidDraw, b)
+function _band_members(sinusoids::RandomSinusoids, b)
+    n_bands = length(sinusoids.bands)
     for i in b
-        if !(i in eachindex(draw.bands))
-            throw(ArgumentError("No band $i in a draw from $(length(draw.bands)) band(s)"))
+        if !(i in 1:n_bands)
+            throw(ArgumentError("No band $i: the sinusoids are from $n_bands band(s)"))
         end
     end
-    return findall(in(b), draw.band)
+    return findall(in(b), sinusoids.band)
 end
 
 
-function _select(draw::SinusoidDraw, idx)
-    return SinusoidDraw(
-        draw.f[idx],
-        draw.phi[idx],
-        draw.n_x[idx],
-        draw.n_y[idx],
-        draw.weight[idx],
-        draw.band[idx],
-        draw.bands
+function _select(sinusoids::RandomSinusoids, idx)
+    return RandomSinusoids(
+        sinusoids.f[idx],
+        sinusoids.phi[idx],
+        sinusoids.n_x[idx],
+        sinusoids.n_y[idx],
+        sinusoids.weight[idx],
+        sinusoids.band[idx],
+        sinusoids.bands
     )
 end
 
@@ -554,10 +557,10 @@ Frequencies ``f_k`` (Hz) of the sinusoids of a realization.
 ```julia
 f = frequencies(r)
 ```
-returns the vector stored in the realization or [`SinusoidDraw`](@ref) `r`; do
-not modify it.
+returns the vector stored in the realization or [`RandomSinusoids`](@ref) `r`;
+do not modify it.
 """
-frequencies(draw::SinusoidDraw) = draw.f
+frequencies(sinusoids::RandomSinusoids) = sinusoids.f
 
 
 @doc raw"""
@@ -566,10 +569,10 @@ Phases ``\varphi_k`` (rad) of the sinusoids of a realization.
 ```julia
 φ = phases(r)
 ```
-returns the vector stored in the realization or [`SinusoidDraw`](@ref) `r`; do
-not modify it.
+returns the vector stored in the realization or [`RandomSinusoids`](@ref) `r`;
+do not modify it.
 """
-phases(draw::SinusoidDraw) = draw.phi
+phases(sinusoids::RandomSinusoids) = sinusoids.phi
 
 
 @doc raw"""
@@ -579,10 +582,10 @@ Directions ``\vec{n}_k`` of the sinusoids of a realization.
 (n_x, n_y) = directions(r)
 ```
 returns two vectors, the x and the y components of the unit vectors
-``\vec{n}_k``, as stored in the realization or [`SinusoidDraw`](@ref) `r`; do not
-modify them.
+``\vec{n}_k``, as stored in the realization or [`RandomSinusoids`](@ref) `r`; do
+not modify them.
 """
-directions(draw::SinusoidDraw) = (draw.n_x, draw.n_y)
+directions(sinusoids::RandomSinusoids) = (sinusoids.n_x, sinusoids.n_y)
 
 
 """
@@ -593,19 +596,19 @@ b = band_indices(r)
 ```
 returns a vector of integers: `b[k]` is the position of the band of sinusoid
 ``k`` in the list of bands from which the realization or
-[`SinusoidDraw`](@ref) `r` was drawn. Do not modify the vector.
+[`RandomSinusoids`](@ref) `r` was drawn. Do not modify the vector.
 """
-band_indices(draw::SinusoidDraw) = draw.band
+band_indices(sinusoids::RandomSinusoids) = sinusoids.band
 
 
 @doc raw"""
 Weights ``w_k``, in Hz, that turn a density into the amplitudes of the sinusoids.
 
 ```julia
-w = amplitude_weights(draw)
+w = amplitude_weights(sinusoids)
 ```
-returns the vector of the weights stored in the [`SinusoidDraw`](@ref) `draw`,
-which also gives their formula; do not modify it. For a density ``S(f)``, the
-sinusoid ``k`` has the amplitude ``A_k = \sqrt{w_k S(f_k)}``.
+returns the vector of the weights stored in the [`RandomSinusoids`](@ref)
+`sinusoids`, whose documentation gives their formula; do not modify it. For a
+density ``S(f)``, the sinusoid ``k`` has the amplitude ``A_k = \sqrt{w_k S(f_k)}``.
 """
-amplitude_weights(draw::SinusoidDraw) = draw.weight
+amplitude_weights(sinusoids::RandomSinusoids) = sinusoids.weight

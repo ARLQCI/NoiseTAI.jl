@@ -19,7 +19,7 @@ export rms_acceleration, rms_displacement
 include("sampling.jl")
 export SamplingDensity, UniformSampling, LogUniformSampling
 export DirectionRule, IndependentDirections, RandomCommonDirection, FixedDirection
-export amplitude_dimension, Band, SinusoidDraw, draw_sinusoids, amplitude_weights
+export amplitude_dimension, Band, RandomSinusoids, draw_sinusoids, amplitude_weights
 export frequencies, phases, directions, band_indices, restrict, select_bands
 
 include("kernel.jl")

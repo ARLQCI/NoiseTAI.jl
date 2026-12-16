@@ -21,12 +21,13 @@ Hz, typically a [`ModelDensity`](@ref). It must be finite and non-negative at
 each ``f_k``, or the constructor throws a `DomainError`.
 
 ```julia
-r = NoiseRealization(draw, S)
+r = NoiseRealization(sinusoids, S)
 ```
 takes the frequencies ``f_k``, phases ``\varphi_k``, and directions ``\vec{n}_k``
-from the [`SinusoidDraw`](@ref) `draw`, the result of [`draw_sinusoids`](@ref).
-Use this form to combine the same random sinusoids with several densities. The
-first form is short for `NoiseRealization(draw_sinusoids(seed, bands...), S)`.
+from the [`RandomSinusoids`](@ref) `sinusoids`, the result of
+[`draw_sinusoids`](@ref). Use this form to combine the same random sinusoids with
+several densities. The first form is short for
+`NoiseRealization(draw_sinusoids(seed, bands...), S)`.
 
 # Acceleration, velocity, and displacement
 
@@ -59,8 +60,8 @@ A realization is not rescaled to a target rms. Its mean square, from
 density.
 
 For a [`ModelDensity`](@ref) `S`, the realization describes the deformation of
-the platform. With the same `draw`, [`translation_density`](@ref)`(S)` gives its
-motion as a rigid body, and [`full_density`](@ref)`(S)` the sum of both.
+the platform. With the same `sinusoids`, [`translation_density`](@ref)`(S)` gives
+its motion as a rigid body, and [`full_density`](@ref)`(S)` the sum of both.
 
 # Evaluation
 
@@ -74,8 +75,8 @@ For many times, use [`evaluate`](@ref), which is faster.
 
 # Fields
 
-- `draw`: the [`SinusoidDraw`](@ref) with the frequencies, phases, directions,
-  weights, and band indices of the sinusoids
+- `sinusoids`: the [`RandomSinusoids`](@ref) with the frequencies, phases,
+  directions, weights, and band indices
 - `A`: the amplitudes ``A_k`` in m/s²
 - `terms`: the constants of each sinusoid for the evaluation (internal)
 
@@ -88,49 +89,56 @@ some of the sinusoids, use [`restrict`](@ref) or [`select_bands`](@ref).
 * [ChenJAM2013](@cite) Chen et al., J. Appl. Mech. 80, 011001 (2013)
 """
 struct NoiseRealization
-    draw::SinusoidDraw
+    sinusoids::RandomSinusoids
     A::Vector{Float64}
     terms::Vector{SinusoidTerm}
     t_max::Float64  # limit of the time for the evaluation in s, see `_max_time`
 
     function NoiseRealization(
-        draw::SinusoidDraw,
+        sinusoids::RandomSinusoids,
         A::Vector{Float64},
         terms::Vector{SinusoidTerm}
     )
-        return new(draw, A, terms, _max_time(terms))
+        return new(sinusoids, A, terms, _max_time(terms))
     end
 end
 
 
-function NoiseRealization(draw::SinusoidDraw, S)
-    A = similar(draw.f)
-    for k in eachindex(draw.f)
-        S_k = S(draw.f[k])
+function NoiseRealization(sinusoids::RandomSinusoids, S)
+    A = similar(sinusoids.f)
+    for k in eachindex(sinusoids.f)
+        f_k = sinusoids.f[k]
+        S_k = S(f_k)
         if !(S_k >= 0 && isfinite(S_k))
-            throw(DomainError(S_k, "Density at f = $(draw.f[k]) Hz must be finite and ≥ 0"))
+            throw(DomainError(S_k, "Density at f = $f_k Hz must be finite and ≥ 0"))
         end
-        A[k] = sqrt(draw.weight[k] * S_k)
+        A[k] = sqrt(sinusoids.weight[k] * S_k)
     end
-    return NoiseRealization(draw, A)
+    return NoiseRealization(sinusoids, A)
 end
 
 
 # Realization with the amplitudes given directly
 #
 # ```julia
-# r = NoiseRealization(draw, A)
+# r = NoiseRealization(sinusoids, A)
 # ```
 #
-# takes the amplitudes `A` (m/s²), one for each sinusoid of `draw`, and
+# takes the amplitudes `A` (m/s²), one for each of the `sinusoids`, and
 # precomputes the per-sinusoid constants of the evaluation. Internal: it is the
-# second step of `NoiseRealization(draw, S)`, and the length of `A` is not
+# second step of `NoiseRealization(sinusoids, S)`, and the length of `A` is not
 # checked.
-function NoiseRealization(draw::SinusoidDraw, A::Vector{Float64})
-    terms = map(draw.f, draw.phi, A, draw.n_x, draw.n_y) do f, φ, A_k, n_x, n_y
+function NoiseRealization(sinusoids::RandomSinusoids, A::Vector{Float64})
+    terms = map(
+        sinusoids.f,
+        sinusoids.phi,
+        A,
+        sinusoids.n_x,
+        sinusoids.n_y
+    ) do f, φ, A_k, n_x, n_y
         SinusoidTerm(; f, phi = φ, A = A_k, n_x, n_y)
     end
-    return NoiseRealization(draw, A, terms)
+    return NoiseRealization(sinusoids, A, terms)
 end
 
 
@@ -275,26 +283,26 @@ returns the vector stored in the [`NoiseRealization`](@ref) `r`; do not modify i
 """
 amplitudes(r::NoiseRealization) = r.A
 
-frequencies(r::NoiseRealization) = frequencies(r.draw)
-phases(r::NoiseRealization) = phases(r.draw)
-directions(r::NoiseRealization) = directions(r.draw)
-band_indices(r::NoiseRealization) = band_indices(r.draw)
+frequencies(r::NoiseRealization) = frequencies(r.sinusoids)
+phases(r::NoiseRealization) = phases(r.sinusoids)
+directions(r::NoiseRealization) = directions(r.sinusoids)
+band_indices(r::NoiseRealization) = band_indices(r.sinusoids)
 
 
 function restrict(r::NoiseRealization, f_lo::Real, f_hi::Real)
-    return _select(r, findall(f -> f_lo <= f < f_hi, r.draw.f))
+    return _select(r, findall(f -> f_lo <= f < f_hi, r.sinusoids.f))
 end
 
 restrict(r::NoiseRealization; f_lo::Real = 0.0, f_hi::Real = Inf) = restrict(r, f_lo, f_hi)
 
 
 function select_bands(r::NoiseRealization, b::Integer...)
-    return _select(r, _band_members(r.draw, b))
+    return _select(r, _band_members(r.sinusoids, b))
 end
 
 
 _select(r::NoiseRealization, idx) =
-    NoiseRealization(_select(r.draw, idx), r.A[idx], r.terms[idx])
+    NoiseRealization(_select(r.sinusoids, idx), r.A[idx], r.terms[idx])
 
 
 @doc raw"""
@@ -326,7 +334,7 @@ function mean_square(r::NoiseRealization)
     C_xx = C_xy = C_yy = 0.0
     for k in eachindex(r.A)
         w = r.A[k]^2 / 2
-        n_x, n_y = r.draw.n_x[k], r.draw.n_y[k]
+        n_x, n_y = r.sinusoids.n_x[k], r.sinusoids.n_y[k]
         C_xx += w * n_x^2
         C_xy += w * n_x * n_y
         C_yy += w * n_y^2
@@ -341,7 +349,7 @@ function Base.show(io::IO, r::NoiseRealization)
         "NoiseRealization(",
         length(r.A),
         " sinusoids in ",
-        length(r.draw.bands),
-        length(r.draw.bands) == 1 ? " band)" : " bands)"
+        length(r.sinusoids.bands),
+        length(r.sinusoids.bands) == 1 ? " band)" : " bands)"
     )
 end

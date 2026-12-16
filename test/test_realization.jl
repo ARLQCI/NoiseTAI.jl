@@ -111,17 +111,17 @@ isdefined(@__MODULE__, :PLATFORMS) || include("platforms.jl")
                 directions = RandomCommonDirection()
             ),
         )
-        draw = draw_sinusoids(7, bands...)
+        sinusoids = draw_sinusoids(7, bands...)
         rng = NoiseTAI._seeded_rng(7)
         u = [rand(rng, Float64) for _ = 1:(2*13+4+1+1)]
         u_f = u[1:2:26]
         u_φ = u[2:2:26]
-        @test frequencies(draw)[1:3] == 1.0 .+ u_f[1:3] .* 9.0
-        @test frequencies(draw)[4:7] == 10.0 .* 100.0 .^ u_f[4:7]
-        @test frequencies(draw)[8:9] == 1e3 .+ u_f[8:9] .* 1e3
-        @test frequencies(draw)[10:11] == 2e3 .+ u_f[10:11] .* 1e3
-        @test phases(draw) == 2π .* u_φ
-        n_x, n_y = directions(draw)
+        @test frequencies(sinusoids)[1:3] == 1.0 .+ u_f[1:3] .* 9.0
+        @test frequencies(sinusoids)[4:7] == 10.0 .* 100.0 .^ u_f[4:7]
+        @test frequencies(sinusoids)[8:9] == 1e3 .+ u_f[8:9] .* 1e3
+        @test frequencies(sinusoids)[10:11] == 2e3 .+ u_f[10:11] .* 1e3
+        @test phases(sinusoids) == 2π .* u_φ
+        n_x, n_y = directions(sinusoids)
         @test n_x[4:7] == cos.(2π .* u[27:30])
         @test n_y[4:7] == sin.(2π .* u[27:30])
         @test n_x[8:9] == [0.0, 0.0]
@@ -131,11 +131,11 @@ isdefined(@__MODULE__, :PLATFORMS) || include("platforms.jl")
         for k in (1, 2, 3, 12, 13)  # the shared axis, drawn last
             @test (n_x[k], n_y[k]) == (cos(2π * u[32]), sin(2π * u[32]))
         end
-        @test band_indices(draw) == [1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4, 5, 5]
+        @test band_indices(sinusoids) == [1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4, 5, 5]
         # weights wₖ = 2d/(M_b p_b(fₖ))
-        w = amplitude_weights(draw)
+        w = amplitude_weights(sinusoids)
         @test w[1:3] ≈ fill(2 * 1 * 9.0 / 3, 3) rtol = 1e-15
-        @test w[4:7] ≈ 2 * 2 .* frequencies(draw)[4:7] .* log(100.0) ./ 4 rtol = 1e-15
+        @test w[4:7] ≈ 2 * 2 .* frequencies(sinusoids)[4:7] .* log(100.0) ./ 4 rtol = 1e-15
         # Frequencies and phases do not depend on the direction rules
         bands_fixed = (
             Band(
@@ -174,9 +174,9 @@ isdefined(@__MODULE__, :PLATFORMS) || include("platforms.jl")
                 directions = IndependentDirections()
             ),
         )
-        draw_fixed = draw_sinusoids(7, bands_fixed...)
-        @test frequencies(draw_fixed) == frequencies(draw)
-        @test phases(draw_fixed) == phases(draw)
+        sinusoids_fixed = draw_sinusoids(7, bands_fixed...)
+        @test frequencies(sinusoids_fixed) == frequencies(sinusoids)
+        @test phases(sinusoids_fixed) == phases(sinusoids)
         # The stream of StableRNG is pinned: a change here changes every
         # ensemble member identified by its seed
         @test frequencies(
@@ -259,14 +259,15 @@ end
         ),
         Band(30.0, 1e4, 700; directions = FixedDirection(1, 1)),
     )
-    draw = draw_sinusoids(42, bands...)
+    sinusoids = draw_sinusoids(42, bands...)
     S = VAN_DENSITY
-    r = NoiseRealization(draw, S)
+    r = NoiseRealization(sinusoids, S)
 
     @testset "amplitudes" begin
-        @test amplitudes(r) == sqrt.(amplitude_weights(draw) .* S.(frequencies(draw)))
+        @test amplitudes(r) ==
+              sqrt.(amplitude_weights(sinusoids) .* S.(frequencies(sinusoids)))
         @test NoiseRealization(42, S, bands...).A == r.A
-        @test_throws DomainError NoiseRealization(draw, f -> -1.0)
+        @test_throws DomainError NoiseRealization(sinusoids, f -> -1.0)
     end
 
     @testset "scalar evaluation: allocation-free and type-stable" begin
@@ -276,11 +277,10 @@ end
         @test allocated(r, 0.1) == 0
         @test (@inferred r(0.1)) isa NTuple{3,typeof(r(0.0)[1])}
         a, u, s = r(0.123)
-        @test a[1] ≈ sum(r.A .* cos.(2π .* draw.f .* 0.123 .+ draw.phi) .* draw.n_x) rtol =
-            1e-12
-        @test u[2] ≈ sum(
-            r.A ./ (2π .* draw.f) .* sin.(2π .* draw.f .* 0.123 .+ draw.phi) .* draw.n_y
-        ) rtol = 1e-12
+        ω = 2π .* sinusoids.f
+        φ = sinusoids.phi
+        @test a[1] ≈ sum(r.A .* cos.(ω .* 0.123 .+ φ) .* sinusoids.n_x) rtol = 1e-12
+        @test u[2] ≈ sum(r.A ./ ω .* sin.(ω .* 0.123 .+ φ) .* sinusoids.n_y) rtol = 1e-12
     end
 
     @testset "evaluate! equals the scalar call bitwise" begin
@@ -373,21 +373,21 @@ end
         @test band_indices(select_bands(r, 1, 3)) == vcat(fill(1, 300), fill(3, 700))
         @test_throws ArgumentError select_bands(r, 4)
         @test_throws ArgumentError select_bands(r, 0, 1)
-        @test_throws ArgumentError select_bands(draw, 4)
-        @test restrict(draw, 20.0, 30.0).f == frequencies(r_line)
+        @test_throws ArgumentError select_bands(sinusoids, 4)
+        @test restrict(sinusoids, 20.0, 30.0).f == frequencies(r_line)
         # limits as keywords, with open sides by default
         @test restrict(r; f_lo = 20.0, f_hi = 30.0).A == r_line.A
-        @test restrict(draw; f_lo = 20.0, f_hi = 30.0).f == frequencies(r_line)
+        @test restrict(sinusoids; f_lo = 20.0, f_hi = 30.0).f == frequencies(r_line)
         @test restrict(r; f_hi = 20.0).A == restrict(r, 0.0, 20.0).A
         @test restrict(r; f_lo = 30.0).A == restrict(r, 30.0, Inf).A
-        # restriction keeps draws and amplitudes
+        # restriction keeps sinusoids and amplitudes
         @test frequencies(r_line) == frequencies(r)[301:301]
         @test amplitudes(r_line) == amplitudes(r)[301:301]
     end
 
-    @testset "same draw, other densities" begin
-        r_tr = NoiseRealization(draw, translation_density(S))
-        r_full = NoiseRealization(draw, full_density(S))
+    @testset "same sinusoids, other densities" begin
+        r_tr = NoiseRealization(sinusoids, translation_density(S))
+        r_full = NoiseRealization(sinusoids, full_density(S))
         @test frequencies(r_tr) == frequencies(r_full) == frequencies(r)
         @test phases(r_tr) == phases(r)
         @test directions(r_tr) == directions(r)
