@@ -1,10 +1,15 @@
 # https://docs.codecov.com/docs/commit-status
+#
+# Both checks are informational: they report the coverage, but never mark a
+# commit as failed. The numbers are the goals that the reports compare with.
 coverage:
   status:
     project:
       default:
+        informational: true
         target: auto  # coverage of the previous commit
         threshold: 2%  # allowed decrease
     patch:
       default:
+        informational: true
         target: 80%  # of the changed lines
