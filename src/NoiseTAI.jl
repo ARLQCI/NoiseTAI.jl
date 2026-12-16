@@ -21,6 +21,9 @@ export frequencies, phases, directions, band_indices, restrict, select_bands
 include("realization.jl")
 export NoiseRealization, evaluate, evaluate!, amplitudes, mean_square
 
+include("write_trace.jl")
+export write_trace
+
 include("spectral_estimate.jl")
 export ensemble_psd, EnsemblePSD
 

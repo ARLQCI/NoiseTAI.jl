@@ -67,6 +67,7 @@ amplitude_weights
 NoiseRealization
 evaluate
 evaluate!
+write_trace
 restrict
 select_bands
 amplitudes

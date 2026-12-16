@@ -184,6 +184,18 @@ end
 
 The evaluation takes about 12 ns per sinusoid and time on one core. For 24,000 times and 20,000 sinusoids, it took 5.6 s on one thread and 0.54 s on 16 threads (on 12 performance and 4 efficiency cores); with 50,000 sinusoids, 15.5 s and 1.3 s. Start Julia with `--threads=auto`, or set `JULIA_NUM_THREADS`, to use more than one thread. The results do not depend on the number of threads.
 
+## Write a noise trace to a file
+
+For a simulation outside of Julia, write the trace to a text file with [`write_trace`](@ref). It evaluates the realization `r` at the given times:
+
+```@example howto
+file = joinpath(mktempdir(), "trace.dat")
+write_trace(file, r, t_mid)
+foreach(println, first(eachline(file), 8))
+```
+
+The lines that start with `#` describe the columns: the time, and the x and y components of the acceleration, velocity, and displacement, in SI units.
+
 ## Restrict the noise to a frequency band
 
 To find out which frequencies of the noise affect a simulation, repeat it with only part of the sinusoids of a realization. The function [`restrict`](@ref) keeps those with frequencies from a lower limit up to, but not including, an upper limit (Hz), and does not change them otherwise. Without one of the limits, that side is open. If several restrictions together cover the whole band without overlap, they add up to the full realization. With the density `S` of [Build the density of a platform from measured spectra](@ref):
