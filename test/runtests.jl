@@ -9,6 +9,7 @@ end
 
 include("platforms.jl")
 include("test_density.jl")
+include("test_kernel.jl")
 include("test_realization.jl")
 include("test_verification.jl")
 include("test_write_trace.jl")

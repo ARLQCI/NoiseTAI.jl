@@ -1,19 +1,4 @@
-using StaticArrays: SMatrix, SVector
-
-
-# Per-sinusoid constants of the inner loop, 64 bytes: the angular frequency,
-# the phase, and the components of the acceleration, velocity, and displacement
-# amplitudes
-struct SinusoidTerm
-    ω::Float64
-    φ::Float64
-    a_x::Float64  # Aₖ n_x
-    a_y::Float64  # Aₖ n_y
-    u_x::Float64  # Aₖ n_x / ωₖ
-    u_y::Float64  # Aₖ n_y / ωₖ
-    s_x::Float64  # -Aₖ n_x / ωₖ²
-    s_y::Float64  # -Aₖ n_y / ωₖ²
-end
+using StaticArrays: SMatrix
 
 
 @doc raw"""
@@ -81,7 +66,7 @@ motion as a rigid body, and [`full_density`](@ref)`(S)` the sum of both.
 returns ``\vec{a}(t)``, ``\vec{u}(t)``, and ``\vec{s}(t)`` at the time `t` in
 s, each as an `SVector{2,Float64}` of its x and y components. The call does not
 allocate memory, and several threads can evaluate the same realization at once.
-For many times, use [`evaluate`](@ref).
+For many times, use [`evaluate`](@ref), which is faster.
 
 # Fields
 
@@ -102,6 +87,15 @@ struct NoiseRealization
     draw::SinusoidDraw
     A::Vector{Float64}
     terms::Vector{SinusoidTerm}
+    t_max::Float64  # limit of the time for the evaluation in s, see `_max_time`
+
+    function NoiseRealization(
+        draw::SinusoidDraw,
+        A::Vector{Float64},
+        terms::Vector{SinusoidTerm}
+    )
+        return new(draw, A, terms, _max_time(terms))
+    end
 end
 
 
@@ -129,13 +123,8 @@ end
 # second step of `NoiseRealization(draw, S)`, and the length of `A` is not
 # checked.
 function NoiseRealization(draw::SinusoidDraw, A::Vector{Float64})
-    terms = Vector{SinusoidTerm}(undef, length(A))
-    for k in eachindex(A)
-        ω = 2π * draw.f[k]
-        a_x = A[k] * draw.n_x[k]
-        a_y = A[k] * draw.n_y[k]
-        terms[k] =
-            SinusoidTerm(ω, draw.φ[k], a_x, a_y, a_x / ω, a_y / ω, -a_x / ω^2, -a_y / ω^2)
+    terms = map(draw.f, draw.φ, A, draw.n_x, draw.n_y) do f, φ, A_k, n_x, n_y
+        SinusoidTerm(; f, φ, A = A_k, n_x, n_y)
     end
     return NoiseRealization(draw, A, terms)
 end
@@ -147,22 +136,17 @@ NoiseRealization(seed_or_rng::Union{Integer,AbstractRNG}, S, bands::Band...) =
 
 # (a, u, s) at the time t; documented with the type
 function (r::NoiseRealization)(t::Real)
+    _check_time(r, t)
     return _kinematics(r.terms, Float64(t))
 end
 
 
-@inline function _kinematics(terms::Vector{SinusoidTerm}, t::Float64)
-    a_x = a_y = u_x = u_y = s_x = s_y = 0.0
-    @inbounds for term in terms
-        s, c = sincos(muladd(term.ω, t, term.φ))
-        a_x = muladd(c, term.a_x, a_x)
-        a_y = muladd(c, term.a_y, a_y)
-        u_x = muladd(s, term.u_x, u_x)
-        u_y = muladd(s, term.u_y, u_y)
-        s_x = muladd(c, term.s_x, s_x)
-        s_y = muladd(c, term.s_y, s_y)
+# Throw a `DomainError` for a time that is not finite, or beyond the validity of
+# `_sincos`. No simulation gets there, but the results would be wrong without notice.
+@inline function _check_time(r::NoiseRealization, t::Real)
+    if !(abs(t) < r.t_max)  # also for NaN
+        throw(DomainError(t, "The time must be finite and below $(r.t_max) s"))
     end
-    return (SVector(a_x, a_y), SVector(u_x, u_y), SVector(s_x, s_y))
 end
 
 
@@ -223,7 +207,7 @@ place in the second form. Returns `nothing`. To get new arrays instead, use
 
 The matrices can be views into larger arrays, e.g., one view for each part of a
 simulation with different time steps. Each column is identical to the result of
-`r(tlist[i])`.
+`r(tlist[i])`. One call with many times is much faster than many calls with one.
 
 By default, the evaluation runs only on the thread that calls the function, also
 if Julia has more than one. With `use_threads=true`, it distributes the times over
@@ -251,15 +235,17 @@ function evaluate!(
             throw(DimensionMismatch("Output arrays must have size (2, $N)"))
         end
     end
-    terms = r.terms
+    foreach(t -> _check_time(r, t), tlist)
+    n_blocks = cld(N, BLOCK)
     if use_threads
-        Threads.@threads for i = 1:N
-            _evaluate_column!(a, u, s, terms, tlist, i)
+        # More chunks than threads, so that a slower core gets fewer of them
+        n_chunks = min(n_blocks, 8 * Threads.nthreads())
+        Threads.@threads for j = 1:n_chunks
+            blocks = ((j-1)*n_blocks÷n_chunks+1):(j*n_blocks÷n_chunks)
+            _evaluate_blocks!(a, u, s, r.terms, tlist, blocks)
         end
     else
-        for i = 1:N
-            _evaluate_column!(a, u, s, terms, tlist, i)
-        end
+        _evaluate_blocks!(a, u, s, r.terms, tlist, 1:n_blocks)
     end
     return nothing
 end
@@ -274,18 +260,6 @@ function evaluate!(
 )
     return evaluate!(a, u, s, r, tlist; use_threads)
 end
-
-@inline function _evaluate_column!(a, u, s, terms, tlist, i)
-    aᵢ, uᵢ, sᵢ = _kinematics(terms, Float64(tlist[i]))
-    _store!(a, aᵢ, i)
-    _store!(u, uᵢ, i)
-    _store!(s, sᵢ, i)
-    return nothing
-end
-
-@inline _store!(::Nothing, v, i) = nothing
-@inline _store!(X, v, i) = (@inbounds X[1, i] = v[1]; @inbounds X[2, i] = v[2]; nothing)
-
 
 """
 Amplitudes ``A_k`` (m/s²) of the sinusoids of a realization.

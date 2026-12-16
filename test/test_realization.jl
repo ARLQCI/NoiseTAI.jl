@@ -5,6 +5,7 @@ using StableRNGs: StableRNG
 using Statistics: mean, std
 
 using NoiseTAI:
+    NoiseTAI,
     Band,
     ContinuedPSD,
     FixedDirection,
@@ -329,7 +330,8 @@ end
         )
             foreach(x -> fill!(x, NaN), out)
             @test f() == ref
-            @test !(current_task() in tasks())
+            # the calling task also reads the times, to check that they are finite
+            @test any(!=(current_task()), tasks())
         end
         estimate(; kw...) = ensemble_psd([r], tlist; f_min = 5.0, f_max = 100.0, kw...)
         @test estimate(; use_threads = true).S_xx == estimate().S_xx

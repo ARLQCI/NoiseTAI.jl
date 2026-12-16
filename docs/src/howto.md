@@ -182,7 +182,7 @@ for seed = 1:3
 end
 ```
 
-The evaluation takes about 12 ns per sinusoid and time on one core. For 24,000 times and 20,000 sinusoids, it took 5.6 s on one thread and 0.54 s on 16 threads (on 12 performance and 4 efficiency cores); with 50,000 sinusoids, 15.5 s and 1.3 s. The next section describes how to use several threads.
+The time for an evaluation is proportional to the number of sinusoids times the number of time steps: twice as many of either take twice as long. Drawing the sinusoids takes very little time in comparison. With several threads, the time decreases roughly in proportion to the number of CPU cores, as described in the next section.
 
 ## Use several threads or processes
 

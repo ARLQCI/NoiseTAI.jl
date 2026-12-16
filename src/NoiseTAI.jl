@@ -18,6 +18,8 @@ export DirectionRule, IndependentDirections, RandomCommonDirection, FixedDirecti
 export amplitude_dimension, Band, SinusoidDraw, draw_sinusoids, amplitude_weights
 export frequencies, phases, directions, band_indices, restrict, select_bands
 
+include("kernel.jl")
+
 include("realization.jl")
 export NoiseRealization, evaluate, evaluate!, amplitudes, mean_square
 

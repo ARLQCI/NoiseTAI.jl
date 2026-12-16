@@ -174,7 +174,11 @@ end
             zscores(real.(estimate.S_xy), estimate.σ_xy_re, NoiseTAI.binned(E_xy, bins)),
             zscores(imag.(estimate.S_xy), estimate.σ_xy_im, zeros(length(bins.f))),
         )
-        z = filter(isfinite, z)
+        # Below about 1e-14 of the maximum, as for the translation density at
+        # high frequencies, the expectation and the estimate are rounding errors
+        E = NoiseTAI.binned(E_xx, bins)
+        is_resolved = repeat(E .> 1e-13 * maximum(E), 4)
+        z = filter(isfinite, z[is_resolved])
         # A wrong normalization shows as |z| ≫ 1 in many bins. The mean of z²
         # is only loosely near one: the per-realization bin values are
         # heavy-tailed (most for a random common direction, through cos²ϑ),

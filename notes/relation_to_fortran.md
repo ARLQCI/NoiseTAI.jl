@@ -40,7 +40,7 @@ where $d = 2$ for `IndependentDirections` (isotropic in the plane) and $d = 1$ f
 | Velocity, displacement | Displacement only | Velocity and displacement, termwise and exact | Both come from the same `sincos` per term. |
 | Time grid, output | $2^m \le 2^{20}$ points written to files, plus optional uniform resampling | Any times, in process, as 2 × N arrays (views into larger arrays allowed) | The noise is consumed at the time steps of a simulation, e.g., concatenated propagation segments. |
 | Spectrum, verification | Unwindowed DFT of one record; Parseval check | Ensemble of Hann-windowed periodograms against the expected periodogram, with standard errors | A single record cannot test the density of a random process. The expected periodogram differs from the binned density by up to 10% below 200 Hz for the van spectrum at 2 Hz resolution. |
-| Cost model | One `cos` per oscillator and grid point, serial, oscillator loop outside | One `sincos` and six multiply-adds per sinusoid and time point (x and y of $a$, $u$, $s$), serial, or threaded over times with `use_threads=true` | Evaluation at arbitrary times needs all sinusoids for each time; the times are independent. |
+| Cost model | One `cos` per oscillator and grid point, serial, oscillator loop outside | One sine and cosine and six multiply-adds per sinusoid and time point (x and y of $a$, $u$, $s$), vectorized over blocks of 64 times, serial, or threaded over times with `use_threads=true` | Evaluation at arbitrary times needs all sinusoids for each time; the times are independent. |
 
 ## Approximating the Fortran setup
 
