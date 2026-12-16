@@ -19,7 +19,7 @@ export amplitude_dimension, Band, SinusoidDraw, draw_sinusoids, amplitude_weight
 export frequencies, phases, directions, band_indices, restrict, select_bands
 
 include("realization.jl")
-export NoiseRealization, evaluate!, amplitudes, mean_square
+export NoiseRealization, evaluate, evaluate!, amplitudes, mean_square
 
 include("spectral_estimate.jl")
 export ensemble_psd, EnsemblePSD

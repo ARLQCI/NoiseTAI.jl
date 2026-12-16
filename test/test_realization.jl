@@ -19,6 +19,7 @@ using NoiseTAI:
     band_indices,
     directions,
     draw_sinusoids,
+    evaluate,
     evaluate!,
     frequencies,
     full_density,
@@ -49,6 +50,16 @@ isdefined(@__MODULE__, :PLATFORMS) || include("platforms.jl")
         @test_throws ArgumentError FixedDirection(0, 0)
         @test_throws ArgumentError draw_sinusoids(1, Band(1.0, 3.0, 5), Band(2.0, 4.0, 5))
         @test draw_sinusoids(1, Band(1.0, 2.0, 5), Band(2.0, 4.0, 5)) isa Any  # shared edge
+    end
+
+    @testset "band from keywords" begin
+        band = Band(; f_lo = 0.01, f_hi = 1e4, M = 50)
+        @test band == Band(0.01, 1e4, 50)
+        sampling, directions = UniformSampling(), FixedDirection(1, 0)
+        @test Band(; f_lo = 1, f_hi = 2, M = 5, sampling, directions) ==
+              Band(1, 2, 5; sampling, directions)
+        @test_throws UndefKeywordError(:M) Band(; f_lo = 0.01, f_hi = 1e4)
+        @test_throws ArgumentError Band(; f_lo = 2.0, f_hi = 1.0, M = 10)
     end
 
     @testset "order of random draws" begin
@@ -241,6 +252,16 @@ end
         a2 = zeros(2, length(tlist))
         evaluate!(a2, nothing, nothing, r, tlist)
         @test a2 == a
+        # allocating version
+        @test (@inferred evaluate(r, tlist)) == (; a, u, s)
+        # arrays as keywords
+        a3, u3, s3 = zero(a), zero(u), zero(s)
+        @test isnothing(evaluate!(r, tlist; a = a3, u = u3, s = s3))
+        @test (a3, u3, s3) == (a, u, s)
+        s4 = zero(s)
+        evaluate!(r, tlist; s = s4)
+        @test s4 == s
+        @test_throws ArgumentError evaluate!(r, tlist)
         # views into larger matrices, e.g., concatenated grids of segments
         big = fill(NaN, 3, 2 * length(tlist))
         evaluate!(view(big, 2:3, 2:2:size(big, 2)), nothing, nothing, r, tlist)
@@ -278,6 +299,11 @@ end
         @test select_bands(r, 2).A == r_line.A
         @test band_indices(select_bands(r, 1, 3)) == vcat(fill(1, 300), fill(3, 700))
         @test restrict(draw, 20.0, 30.0).f == frequencies(r_line)
+        # limits as keywords, with open sides by default
+        @test restrict(r; f_lo = 20.0, f_hi = 30.0).A == r_line.A
+        @test restrict(draw; f_lo = 20.0, f_hi = 30.0).f == frequencies(r_line)
+        @test restrict(r; f_hi = 20.0).A == restrict(r, 0.0, 20.0).A
+        @test restrict(r; f_lo = 30.0).A == restrict(r, 30.0, Inf).A
         # restriction keeps draws and amplitudes
         @test frequencies(r_line) == frequencies(r)[301:301]
         @test amplitudes(r_line) == amplitudes(r)[301:301]

@@ -197,6 +197,15 @@ end
         @test cont_rms / 0.05 ≈ 3.44 atol = 0.01
     end
 
+    @testset "ASCII keyword sigma_rb" begin
+        psd = PLATFORMS["van"].psd
+        S_ascii = ContinuedPSD(psd; f_rb = 0.2, sigma_rb = 0.7)
+        S_unicode = ContinuedPSD(psd; f_rb = 0.2, σ_rb = 0.7)
+        @test S_ascii.σ_rb == 0.7
+        @test S_ascii(0.5) == S_unicode(0.5)
+        @test_throws UndefKeywordError(:sigma_rb) ContinuedPSD(psd; f_rb = 0.2)
+    end
+
     @testset "no continuation exists" begin
         psd = PLATFORMS["van"].psd
         err = try
@@ -241,6 +250,13 @@ end
         iso = HystereticIsolator(; f₀ = 12.0, loss_factor = 0.5, floor = 1e-2)
         @test iso == ELASTOMER_MOUNT
     end
+    @testset "ASCII keyword f_0" begin
+        @test HystereticIsolator(; f_0 = 12.0, loss_factor = 0.5) ==
+              HystereticIsolator(; f₀ = 12.0, loss_factor = 0.5)
+        @test ViscousIsolator(; f_0 = 1.0, Q = 3.0) == ViscousIsolator(; f₀ = 1.0, Q = 3.0)
+        @test_throws UndefKeywordError(:f_0) HystereticIsolator(; loss_factor = 0.5)
+        @test_throws UndefKeywordError(:f_0) ViscousIsolator(; Q = 3.0)
+    end
 
 end
 
@@ -259,11 +275,26 @@ end
     @testset "shares" begin
         f_el = 22.0
         @test all(S(x) ≈ deformation_share(x, f_el)^2 * S_full(x) for x in f)
-        @test all(S_tr(x) ≈ (1 - deformation_share(x, f_el))^2 * S_full(x) for x in f)
+        # `1 - deformation_share` cancels for f ≫ f_el; compare in BigFloat
+        @test all(
+            S_tr(x) ≈ Float64((1 - deformation_share(big(x), f_el))^2) * S_full(x) for
+            x in f
+        )
         @test deformation_share(f_el, f_el) ≈ 1 / √2
         @test deformation_share(3.0, 0.0) == 1.0
         @test deformation_share(1e100, 1.0) == 1.0  # no overflow
         @test deformation_share(0.0, 1.0) == 0.0
+    end
+    @testset "translation density far above f_el" begin
+        # (1 - α_el)² ≈ f_el⁸ / (4 f⁸), far below the rounding of 1 - α_el
+        f_el = 22.0
+        for x in (1e3, 1e4)
+            @test S_tr(x) / S_full(x) ≈ f_el^8 / (4 * x^8) rtol = 1e-6
+        end
+        S_dc8 = model_density("dc8", "none")
+        @test rms_acceleration(translation_density(S_dc8); f_min = 0.01, f_max = 1e4) ≈
+              rms_acceleration(translation_density(S_dc8); f_min = 0.01, f_max = 100.0) rtol =
+            1e-6
     end
     @testset "no split, no isolator" begin
         S_PSD = ContinuedPSD(PLATFORMS["van"].psd; f_rb = 0.2, σ_rb = 0.7)

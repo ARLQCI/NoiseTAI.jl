@@ -17,7 +17,7 @@ van_files = [
 psd_van = psd_envelope(PSDData.(van_files)...)
 ```
 
-A `PSDData` throws an error outside its measured range, here 1 to 195 Hz. To get a density for all ``f > 0``, wrap it in a [`ContinuedPSD`](@ref). Above the data, the density continues as a power law. Below the data, it describes the slow motion of the platform as a whole, as a [rigid body](https://en.wikipedia.org/wiki/Rigid_body), from your estimates of the frequency `f_rb` (Hz) of this motion and of its rms acceleration `σ_rb` (m/s²) near that frequency:
+A `PSDData` throws an error outside its measured range, here 1 to 195 Hz. To get a density for all ``f > 0``, wrap it in a [`ContinuedPSD`](@ref). Above the data, the density continues as a power law. Below the data, it is an estimate that is consistent with the slow motion of the platform as a whole, as a [rigid body](https://en.wikipedia.org/wiki/Rigid_body), from your estimates of the frequency `f_rb` (Hz) of this motion and of its rms acceleration `σ_rb` (m/s²) near that frequency:
 
 ```@example howto
 S_PSD_van = ContinuedPSD(psd_van; f_rb = 0.2, σ_rb = 0.7)
@@ -96,14 +96,14 @@ end
 Create a [`NoiseRealization`](@ref) for each integer `seed`. Each is one random sample of the noise, a sum of sinusoids with random frequencies, phases, and directions, whose amplitudes follow from a density. A [`Band`](@ref) sets the frequency range (Hz) and the number of sinusoids. With the density `S` of [Build the density of a platform from measured spectra](@ref):
 
 ```@example howto
-band = Band(0.01, 1e4, 2_000)
+band = Band(; f_lo = 0.01, f_hi = 1e4, M = 2_000)
 realizations = [NoiseRealization(seed, S, band) for seed = 1:100]
 realizations[1]
 ```
 
 The same seed always gives the same realization, so you can regenerate any member of the ensemble on its own, in any process. The random numbers come from [StableRNGs.jl](https://github.com/JuliaRandom/StableRNGs.jl), whose output for a given seed does not change between Julia versions.
 
-By default, a band puts the same number of sinusoids into each decade of frequency (`sampling = LogUniformSampling()`) and gives each sinusoid its own random direction in the plane (`directions = IndependentDirections()`). The x and y components of the acceleration then each have the PSD ``S(f)``.
+By default, a band puts the same number of sinusoids into each order of magnitude of frequency (`sampling = LogUniformSampling()`) and gives each sinusoid its own random direction in the plane (`directions = IndependentDirections()`). The x and y components of the acceleration then each have the PSD ``S(f)``.
 
 The rms of a realization is not adjusted to that of the density. The mean squares of its x and y components, the diagonal of the matrix [`mean_square`](@ref), scatter between seeds around ``\int S(f) df``. Their average over x and y, relative to that integral, has this mean and standard deviation over the ensemble:
 
@@ -122,7 +122,7 @@ With more sinusoids, the scatter decreases, while the mean stays at 1.
 Draw the random sinusoids once with [`draw_sinusoids`](@ref), and combine them with two densities, if the two realizations should describe parts of the same motion. With the density `S` of [Build the density of a platform from measured spectra](@ref), `NoiseRealization(sinusoids, S)` is the deformation of the platform. The [`translation_density`](@ref) gives its translation as a rigid body, and the [`full_density`](@ref) the sum of both:
 
 ```@example howto
-sinusoids = draw_sinusoids(1, Band(0.01, 1e4, 2_000))  # seed 1
+sinusoids = draw_sinusoids(1, Band(; f_lo = 0.01, f_hi = 1e4, M = 2_000))  # seed 1
 r_el = NoiseRealization(sinusoids, S)
 r_tr = NoiseRealization(sinusoids, translation_density(S))
 r_full = NoiseRealization(sinusoids, full_density(S))
@@ -142,25 +142,22 @@ Use the same sinusoids also to compare isolators or platforms. The results then 
 A simulation of the dynamics, for example of an atom in a vibrating apparatus, needs the noise as a trace: the acceleration at each time step. A [`NoiseRealization`](@ref) `r` can be evaluated at any time. The call `r(t)` returns the acceleration (m/s²), velocity (m/s), and displacement (m) at the time `t` in s, each as a vector of its x and y components. With the density `S` of [Build the density of a platform from measured spectra](@ref):
 
 ```@example howto
-r = NoiseRealization(1, S, Band(0.01, 1e4, 2_000))  # seed 1
+r = NoiseRealization(1, S, Band(; f_lo = 0.01, f_hi = 1e4, M = 2_000))  # seed 1
 (a, u, s) = r(0.1)
 ```
 
-If you know the time steps in advance, evaluate the realization once for all of them with [`evaluate!`](@ref), which uses all threads, and pass the resulting arrays to the simulation. This is faster than calling `r(t)` in each step. Many solvers treat the acceleration as constant within a time step. For these, use the midpoints of the steps:
+If you know the time steps in advance, evaluate the realization once for all of them with [`evaluate`](@ref), which uses all threads, and pass the resulting arrays to the simulation. This is faster than calling `r(t)` in each step. Many solvers treat the acceleration as constant within a time step. For these, use the midpoints of the steps:
 
 ```@example howto
 T = 0.2  # duration (s)
 N = 2_000  # number of time steps
 dt = T / N
 t_mid = [(n - 0.5) * dt for n = 1:N]
-a = zeros(2, N)
-u = zeros(2, N)
-s = zeros(2, N)
-evaluate!(a, u, s, r, t_mid)
+(a, u, s) = evaluate(r, t_mid)
 a[:, 1]  # x and y components in the first time step
 ```
 
-The times do not have to be evenly spaced. Here, a simulation takes short time steps during two pulses of 150 μs and longer ones in the 0.2 s between them. Pass `nothing` for the arrays that you do not need:
+The times do not have to be evenly spaced. Here, a simulation takes short time steps during two pulses of 150 μs and longer ones in the 0.2 s between them. Only the acceleration is needed here:
 
 ```@example howto
 segments = [
@@ -170,21 +167,31 @@ segments = [
 ]
 midpoints(t) = (t[1:(end-1)] .+ t[2:end]) ./ 2
 t_all = reduce(vcat, midpoints.(segments))
-a_all = zeros(2, length(t_all))
-evaluate!(a_all, nothing, nothing, r, t_all)
+a_all = evaluate(r, t_all).a
 size(a_all)
+```
+
+In a loop over many realizations, [`evaluate!`](@ref) avoids new arrays for each of them. It writes into arrays that you allocate once, and computes only those that you pass, here the acceleration:
+
+```@example howto
+a = zeros(2, length(t_mid))
+for seed = 1:3
+    r_seed = NoiseRealization(seed, S, Band(; f_lo = 0.01, f_hi = 1e4, M = 2_000))
+    evaluate!(r_seed, t_mid; a)
+    println("seed $seed: a_x = $(round(a[1, 1]; digits = 3)) m/s² in the first time step")
+end
 ```
 
 The evaluation takes about 12 ns per sinusoid and time on one core. For 24,000 times and 20,000 sinusoids, it took 5.6 s on one thread and 0.54 s on 16 threads (on 12 performance and 4 efficiency cores); with 50,000 sinusoids, 15.5 s and 1.3 s. Start Julia with `--threads=auto`, or set `JULIA_NUM_THREADS`, to use more than one thread. The results do not depend on the number of threads.
 
 ## Restrict the noise to a frequency band
 
-To find out which frequencies of the noise affect a simulation, repeat it with only part of the sinusoids of a realization. The function [`restrict`](@ref) keeps those with frequencies from a lower limit up to, but not including, an upper limit (Hz), and does not change them otherwise. If several restrictions together cover the whole band without overlap, they add up to the full realization. With the density `S` of [Build the density of a platform from measured spectra](@ref):
+To find out which frequencies of the noise affect a simulation, repeat it with only part of the sinusoids of a realization. The function [`restrict`](@ref) keeps those with frequencies from a lower limit up to, but not including, an upper limit (Hz), and does not change them otherwise. Without one of the limits, that side is open. If several restrictions together cover the whole band without overlap, they add up to the full realization. With the density `S` of [Build the density of a platform from measured spectra](@ref):
 
 ```@example howto
-r = NoiseRealization(1, S, Band(0.01, 1e4, 2_000))  # seed 1
-r_low = restrict(r, 0.01, 12.0)
-r_high = restrict(r, 12.0, 1e4)
+r = NoiseRealization(1, S, Band(; f_lo = 0.01, f_hi = 1e4, M = 2_000))  # seed 1
+r_low = restrict(r; f_hi = 12.0)
+r_high = restrict(r; f_lo = 12.0)
 r_low(0.1)[1] + r_high(0.1)[1] ≈ r(0.1)[1]  # accelerations at 0.1 s
 ```
 
@@ -194,9 +201,9 @@ If the simulated system responds mainly to a narrow range of frequencies, give t
 
 ```@example howto
 bands = (
-    Band(0.01, 20.0, 1_000),
-    Band(20.0, 30.0, 1_000; sampling = UniformSampling()),
-    Band(30.0, 1e4, 1_000)
+    Band(; f_lo = 0.01, f_hi = 20.0, M = 1_000),
+    Band(; f_lo = 20.0, f_hi = 30.0, M = 1_000, sampling = UniformSampling()),
+    Band(; f_lo = 30.0, f_hi = 1e4, M = 1_000)
 )
 r_strat = NoiseRealization(1, S, bands...)  # seed 1
 ```
@@ -205,7 +212,7 @@ The function [`select_bands`](@ref) keeps the sinusoids of one or more bands, gi
 
 ```@example howto
 r_mid = select_bands(r_strat, 2)
-frequencies(r_mid) == frequencies(restrict(r_strat, 20.0, 30.0))
+frequencies(r_mid) == frequencies(restrict(r_strat; f_lo = 20.0, f_hi = 30.0))
 ```
 
 To model a vibration with a single sharp frequency, such as that of a motor, use a band with one sinusoid, narrower than ``1/T`` for a simulation of duration ``T``.
@@ -223,7 +230,7 @@ A spectrum ``S(f)`` measured along one axis does not say how strong the vibratio
 The random axis needs the density ``2 S(f)`` because only the part ``n_x^2`` of the PSD along the axis appears along x, and ``n_x^2`` averages to 1/2. The density can be any function of the frequency. With `S` from [Build the density of a platform from measured spectra](@ref):
 
 ```@example howto
-band_axis = Band(0.01, 1e4, 2_000; directions = RandomCommonDirection())
+band_axis = Band(; f_lo = 0.01, f_hi = 1e4, M = 2_000, directions = RandomCommonDirection())
 r_axis = NoiseRealization(1, f -> 2 * S(f), band_axis)  # seed 1
 directions(r_axis)[1][1:3]  # n_x, the same for all sinusoids
 ```
@@ -233,7 +240,7 @@ The random axis and independent directions give the same PSD along x, but not th
 ```@example howto
 using Statistics: mean
 
-band = Band(0.01, 1e4, 2_000)  # independent directions
+band = Band(; f_lo = 0.01, f_hi = 1e4, M = 2_000)  # independent directions
 a_x(r) = r(0.1)[1][1]  # x component of the acceleration at 0.1 s
 samples = (
     "independent directions" => [a_x(NoiseRealization(seed, S, band)) for seed = 1:5_000],
@@ -261,7 +268,7 @@ If several bands use `RandomCommonDirection()`, they share one axis in each real
 Estimate the PSD of an ensemble with [`ensemble_psd`](@ref), and compare it with the average that the density predicts, from [`NoiseTAI.expected_periodogram`](@ref). The estimate evaluates each realization on a uniform time grid, computes the [periodogram](https://en.wikipedia.org/wiki/Periodogram) of each component (the squared modulus of the Fourier transform, scaled to a PSD [Solomon1991](@cite)), and averages it over the realizations and over logarithmic frequency bins. The scatter between realizations gives the [standard error](https://en.wikipedia.org/wiki/Standard_error). With the density `S` of [Build the density of a platform from measured spectra](@ref):
 
 ```@example howto
-band = Band(0.01, 1e4, 2_000)
+band = Band(; f_lo = 0.01, f_hi = 1e4, M = 2_000)
 realizations = [NoiseRealization(seed, S, band) for seed = 1:50]
 N = 1024  # number of times
 dt = 1 / 2048  # time step (s)
@@ -292,12 +299,12 @@ The [cross-spectral density](https://en.wikipedia.org/wiki/Spectral_density#Cros
 
 For a production run, choose a [`Band`](@ref) wide enough that its edges do not affect the result, enough sinusoids ``M`` that each realization behaves like [Gaussian noise](https://en.wikipedia.org/wiki/Gaussian_noise), and enough realizations ``n`` that the statistical error is below the accuracy you need. As a starting point, take ``M = 20{,}000`` to ``50{,}000`` sinusoids between 0.01 Hz and 10 kHz. For a statistical error of 3% on a variance, or 1.6% on an rms, take ``n = 2{,}000`` realizations.
 
-Put the lower edge of the band at least a decade below the lowest frequency to which the simulated system responds, which is about ``1/T`` for a simulation of duration ``T``, and the upper edge above the highest. Then move each edge by a decade and check that the result does not change. It can keep changing in two cases, where you have to decide on the edge: at the upper edge, if the density continues as a constant above the data, and at the lower edge, if the result depends on the displacement in the rigid-body translation of the platform (see [Check the rms acceleration and displacement in a band](@ref)).
+Put the lower edge of the band at least an order of magnitude below the lowest frequency to which the simulated system responds, which is about ``1/T`` for a simulation of duration ``T``, and the upper edge above the highest. Then move each edge by another order of magnitude and check that the result does not change. It can keep changing in two cases, where you have to decide on the edge: at the upper edge, if the density continues as a constant above the data, and at the lower edge, if the result depends on the displacement in the rigid-body translation of the platform (see [Check the rms acceleration and displacement in a band](@ref)).
 
 The number of sinusoids does not affect the PSD of the ensemble, which is correct for any ``M``. It matters because a sum of few sinusoids is not Gaussian. For ``N`` equally strong sinusoids with random phases, the value of the sum at a given time has the [kurtosis](https://en.wikipedia.org/wiki/Kurtosis) ``3 - 3/(2N)`` [ChenJAM2013](@cite) (the mean fourth power divided by the squared mean square), compared with 3 for a Gaussian. If the sinusoids have different amplitudes ``c_k``, they count as ``N_{\rm eff} = (\sum_k c_k^2)^2/\sum_k c_k^4`` equally strong ones. With ``N_{\rm eff} \ge 100``, the kurtosis is within 0.5% of 3. For the x component of the acceleration, the amplitudes are ``c_k = A_k n_{x,k}``. With ``M = 2{,}000`` and the density `S` of [Build the density of a platform from measured spectra](@ref):
 
 ```@example howto
-r = NoiseRealization(1, S, Band(0.01, 1e4, 2_000))  # seed 1
+r = NoiseRealization(1, S, Band(; f_lo = 0.01, f_hi = 1e4, M = 2_000))  # seed 1
 c = amplitudes(r) .* directions(r)[1]
 N_eff = sum(c .^ 2)^2 / sum(c .^ 4)
 ```

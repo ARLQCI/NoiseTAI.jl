@@ -64,7 +64,7 @@ r = NoiseRealization(seed, psd, band)
 tlist = (0:(N-1)) .* dt         # the Fortran column n*dt holds the sum at (n-1)*dt
 a = zeros(2, N)
 s = zeros(2, N)
-evaluate!(a, nothing, s, r, tlist)
+evaluate!(r, tlist; a, s)
 acc = a[1, :]                   # m/s²
 disp = s[1, :]                  # m
 

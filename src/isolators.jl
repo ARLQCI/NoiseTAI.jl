@@ -24,6 +24,13 @@ abstract type Isolator end
 (iso::Isolator)(f::Real) = power_transfer(iso, f)
 
 
+# Value of a mandatory keyword argument that has an ASCII and a Unicode
+# spelling, for a signature `f(; f_0 = nothing, f₀ = _mandatory(:f_0, f_0))`. The
+# default is evaluated only if the Unicode keyword is not given.
+_mandatory(name::Symbol, value) = value
+_mandatory(name::Symbol, ::Nothing) = throw(UndefKeywordError(name))
+
+
 @doc raw"""
 Isolator with hysteretic (structural) damping, such as an elastomer mount.
 
@@ -45,12 +52,13 @@ The ratio of the vibration amplitudes behind and in front of the isolator is
 r = \frac{f}{f_0},
 ```
 
-with the resonance frequency ``f_0`` = `f₀` (Hz) and the loss factor
-``\zeta`` = `loss_factor` (dimensionless), the energy lost per cycle divided by
-``2\pi`` times the largest elastic energy in the cycle. The isolator amplifies
-the vibration by ``\sqrt{1 + 1/\zeta^2}`` at the resonance and attenuates it as
-``(f_0/f)^2`` far above. This is Eq. (15) of [Snowdon1979](@cite) for a rubber mount
-whose stiffness and loss factor do not depend on the frequency.
+with the resonance frequency ``f_0`` = `f₀` (Hz), which can also be passed as
+`f_0`, and the loss factor ``\zeta`` = `loss_factor` (dimensionless), the energy
+lost per cycle divided by ``2\pi`` times the largest elastic energy in the cycle.
+The isolator amplifies the vibration by ``\sqrt{1 + 1/\zeta^2}`` at the resonance
+and attenuates it as ``(f_0/f)^2`` far above. This is Eq. (15) of
+[Snowdon1979](@cite) for a rubber mount whose stiffness and loss factor do not
+depend on the frequency.
 
 The factor on the PSD is ``F(f) = \mathcal{T}(f)^2 + \text{floor}^2``, where
 `floor` is the amplitude ratio at which the isolation levels off: with
@@ -70,8 +78,12 @@ struct HystereticIsolator <: Isolator
     floor::Float64
 end
 
-HystereticIsolator(; f₀::Real, loss_factor::Real, floor::Real = 0.0) =
-    HystereticIsolator(f₀, loss_factor, floor)
+HystereticIsolator(;
+    f_0::Union{Real,Nothing} = nothing,
+    f₀::Real = _mandatory(:f_0, f_0),
+    loss_factor::Real,
+    floor::Real = 0.0
+) = HystereticIsolator(f₀, loss_factor, floor)
 
 
 @doc raw"""
@@ -90,8 +102,9 @@ the isolator is
 r = \frac{f}{f_0},
 ```
 
-with the resonance frequency ``f_0`` = `f₀` (Hz) and the [quality factor](https://en.wikipedia.org/wiki/Q_factor) ``Q`` =
-`Q` (dimensionless; the weaker the damping, the larger). The isolator amplifies
+with the resonance frequency ``f_0`` = `f₀` (Hz), which can also be passed as
+`f_0`, and the [quality factor](https://en.wikipedia.org/wiki/Q_factor) ``Q`` = `Q`
+(dimensionless; the weaker the damping, the larger). The isolator amplifies
 the vibration by ``\sqrt{1 + Q^2}`` at the resonance. Far above, the vibration
 passes mostly through the damper, and ``\mathcal{T}`` falls only as
 ``f_0/(Q f)``, more slowly than for a [`HystereticIsolator`](@ref). This is
@@ -111,7 +124,12 @@ struct ViscousIsolator <: Isolator
     floor::Float64
 end
 
-ViscousIsolator(; f₀::Real, Q::Real, floor::Real = 0.0) = ViscousIsolator(f₀, Q, floor)
+ViscousIsolator(;
+    f_0::Union{Real,Nothing} = nothing,
+    f₀::Real = _mandatory(:f_0, f_0),
+    Q::Real,
+    floor::Real = 0.0
+) = ViscousIsolator(f₀, Q, floor)
 
 
 """

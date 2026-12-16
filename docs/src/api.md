@@ -1,3 +1,7 @@
+```@meta
+CurrentModule = NoiseTAI
+```
+
 # API
 
 Functions shown with the prefix `NoiseTAI.` in their examples are not exported, so call them with that prefix.
@@ -8,30 +12,82 @@ Functions shown with the prefix `NoiseTAI.` in their examples are not exported, 
 Pages = ["api.md"]
 ```
 
-## Densities
+## Measured spectra and densities
 
-```@autodocs
-Modules = [NoiseTAI]
-Pages = ["psd.jl", "isolators.jl", "density.jl"]
+```@docs
+SpectralDensity
+PSDData
+psd_envelope
+ContinuedPSD
+ModelDensity
+deformation_density
+translation_density
+full_density
+deformation_share
+rms_acceleration
+rms_displacement
+low_continuation
+upper_slope
+breakpoints
+```
+
+## Isolators
+
+```@docs
+Isolator
+HystereticIsolator
+ViscousIsolator
+TransferFunction
+transmissibility
+power_transfer
 ```
 
 ## Sampling plans
 
-```@autodocs
-Modules = [NoiseTAI]
-Pages = ["sampling.jl"]
+```@docs
+Band
+draw_sinusoids
+SinusoidDraw
+SamplingDensity
+UniformSampling
+LogUniformSampling
+sampling_pdf
+sample_frequency
+DirectionRule
+IndependentDirections
+FixedDirection
+RandomCommonDirection
+amplitude_dimension
+amplitude_weights
 ```
 
 ## Realizations
 
-```@autodocs
-Modules = [NoiseTAI]
-Pages = ["realization.jl"]
+```@docs
+NoiseRealization
+evaluate
+evaluate!
+restrict
+select_bands
+amplitudes
+frequencies
+phases
+directions
+band_indices
+mean_square
 ```
 
 ## Spectral estimates
 
-```@autodocs
-Modules = [NoiseTAI]
-Pages = ["spectral_estimate.jl"]
+```@docs
+ensemble_psd
+EnsemblePSD
+expected_periodogram
+periodogram
+cross_periodogram
+hann_window
+fourier_frequencies
+log_bins
+binned
+binned_reference
 ```

@@ -1,6 +1,6 @@
 # Overview
 
-The package represents acceleration noise as a sum of sinusoids with random frequencies, phases, and directions. The amplitudes of the sinusoids follow from a [power spectral density](https://en.wikipedia.org/wiki/Spectral_density) (PSD), which the package builds from measured vibration spectra. The [How-to guides](howto.md) give the code for specific tasks.
+The package represents acceleration noise as a sum of sinusoids with random frequencies, phases, and directions. The amplitudes of the sinusoids follow from a [power spectral density](https://en.wikipedia.org/wiki/Spectral_density) (PSD), which the package builds from measured vibration spectra. The [Tutorial](tutorial.md) goes through all steps for one platform, the DC-8 aircraft. The [How-to guides](howto.md) give the code for specific tasks.
 
 This is a variant of the spectral representation method [ShinozukaCS1972, ShinozukaAMR1991](@cite), with frequencies that are random [ChenJAM2013](@cite) instead of evenly spaced.
 
@@ -48,17 +48,17 @@ S(f) = F(f) \alpha_{\rm el}^2(f) S_{\rm PSD}(f),
 
 with the density ``S_{\rm PSD}(f)`` of the vibration of the platform, a factor ``F(f)`` for the vibration isolation between the platform and the sensor, and the share ``\alpha_{\rm el}(f)`` of the vibration amplitude that deforms the platform.
 
-Within the measured range, ``S_{\rm PSD}(f)`` is the measured PSD, interpolated as a power law between its samples. Below that range, the platform moves slowly as a whole, as a [rigid body](https://en.wikipedia.org/wiki/Rigid_body), with the density
+Within the measured range, ``S_{\rm PSD}(f)`` is the measured PSD, interpolated as a power law between its samples. Below that range, it is an estimate that is consistent with what is known independently about the rigid-body motion of the platform, the slow motion in which the platform moves as a whole, as a [rigid body](https://en.wikipedia.org/wiki/Rigid_body), without bending:
 
 ```math
 S_{\rm PSD}(f) = \frac{2 S_{\rm rb} x^2}{1 + x^{2 + \xi}},
 ```
 
-with ``x = f/f_{\rm rb}`` and ``S_{\rm rb} = \sigma_{\rm rb}^2/f_{\rm rb}``. You supply estimates of the frequency ``f_{\rm rb}`` of this motion and of its rms acceleration ``\sigma_{\rm rb}`` near ``f_{\rm rb}``. The exponent ``\xi`` is solved so that the density meets the first measured sample. Above the measured range, ``S_{\rm PSD}(f)`` continues as a power law through the last sample, with the exponent fitted to the samples in the highest decade, or as a constant if the measured density rises there.
+with ``x = f/f_{\rm rb}`` and ``S_{\rm rb} = \sigma_{\rm rb}^2/f_{\rm rb}``. You supply estimates of the frequency ``f_{\rm rb}`` of the rigid-body motion and of its rms acceleration ``\sigma_{\rm rb}`` near ``f_{\rm rb}``, which set the density at ``f_{\rm rb}``. The exponent ``\xi`` is solved so that the density meets the first measured sample. Between ``f_{\rm rb}`` and the measured range, the estimate can also include deformation of the platform. Above the measured range, ``S_{\rm PSD}(f)`` continues as a power law through the last sample, with the exponent fitted to the samples within an order of magnitude below the highest measured frequency, or as a constant if the measured density rises there.
 
 An isolator multiplies the vibration amplitude at each frequency by its [transmissibility](https://en.wikipedia.org/wiki/Transmissibility_%28vibration%29) ``\mathcal{T}(f)``, down to a floor at which the isolation levels off. The PSD is proportional to the square of the amplitude, so the factor is ``F(f) = \mathcal{T}(f)^2 + \text{floor}^2``, the power transfer function of the isolator. The package has the transmissibilities of a mass on a rubber mount [Snowdon1979](@cite) and on a spring with a viscous damper [Gavin2026](@cite).
 
-The deformation share ``\alpha_{\rm el}(f) = f^2/\sqrt{f^4 + f_{\rm el}^4}`` depends on the lowest [elastic mode](https://en.wikipedia.org/wiki/Normal_mode) ``f_{\rm el}`` of the platform, the lowest frequency at which its structure vibrates by bending or stretching. Vibration far below ``f_{\rm el}`` moves the platform as a rigid body (``\alpha_{\rm el} \to 0``), and vibration far above deforms it (``\alpha_{\rm el} \to 1``). This is the amplitude response of a second-order [Butterworth high-pass filter](https://en.wikipedia.org/wiki/Butterworth_filter), a simple form with these two limits. If you give ``f_{\rm el}``, the noise model keeps only the deformation; otherwise, ``\alpha_{\rm el} = 1``, and the noise is the full motion. The rest of the amplitude, ``1 - \alpha_{\rm el}(f)``, is the translation of the platform as a rigid body, with the density ``(1 - \alpha_{\rm el})^2 F S_{\rm PSD}``. Both parts of a sinusoid have the same phase, so their amplitudes add up to that of the full motion, with the density ``F S_{\rm PSD}``.
+The deformation share ``\alpha_{\rm el}(f) = f^2/\sqrt{f^4 + f_{\rm el}^4}`` depends on the lowest [elastic mode](https://en.wikipedia.org/wiki/Normal_mode) ``f_{\rm el}`` of the platform, the lowest frequency at which its structure vibrates by bending or stretching. Vibration far below ``f_{\rm el}`` moves the platform as a rigid body (``\alpha_{\rm el} \to 0``), and vibration far above deforms it (``\alpha_{\rm el} \to 1``). It is the amplitude response of a second-order [Butterworth high-pass filter](https://en.wikipedia.org/wiki/Butterworth_filter). If you give ``f_{\rm el}``, the noise model keeps only the deformation; otherwise, ``\alpha_{\rm el} = 1``, and the noise is the full motion. The rest of the amplitude, ``1 - \alpha_{\rm el}(f)``, is the translation of the platform as a rigid body, with the density ``(1 - \alpha_{\rm el})^2 F S_{\rm PSD}``. Both parts of a sinusoid have the same phase, so their amplitudes add up to that of the full motion, with the density ``F S_{\rm PSD}``.
 
 ## How the parts fit together
 
@@ -66,7 +66,7 @@ A calculation has four stages. The density and the random sinusoids are separate
 
 1. Build the power spectral density. A [`PSDData`](@ref) holds a measured spectrum, a [`ContinuedPSD`](@ref) continues it to all frequencies, and a [`ModelDensity`](@ref) adds an isolator and the deformation share. The result is a callable object: `S(f)` returns the density at the frequency `f`. Any other function of the frequency can take its place. The functions [`full_density`](@ref) and [`translation_density`](@ref) give the densities of the full motion and of the translation, and [`rms_acceleration`](@ref) and [`rms_displacement`](@ref) integrate a density over a band.
 2. Draw the random sinusoids. A [`Band`](@ref) sets a frequency range, the number of sinusoids in it, their sampling density, and the rule for their directions. For one or more bands and an integer seed, [`draw_sinusoids`](@ref) draws the frequencies, phases, and directions. The same seed always gives the same sinusoids, so each member of an ensemble can be reproduced from its seed.
-3. Combine the sinusoids with the density into a [`NoiseRealization`](@ref), which holds the amplitudes ``A_k``. It returns the acceleration, velocity, and displacement at any time, and [`evaluate!`](@ref) writes them to arrays for a time grid, which gives the noise traces. To keep only part of the spectrum, use [`restrict`](@ref) or [`select_bands`](@ref).
+3. Combine the sinusoids with the density into a [`NoiseRealization`](@ref), which holds the amplitudes ``A_k``. It returns the acceleration, velocity, and displacement at any time, and [`evaluate`](@ref) returns them as arrays for a time grid, which gives the noise traces. To keep only part of the spectrum, use [`restrict`](@ref) or [`select_bands`](@ref).
 4. Check the ensemble of realizations against the density. The function [`ensemble_psd`](@ref) estimates the spectral densities from the noise traces of an ensemble. Compare them with [`NoiseTAI.expected_periodogram`](@ref), which gives the expected result for traces of finite duration. For a single realization, [`mean_square`](@ref) gives the mean-square acceleration.
 
 ## Notation
@@ -78,7 +78,8 @@ A calculation has four stages. The density and the random sinusoids are separate
 | ``F(f)`` | power transfer function of an isolator, the factor on the PSD | [`power_transfer`](@ref), [`HystereticIsolator`](@ref), [`ViscousIsolator`](@ref), [`TransferFunction`](@ref) |
 | ``\alpha_{\rm el}(f)``, ``f_{\rm el}`` | share of the amplitude that deforms the platform, frequency of its lowest elastic mode | [`deformation_share`](@ref), keyword `f_el` of [`ModelDensity`](@ref) |
 | ``S(f)`` | density that enters the amplitudes, for the deformation | [`ModelDensity`](@ref), [`deformation_density`](@ref) |
-| ``F S_{\rm PSD}``, ``(1 - \alpha_{\rm el})^2 F S_{\rm PSD}`` | densities of the full motion and of the translation | [`full_density`](@ref), [`translation_density`](@ref) |
+| ``F S_{\rm PSD}`` | density of the full motion | [`full_density`](@ref) |
+| ``(1 - \alpha_{\rm el})^2 F S_{\rm PSD}`` | density of the translation of the platform as a rigid body | [`translation_density`](@ref) |
 | ``M_b``, ``p_b(f)`` | number of sinusoids and sampling density of band ``b`` | [`Band`](@ref), [`UniformSampling`](@ref), [`LogUniformSampling`](@ref) |
 | ``d`` | number of axes over which the noise is distributed | [`amplitude_dimension`](@ref) |
 | ``A_k``, ``f_k``, ``\varphi_k``, ``\vec{n}_k`` | amplitude, frequency, phase, and direction of sinusoid ``k`` | [`amplitudes`](@ref), [`frequencies`](@ref), [`phases`](@ref), [`directions`](@ref) |

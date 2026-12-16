@@ -32,15 +32,14 @@ isolator = HystereticIsolator(; f₀ = 12.0, loss_factor = 0.5, floor = 1e-2)
 S = ModelDensity(S_PSD; isolator, f_el = 22.0)
 rms_acceleration(S; f_min = 0.01, f_max = 1e4)  # 0.259 m/s²
 
-band = Band(0.01, 1e4, 20_000; sampling = LogUniformSampling())
+band = Band(; f_lo = 0.01, f_hi = 1e4, M = 20_000)
 realizations = [NoiseRealization(seed, S, band) for seed = 1:100]
 
 r = realizations[1]
 (a, u, s) = r(0.1234)  # acceleration, velocity, displacement (2-vectors)
 
 tlist = range(0.0, 0.5; length = 24_000)
-a = zeros(2, length(tlist))
-evaluate!(a, nothing, nothing, r, tlist)  # threaded over the times
+(a, u, s) = evaluate(r, tlist)  # threaded over the times
 ```
 
 Ensemble member `j` is the realization with the integer seed `j`, from a [StableRNGs.jl](https://github.com/JuliaRandom/StableRNGs.jl) stream that does not change between Julia versions.

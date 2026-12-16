@@ -1,0 +1,24 @@
+/* Figures from example blocks are 800 px wide, about the width of the text
+   column. Scale them to the column, so that they also fit on narrow screens. */
+#documenter-page > img[src$=".svg"] {
+    width: 100%;
+    height: auto;
+}
+
+/* Do not break formulas in tables across lines */
+#documenter-page td .katex {
+    white-space: nowrap;
+}
+
+/* Folded code that only makes a figure */
+details.plotting-code {
+    margin-bottom: 1em;
+}
+details.plotting-code > summary {
+    cursor: pointer;
+    font-size: 0.9em;
+    opacity: 0.75;
+}
+details.plotting-code[open] > summary {
+    margin-bottom: 0.5em;
+}

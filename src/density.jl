@@ -75,7 +75,7 @@ b = NoiseTAI.upper_slope(f, S)
 ```
 takes the vectors of the sample frequencies `f` (Hz, ascending) and of the
 densities `S` ((m/s²)²/Hz) and fits a power law ``S \propto f^b`` to the samples
-in the highest decade, ``f \ge f_{\max}/10`` with ``f_{\max}`` = `f[end]` (a
+with ``f \ge f_{\max}/10``, where ``f_{\max}`` = `f[end]` (a
 least-squares fit of ``\log S`` against ``\log f``). It returns ``b``, or 0 if
 the fitted exponent is positive: a density that rises toward its upper edge is
 continued as a constant.
@@ -98,14 +98,17 @@ Measured density continued below and above its range, defined for all ``f > 0``.
 ```julia
 S_PSD = ContinuedPSD(psd; f_rb, σ_rb)
 ```
-wraps the measured [`PSDData`](@ref) `psd`. The call `S_PSD(f)` returns the
-density in (m/s²)²/Hz at any frequency `f` > 0 in Hz:
+wraps the measured [`PSDData`](@ref) `psd`. The keyword `σ_rb` can also be
+written as `sigma_rb`. The call `S_PSD(f)` returns the density in (m/s²)²/Hz at
+any frequency `f` > 0 in Hz:
 
 * Within the measured range, from `psd.f_min` to `psd.f_max`, it is `psd(f)`.
-* Below `psd.f_min`, the platform moves as a whole, as a [rigid body](https://en.wikipedia.org/wiki/Rigid_body). The density
-  of this motion follows from an estimate of its frequency ``f_{\rm rb}`` =
-  `f_rb` (Hz) and of its rms acceleration ``\sigma_{\rm rb}`` = `σ_rb` (m/s²)
-  near that frequency,
+* Below `psd.f_min`, it is an estimate that is consistent with what is known
+  independently about the rigid-body motion of the platform, the slow motion in
+  which the platform moves as a whole, as a [rigid body](https://en.wikipedia.org/wiki/Rigid_body), without bending. From
+  the frequency ``f_{\rm rb}`` = `f_rb` (Hz) of this motion and its rms
+  acceleration ``\sigma_{\rm rb}`` = `σ_rb` (m/s²) near that frequency, the
+  density is
 
   ```math
   S(f) = \frac{2 S_{\rm rb} x^2}{1 + x^{2 + \xi}},
@@ -115,8 +118,9 @@ density in (m/s²)²/Hz at any frequency `f` > 0 in Hz:
   S_{\rm rb} = \frac{\sigma_{\rm rb}^2}{f_{\rm rb}},
   ```
 
-  with the exponent ``\xi`` solved so that the density meets the first sample
-  (see [`NoiseTAI.low_continuation`](@ref low_continuation)).
+  with ``S(f_{\rm rb}) = S_{\rm rb}`` and the exponent ``\xi`` solved so that the
+  density meets the first sample (see
+  [`NoiseTAI.low_continuation`](@ref low_continuation)).
 * Above `psd.f_max`, it is the power law
 
   ```math
@@ -124,9 +128,15 @@ density in (m/s²)²/Hz at any frequency `f` > 0 in Hz:
   ```
 
   through the last sample ``(f_{\max}, S_{\max})``, with the exponent ``b`` from
-  a fit to the samples in the highest decade, or the constant ``S_{\max}``
+  a fit to the samples above ``f_{\max}/10``, or the constant ``S_{\max}``
   (``b = 0``) if the measured density rises there (see
   [`NoiseTAI.upper_slope`](@ref upper_slope)).
+
+The result is the density of the total motion at each frequency. The rigid-body
+motion determines it near ``f_{\rm rb}``, but between ``f_{\rm rb}`` and
+`psd.f_min`, it can also include deformation of the platform. Likewise, the
+measured density can include rigid-body motion. To separate the two, use a
+[`ModelDensity`](@ref) with the keyword `f_el`.
 
 For ``b \ge -1``, the mean square ``\int S(f) df`` grows without bound with the
 upper end of the frequency band. Choose that end explicitly in this case, e.g.,
@@ -151,7 +161,12 @@ struct ContinuedPSD{P<:PSDData} <: SpectralDensity
 end
 
 
-function ContinuedPSD(psd::PSDData; f_rb::Real, σ_rb::Real)
+function ContinuedPSD(
+    psd::PSDData;
+    f_rb::Real,
+    sigma_rb::Union{Real,Nothing} = nothing,
+    σ_rb::Real = _mandatory(:sigma_rb, sigma_rb)
+)
     S_rb, ξ = _low_continuation_parameters(psd.f_min, psd.S[1], f_rb, σ_rb)
     b = upper_slope(psd.f, psd.S)
     return ContinuedPSD(psd, Float64(f_rb), Float64(σ_rb), S_rb, ξ, b)
@@ -202,12 +217,6 @@ bending or stretching. Vibration far below ``f_{\rm el}`` moves the platform as 
 rigid body (``\alpha_{\rm el} \to 0``), and vibration far above deforms it
 (``\alpha_{\rm el} \to 1``). With `f_el = 0`, the function returns 1.
 
-This is the amplitude response of a second-order
-[Butterworth high-pass filter](https://en.wikipedia.org/wiki/Butterworth_filter)
-with the cutoff frequency ``f_{\rm el}``, a simple form with these two limits. It
-has no resonance at ``f_{\rm el}``, since a measured spectrum already contains the
-resonances of the platform.
-
 A sinusoid of amplitude ``A`` splits into a deformation ``\alpha_{\rm el} A`` and
 a translation of the whole platform ``(1 - \alpha_{\rm el}) A`` with the same
 phase. A density is proportional to the square of the amplitude, so the density
@@ -219,6 +228,18 @@ function deformation_share(f::Real, f_el::Real)
     f_el == 0 && return one(float(f))
     f_sq = float(f)^2
     return f_sq / hypot(f_sq, float(f_el)^2)
+end
+
+
+# Translation share 1 - α_el(f) of the amplitude, without the cancellation of
+# `1 - deformation_share(f, f_el)` for f ≫ f_el: with h = √(f⁴ + f_el⁴),
+# 1 - f²/h = f_el⁴ / (h (h + f²)).
+function _translation_share(f::Real, f_el::Real)
+    f_el == 0 && return zero(float(f))
+    f_sq = float(f)^2
+    f_el_sq = float(f_el)^2
+    h = hypot(f_sq, f_el_sq)
+    return (f_el_sq / h) * (f_el_sq / (h + f_sq))
 end
 
 
@@ -313,7 +334,7 @@ function (S::ModelDensity)(f::Real)
     elseif S.share == :full
         return F * S.S_PSD(f)
     else
-        return F * (1 - deformation_share(f, S.f_el))^2 * S.S_PSD(f)
+        return F * _translation_share(f, S.f_el)^2 * S.S_PSD(f)
     end
 end
 

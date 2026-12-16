@@ -17,12 +17,14 @@ println("Starting makedocs")
 PAGES = [
     "Home" => "index.md",
     "Overview" => "overview.md",
+    "Tutorial: Noise Traces for the DC-8" => "tutorial.md",
     "How-to guides" => "howto.md",
     "API" => "api.md",
     "References" => "references.md",
 ]
 
 makedocs(;
+    modules = [NoiseTAI],  # fail if a docstring is missing from the API page
     authors = AUTHORS,
     sitename = "$NAME.jl",
     format = Documenter.HTML(;
@@ -31,7 +33,7 @@ makedocs(;
         edit_link = "master",
         size_threshold_warn = 150 * 1024,  # bytes; the API page is about 100 KiB
         footer = "[$NAME.jl]($GITHUB) v$VERSION docs powered by [Documenter.jl](https://github.com/JuliaDocs/Documenter.jl).",
-        assets = String[],
+        assets = ["assets/custom.css"],
     ),
     pages = PAGES,
     plugins = [bib],

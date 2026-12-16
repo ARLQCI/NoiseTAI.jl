@@ -18,7 +18,7 @@ The NoiseTAI package generates random acceleration noise for simulations of [ato
 
 The name refers to the tractor atom interferometer (TAI). The package only generates the noise; it does not simulate an interferometer.
 
-The [Overview](overview.md) gives the formulas of the noise model and explains how the parts of the package fit together. The [How-to guides](howto.md) show the code for common tasks, with the example spectra in the `data/platforms` folder of the repository, and the [API](api.md) page documents every function.
+The [Overview](overview.md) gives the formulas of the noise model and explains how the parts of the package fit together. The [Tutorial](tutorial.md) applies them step by step to the vibration of the DC-8 aircraft, from the measured spectra to an ensemble of noise traces. The [How-to guides](howto.md) show the code for common tasks, with the example spectra in the `data/platforms` folder of the repository, and the [API](api.md) page documents every function.
 
 ## Installation
 

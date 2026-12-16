@@ -27,8 +27,8 @@ Uniform sampling density ``p(f) = 1/(f_{\rm hi} - f_{\rm lo})`` on a band.
 sampling = UniformSampling()
 ```
 puts, on average, the same number of sinusoids into each interval of 1 Hz. Use
-it for a narrow [`Band`](@ref): over several decades, about 90% of the sinusoids
-would lie in the highest one.
+it for a narrow [`Band`](@ref): over several orders of magnitude in frequency,
+about 90% of the sinusoids would lie in the highest one.
 """
 struct UniformSampling <: SamplingDensity end
 
@@ -39,8 +39,8 @@ Log-uniform sampling density ``p(f) = 1/(f \ln(f_{\rm hi}/f_{\rm lo}))`` on a ba
 ```julia
 sampling = LogUniformSampling()
 ```
-puts, on average, the same number of sinusoids into each decade of frequency.
-This is the default for a [`Band`](@ref).
+puts, on average, the same number of sinusoids into each order of magnitude of
+frequency. This is the default for a [`Band`](@ref).
 """
 struct LogUniformSampling <: SamplingDensity end
 
@@ -133,7 +133,7 @@ noise must therefore have the PSD ``2 S(f)`` along its random axis. Any callable
 can be the density of a realization:
 
 ```julia
-band = Band(0.01, 1e4, 20_000; directions = RandomCommonDirection())
+band = Band(; f_lo=0.01, f_hi=1e4, M=20_000, directions=RandomCommonDirection())
 r = NoiseRealization(seed, f -> 2 * S(f), band)
 ```
 
@@ -208,6 +208,9 @@ amplitude_dimension(::FixedDirection) = 1
 Frequency band of the noise, with the number and distribution of its sinusoids.
 
 ```julia
+band = Band(;
+    f_lo, f_hi, M, sampling=LogUniformSampling(), directions=IndependentDirections()
+)
 band = Band(f_lo, f_hi, M; sampling=LogUniformSampling(), directions=IndependentDirections())
 ```
 describes `M` sinusoids (an integer) with random frequencies between `f_lo` and
@@ -254,6 +257,14 @@ Band(
     f_lo::Real,
     f_hi::Real,
     M::Integer;
+    sampling::SamplingDensity = LogUniformSampling(),
+    directions::DirectionRule = IndependentDirections()
+) = Band(f_lo, f_hi, M, sampling, directions)
+
+Band(;
+    f_lo::Real,
+    f_hi::Real,
+    M::Integer,
     sampling::SamplingDensity = LogUniformSampling(),
     directions::DirectionRule = IndependentDirections()
 ) = Band(f_lo, f_hi, M, sampling, directions)
@@ -440,7 +451,7 @@ function Base.show(io::IO, draw::SinusoidDraw)
         length(draw.f),
         " sinusoids in ",
         length(draw.bands),
-        " bands)"
+        length(draw.bands) == 1 ? " band)" : " bands)"
     )
 end
 
@@ -449,11 +460,14 @@ end
 Keep the sinusoids of a realization within a frequency interval.
 
 ```julia
+r_part = restrict(r; f_lo=0.0, f_hi=Inf)
 r_part = restrict(r, f_lo, f_hi)
+draw_part = restrict(draw; f_lo=0.0, f_hi=Inf)
 draw_part = restrict(draw, f_lo, f_hi)
 ```
 returns the [`NoiseRealization`](@ref) `r` or the [`SinusoidDraw`](@ref) `draw`
 with only the sinusoids at frequencies ``f_{\rm lo} \le f_k < f_{\rm hi}`` (Hz).
+With keywords, give only one of the two limits to leave the other side open.
 Their frequencies, phases, directions, and amplitudes do not change. The
 restrictions of a realization to adjacent intervals, such as ``[f_1, f_2)`` and
 ``[f_2, f_3)``, add up to its restriction to ``[f_1, f_3)``.
@@ -464,6 +478,9 @@ select sinusoids by their band, see [`select_bands`](@ref).
 function restrict(draw::SinusoidDraw, f_lo::Real, f_hi::Real)
     return _select(draw, findall(f -> f_lo <= f < f_hi, draw.f))
 end
+
+restrict(draw::SinusoidDraw; f_lo::Real = 0.0, f_hi::Real = Inf) =
+    restrict(draw, f_lo, f_hi)
 
 
 """

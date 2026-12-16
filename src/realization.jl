@@ -81,7 +81,7 @@ motion as a rigid body, and [`full_density`](@ref)`(S)` the sum of both.
 returns ``\vec{a}(t)``, ``\vec{u}(t)``, and ``\vec{s}(t)`` at the time `t` in
 s, each as an `SVector{2,Float64}` of its x and y components. The call does not
 allocate memory, and several threads can evaluate the same realization at once.
-For many times, use [`evaluate!`](@ref).
+For many times, use [`evaluate`](@ref).
 
 # Fields
 
@@ -167,17 +167,50 @@ end
 
 
 """
+Evaluate a realization at a list of times, with all threads.
+
+```julia
+(a, u, s) = evaluate(r, tlist)
+a = evaluate(r, tlist).a
+```
+returns the noise trace of the [`NoiseRealization`](@ref) `r` at the times `tlist`
+as a named tuple of three matrices: `a` (acceleration, m/s²), `u` (velocity,
+m/s), and `s` (displacement, m). Each matrix has the size 2 × `length(tlist)`:
+the column `i` holds the x and y components at the time `tlist[i]`. The `tlist` is
+any vector of times in s, evenly spaced or not, such as the time steps of a
+simulation.
+
+The result is identical for any number of threads. Start Julia with
+`--threads=auto` to use more than one thread. To write into existing arrays
+instead, e.g., to use the same memory for all members of a large ensemble, see
+[`evaluate!`](@ref).
+"""
+function evaluate(r::NoiseRealization, tlist::AbstractVector{<:Real})
+    N = length(tlist)
+    a = Matrix{Float64}(undef, 2, N)
+    u = Matrix{Float64}(undef, 2, N)
+    s = Matrix{Float64}(undef, 2, N)
+    evaluate!(a, u, s, r, tlist)
+    return (; a, u, s)
+end
+
+
+"""
 Evaluate a realization at a list of times, in place and with all threads.
 
 ```julia
+evaluate!(r, tlist; a=nothing, u=nothing, s=nothing)
 evaluate!(a, u, s, r, tlist)
 ```
 writes the noise trace of the [`NoiseRealization`](@ref) `r` at the times `tlist`
 into the matrices `a` (acceleration, m/s²), `u` (velocity, m/s), and `s`
 (displacement, m). Each matrix has the size 2 × `length(tlist)`: the column `i`
 holds the x and y components at the time `tlist[i]`. The `tlist` is any vector of
-times in s, evenly spaced or not, such as the time steps of a simulation. Pass
-`nothing` for any of `a`, `u`, and `s` that is not needed. Returns `nothing`.
+times in s, evenly spaced or not, such as the time steps of a simulation. Leave
+out the keywords for the matrices that are not needed, e.g.,
+`evaluate!(r, tlist; a)` for the acceleration only, or pass `nothing` in their
+place in the second form. Returns `nothing`. To get new arrays instead, use
+[`evaluate`](@ref).
 
 The matrices can be views into larger arrays, e.g., one view for each part of a
 simulation with different time steps. Each column is identical to the result of
@@ -199,6 +232,19 @@ function evaluate!(a, u, s, r::NoiseRealization, tlist::AbstractVector{<:Real})
         _store!(s, sᵢ, i)
     end
     return nothing
+end
+
+function evaluate!(
+    r::NoiseRealization,
+    tlist::AbstractVector{<:Real};
+    a = nothing,
+    u = nothing,
+    s = nothing
+)
+    if isnothing(a) && isnothing(u) && isnothing(s)
+        throw(ArgumentError("evaluate! needs at least one of the arrays a, u, and s"))
+    end
+    return evaluate!(a, u, s, r, tlist)
 end
 
 @inline _store!(::Nothing, v, i) = nothing
@@ -224,6 +270,8 @@ band_indices(r::NoiseRealization) = band_indices(r.draw)
 function restrict(r::NoiseRealization, f_lo::Real, f_hi::Real)
     return _select(r, findall(f -> f_lo <= f < f_hi, r.draw.f))
 end
+
+restrict(r::NoiseRealization; f_lo::Real = 0.0, f_hi::Real = Inf) = restrict(r, f_lo, f_hi)
 
 
 function select_bands(r::NoiseRealization, b::Integer...)
@@ -280,6 +328,6 @@ function Base.show(io::IO, r::NoiseRealization)
         length(r.A),
         " sinusoids in ",
         length(r.draw.bands),
-        " bands)"
+        length(r.draw.bands) == 1 ? " band)" : " bands)"
     )
 end
