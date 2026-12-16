@@ -76,6 +76,15 @@ struct HystereticIsolator <: Isolator
     f₀::Float64
     loss_factor::Float64
     floor::Float64
+
+    function HystereticIsolator(f₀::Real, loss_factor::Real, floor::Real)
+        0 < f₀ < Inf || throw(ArgumentError("f₀ must be positive and finite, got $f₀"))
+        if !(0 <= loss_factor < Inf)
+            throw(ArgumentError("loss_factor must be ≥ 0 and finite, got $loss_factor"))
+        end
+        0 <= floor < Inf || throw(ArgumentError("floor must be ≥ 0 and finite, got $floor"))
+        return new(f₀, loss_factor, floor)
+    end
 end
 
 HystereticIsolator(;
@@ -122,6 +131,13 @@ struct ViscousIsolator <: Isolator
     f₀::Float64
     Q::Float64
     floor::Float64
+
+    function ViscousIsolator(f₀::Real, Q::Real, floor::Real)
+        0 < f₀ < Inf || throw(ArgumentError("f₀ must be positive and finite, got $f₀"))
+        Q > 0 || throw(ArgumentError("Q must be positive, got $Q"))
+        0 <= floor < Inf || throw(ArgumentError("floor must be ≥ 0 and finite, got $floor"))
+        return new(f₀, Q, floor)
+    end
 end
 
 ViscousIsolator(;

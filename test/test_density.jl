@@ -257,6 +257,29 @@ end
         @test_throws UndefKeywordError(:f_0) HystereticIsolator(; loss_factor = 0.5)
         @test_throws UndefKeywordError(:f_0) ViscousIsolator(; Q = 3.0)
     end
+    @testset "invalid parameters" begin
+        for f₀ in (0.0, -12.0, Inf, NaN)
+            @test_throws ArgumentError HystereticIsolator(; f₀, loss_factor = 0.5)
+            @test_throws ArgumentError ViscousIsolator(; f₀, Q = 3.0)
+        end
+        for loss_factor in (-0.5, Inf, NaN)
+            @test_throws ArgumentError HystereticIsolator(; f₀ = 12.0, loss_factor)
+        end
+        for Q in (0.0, -3.0, NaN)
+            @test_throws ArgumentError ViscousIsolator(; f₀ = 1.0, Q)
+        end
+        for floor in (-1e-2, Inf, NaN)
+            @test_throws ArgumentError HystereticIsolator(;
+                f₀ = 1.0,
+                loss_factor = 0.5,
+                floor
+            )
+            @test_throws ArgumentError ViscousIsolator(; f₀ = 1.0, Q = 3.0, floor)
+        end
+        # without damping
+        @test transmissibility(HystereticIsolator(; f₀ = 1, loss_factor = 0), 2) ≈ 1 / 3
+        @test transmissibility(ViscousIsolator(; f₀ = 1, Q = Inf), 2) ≈ 1 / 3
+    end
 
 end
 
