@@ -250,8 +250,10 @@ end
     end
 
     @testset "scalar evaluation: allocation-free and type-stable" begin
-        r(0.1)
-        @test (@allocated r(0.1)) == 0
+        # In a function: Julia 1.10 allocates the result of a call at top level
+        allocated(r, t) = @allocated r(t)
+        allocated(r, 0.1)
+        @test allocated(r, 0.1) == 0
         @test (@inferred r(0.1)) isa NTuple{3,typeof(r(0.0)[1])}
         a, u, s = r(0.123)
         @test a[1] ≈ sum(r.A .* cos.(2π .* draw.f .* 0.123 .+ draw.φ) .* draw.n_x) rtol =
