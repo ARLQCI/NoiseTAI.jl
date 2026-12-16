@@ -1,0 +1,11 @@
+cpu apple-m4 B=64
+fortran-like  M=2000   N=32768    a,u,s:  2.215 ns  a only:  1.736 ns | scalar r(t): new  2.917 ns, current 11.262 ns | bitwise r(t): true
+fortran-like  M=50     N=1048576  a,u,s:  2.244 ns  a only:  1.759 ns | scalar r(t): new  2.904 ns, current  6.050 ns | bitwise r(t): true
+fortran-like  M=5000   N=24000    a,u,s:  2.224 ns  a only:  1.744 ns | scalar r(t): new  2.942 ns, current 11.611 ns | bitwise r(t): true
+fortran-like  M=20000  N=24000    a,u,s:  2.230 ns  a only:  1.743 ns | scalar r(t): new  2.962 ns, current 11.897 ns | bitwise r(t): true
+fortran-like  M=50000  N=2000     a,u,s:  2.267 ns  a only:  1.783 ns | scalar r(t): new  2.981 ns, current 12.082 ns | bitwise r(t): true
+typical       M=2000   N=32768    a,u,s:  2.209 ns  a only:  1.738 ns | scalar r(t): new  2.907 ns, current  8.031 ns | bitwise r(t): true
+typical       M=50     N=1048576  a,u,s:  2.242 ns  a only:  1.745 ns | scalar r(t): new  2.896 ns, current  5.679 ns | bitwise r(t): true
+typical       M=5000   N=24000    a,u,s:  2.237 ns  a only:  1.751 ns | scalar r(t): new  2.943 ns, current  9.659 ns | bitwise r(t): true
+typical       M=20000  N=24000    a,u,s:  2.217 ns  a only:  1.751 ns | scalar r(t): new  2.947 ns, current 12.529 ns | bitwise r(t): true
+typical       M=50000  N=2000     a,u,s:  2.283 ns  a only:  1.783 ns | scalar r(t): new  2.965 ns, current 13.603 ns | bitwise r(t): true

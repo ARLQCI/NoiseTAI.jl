@@ -1,0 +1,66 @@
+cpu apple-m4, Julia 1.13.0, -t 12
+one trace, current kernel, M=2000 N=24000
+   p=1      425.843 ms   speedup   1.00   efficiency 1.00
+   p=2      211.654 ms   speedup   2.01   efficiency 1.01
+   p=4      107.947 ms   speedup   3.94   efficiency 0.99
+   p=8       54.824 ms   speedup   7.77   efficiency 0.97
+   p=12      43.214 ms   speedup   9.85   efficiency 0.82
+one trace, proposed direct kernel, M=20000 N=24000
+   p=1      771.474 ms   speedup   1.00   efficiency 1.00
+   p=2      453.109 ms   speedup   1.70   efficiency 0.85
+   p=4      278.036 ms   speedup   2.77   efficiency 0.69
+   p=8      157.762 ms   speedup   4.89   efficiency 0.61
+   p=12     112.097 ms   speedup   6.88   efficiency 0.57
+one trace, proposed direct kernel, M=2000 N=1024
+   p=1        3.224 ms   speedup   1.00   efficiency 1.00
+   p=2        1.843 ms   speedup   1.75   efficiency 0.87
+   p=4        1.042 ms   speedup   3.09   efficiency 0.77
+   p=8        0.636 ms   speedup   5.07   efficiency 0.63
+   p=12       0.523 ms   speedup   6.17   efficiency 0.51
+one trace, proposed direct kernel, M=1000000 N=1024
+   p=1     1649.679 ms   speedup   1.00   efficiency 1.00
+   p=2      957.063 ms   speedup   1.72   efficiency 0.86
+   p=4      648.193 ms   speedup   2.55   efficiency 0.64
+   p=8      500.433 ms   speedup   3.30   efficiency 0.41
+   p=12     444.903 ms   speedup   3.71   efficiency 0.31
+ensemble of 64, direct kernel, M=5000 N=2048, over realizations
+   p=1     1070.072 ms   speedup   1.00   efficiency 1.00
+   p=2      591.390 ms   speedup   1.81   efficiency 0.90
+   p=4      351.214 ms   speedup   3.05   efficiency 0.76
+   p=8      206.329 ms   speedup   5.19   efficiency 0.65
+   p=12     213.553 ms   speedup   5.01   efficiency 0.42
+same ensemble, over times inside each realization
+   p=1     1056.070 ms   speedup   1.00   efficiency 1.00
+   p=2      605.914 ms   speedup   1.74   efficiency 0.87
+   p=4      373.500 ms   speedup   2.83   efficiency 0.71
+   p=8      223.778 ms   speedup   4.72   efficiency 0.59
+   p=12     168.066 ms   speedup   6.28   efficiency 0.52
+ensemble of 64, own NUFFT, M=20000 N=24000, over realizations (arrays allocated inside)
+   p=1      556.909 ms   speedup   1.00   efficiency 1.00
+   p=2      277.638 ms   speedup   2.01   efficiency 1.00
+   p=4      140.611 ms   speedup   3.96   efficiency 0.99
+   p=8       71.285 ms   speedup   7.81   efficiency 0.98
+   p=12      58.519 ms   speedup   9.52   efficiency 0.79
+same, arrays preallocated
+   p=1      553.289 ms   speedup   1.00   efficiency 1.00
+   p=2      274.428 ms   speedup   2.02   efficiency 1.01
+   p=4      137.823 ms   speedup   4.01   efficiency 1.00
+   p=8       71.127 ms   speedup   7.78   efficiency 0.97
+   p=12      56.790 ms   speedup   9.74   efficiency 0.81
+small traces: serial vs use_threads=true (12 threads), proposed direct kernel
+   M=10     N=64    serial       1.3 µs   threaded      12.6 µs
+   M=10     N=256   serial       5.0 µs   threaded      13.0 µs
+   M=10     N=1024  serial      19.9 µs   threaded      18.1 µs
+   M=10     N=4096  serial      80.3 µs   threaded      35.5 µs
+   M=100    N=64    serial      11.3 µs   threaded      15.2 µs
+   M=100    N=256   serial      45.0 µs   threaded      17.8 µs
+   M=100    N=1024  serial     171.0 µs   threaded      42.0 µs
+   M=100    N=4096  serial     657.4 µs   threaded     124.9 µs
+   M=1000   N=64    serial     101.3 µs   threaded     107.5 µs
+   M=1000   N=256   serial     401.0 µs   threaded     120.5 µs
+   M=1000   N=1024  serial    1620.7 µs   threaded     259.5 µs
+   M=1000   N=4096  serial    6540.2 µs   threaded    1001.3 µs
+   M=10000  N=64    serial    1012.2 µs   threaded    1026.3 µs
+   M=10000  N=256   serial    4045.4 µs   threaded    1327.2 µs
+   M=10000  N=1024  serial   16517.1 µs   threaded    2547.8 µs
+   M=10000  N=4096  serial   66314.7 µs   threaded    9433.1 µs

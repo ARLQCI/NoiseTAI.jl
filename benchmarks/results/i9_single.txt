@@ -1,0 +1,62 @@
+load average: 0.58, 0.80, 0.48
+ Downloading artifact: IntelOpenMP
+ Downloading artifact: oneTBB
+
+  1 dependency had output during precompilation:
+┌ MKL_jll
+│  Downloading artifact: IntelOpenMP
+│   Downloading artifact: oneTBB
+└  
+cpu skylake B=64
+fortran-like  M=2000   N=32768    a,u,s:  2.395 ns  a only:  1.893 ns | scalar r(t): new  7.605 ns, current 14.166 ns | bitwise r(t): true
+fortran-like  M=50     N=1048576  a,u,s:  2.458 ns  a only:  1.910 ns | scalar r(t): new  7.373 ns, current 13.455 ns | bitwise r(t): true
+fortran-like  M=5000   N=24000    a,u,s:  2.532 ns  a only:  1.879 ns | scalar r(t): new  7.701 ns, current 14.249 ns | bitwise r(t): true
+fortran-like  M=20000  N=24000    a,u,s:  2.521 ns  a only:  1.907 ns | scalar r(t): new  7.753 ns, current 14.346 ns | bitwise r(t): true
+fortran-like  M=50000  N=2000     a,u,s:  2.551 ns  a only:  1.954 ns | scalar r(t): new  7.724 ns, current 14.413 ns | bitwise r(t): true
+typical       M=2000   N=32768    a,u,s:  2.524 ns  a only:  1.918 ns | scalar r(t): new  7.444 ns, current 13.821 ns | bitwise r(t): true
+typical       M=50     N=1048576  a,u,s:  2.519 ns  a only:  1.933 ns | scalar r(t): new  6.356 ns, current 10.382 ns | bitwise r(t): true
+typical       M=5000   N=24000    a,u,s:  2.471 ns  a only:  1.933 ns | scalar r(t): new  7.641 ns, current 14.971 ns | bitwise r(t): true
+typical       M=20000  N=24000    a,u,s:  2.464 ns  a only:  1.937 ns | scalar r(t): new  7.687 ns, current 15.687 ns | bitwise r(t): true
+typical       M=50000  N=2000     a,u,s:  2.554 ns  a only:  1.996 ns | scalar r(t): new  7.786 ns, current 15.659 ns | bitwise r(t): true
+simple-poly  B=64   U=1   six: 2.203 ns   a only: 1.517 ns
+simple-poly  B=64   U=4   six: 1.627 ns   a only: 1.297 ns
+simple-poly  B=128  U=1   six: 2.159 ns   a only: 1.398 ns
+simple-poly  B=128  U=4   six: 1.624 ns   a only: 1.273 ns
+quarter      B=64   U=1   six: 1.997 ns   a only: 1.433 ns
+quarter      B=64   U=4   six: 1.534 ns   a only: 1.206 ns
+quarter      B=128  U=1   six: 1.998 ns   a only: 1.266 ns
+quarter      B=128  U=4   six: 1.512 ns   a only: 1.198 ns
+SIMD.jl, own polynomial, 4 fixed lanes         1.874 ns   dev from r(t): 4.4e-14
+SIMD.jl, own polynomial, 8 fixed lanes         2.138 ns   dev from r(t): 4.3e-14
+SIMD.jl, own polynomial, 16 fixed lanes        2.223 ns   dev from r(t): 4.2e-14
+no dep., @simd reduction, AoS                  12.211 ns   dev from r(t): 4.4e-14
+no dep., @simd reduction, SoA                  1.906 ns   dev from r(t): 4.4e-14
+SLEEFPirates sincos (1 ulp), W=4               5.223 ns   dev from r(t): 2.2e-14
+SLEEFPirates sincos_fast (3 ulp), W=4          3.205 ns   dev from r(t): 2.1e-14
+LoopVectorization @turbo sincos                2.295 ns   dev from r(t): 2.5e-14
+sincos_quarter, 2e5 random arguments, f in 1e-2..1e4 Hz, t in 1e-4..1e4 s: max abs error sin 4.29e-16, cos 4.11e-16
+fortran-like  t≈0.1     max error/rms  a,u,s   current: 4.1e-14 1.0e-14 2.8e-15   proposed: 7.9e-15 2.1e-15 1.0e-15
+fortran-like  t≈1       max error/rms  a,u,s   current: 6.2e-13 9.9e-14 2.6e-14   proposed: 1.8e-15 1.7e-15 2.4e-15
+fortran-like  t≈10      max error/rms  a,u,s   current: 7.2e-12 1.5e-12 2.4e-13   proposed: 3.0e-15 5.1e-15 1.1e-15
+fortran-like  t≈100     max error/rms  a,u,s   current: 7.6e-11 2.0e-11 6.0e-12   proposed: 4.0e-15 3.3e-15 1.5e-15
+fortran-like  t≈10000   max error/rms  a,u,s   current: 4.4e-09 1.2e-09 4.0e-10   proposed: 4.0e-15 2.0e-15 2.0e-15
+typical       t≈0.1     max error/rms  a,u,s   current: 2.2e-14 1.8e-15 2.8e-15   proposed: 2.4e-15 1.3e-15 2.9e-15
+typical       t≈1       max error/rms  a,u,s   current: 1.8e-13 9.5e-15 1.8e-15   proposed: 3.4e-15 2.7e-15 2.3e-15
+typical       t≈10      max error/rms  a,u,s   current: 1.4e-12 7.0e-14 6.8e-15   proposed: 1.5e-15 1.3e-15 3.2e-15
+typical       t≈100     max error/rms  a,u,s   current: 2.6e-11 7.2e-13 2.6e-14   proposed: 6.4e-15 3.0e-15 2.5e-15
+typical       t≈10000   max error/rms  a,u,s   current: 2.3e-09 8.9e-11 3.3e-12   proposed: 2.1e-15 2.3e-15 2.5e-15
+typical band, t≈0.5    s: a only: current 13.55 ns, proposed 1.30 ns
+typical band, t≈10     s: a only: current 15.92 ns, proposed 1.28 ns
+typical band, t≈100    s: a only: current 18.20 ns, proposed 1.28 ns
+typical band, t≈1000   s: a only: current 21.20 ns, proposed 1.28 ns
+bitwise r(t), threaded = serial, subsets of outputs, with check-bounds=0: OK
+x86_64 skylake target=native current
+  draw f 91a39f819b49436d  φ 5b89240b133d15bd  n a732d95d568e082c  A eaa56b6ac8971c70
+  evaluate        ("49598012a64ab42e", "94296c84e742a334", "174e3de0520a082b")
+  evaluate, exact inputs ("5be68932b1bbc9d5", "a975374bdccf7f0f", "c81448bcdfce689d")
+x86_64 skylake target=native proposed
+  draw f 91a39f819b49436d  φ 5b89240b133d15bd  n a732d95d568e082c  A eaa56b6ac8971c70
+  evaluate        ("d0df278afa57e6c1", "e83cd2929a31d298", "598bacba080a6eea")
+  evaluate, exact inputs ("97213a0ccc61e7a2", "5e36b3411bfb4c24", "e1304c11be1a94de")
+  nufft, exact inputs    ("acef83e9444b4ada", "5f076a20919f93f9", "ccd68ff4e9dadb40")
+load average: 1.02, 0.92, 0.56

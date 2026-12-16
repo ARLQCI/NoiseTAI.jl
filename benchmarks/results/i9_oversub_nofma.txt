@@ -1,0 +1,15 @@
+8 processes, cores: own, (-t, use_threads)=(1 false): 2.22 s for 800 realizations, slowest single trace 38.4 ms
+8 processes, cores: own, (-t, use_threads)=(8 false): 2.11 s for 800 realizations, slowest single trace 32.1 ms
+8 processes, cores: own, (-t, use_threads)=(8 true): 2.60 s for 800 realizations, slowest single trace 40.0 ms
+8 processes, cores: shared, (-t, use_threads)=(1 false): 2.21 s for 800 realizations, slowest single trace 34.6 ms
+8 processes, cores: shared, (-t, use_threads)=(8 false): 2.11 s for 800 realizations, slowest single trace 32.0 ms
+8 processes, cores: shared, (-t, use_threads)=(8 true): 2.60 s for 800 realizations, slowest single trace 69.4 ms
+current    -C native   JULIA_CPU_TARGET=unset                          evaluate:   13.85 ns/(M N)
+current    -C x86-64   JULIA_CPU_TARGET=unset                          evaluate:   18.04 ns/(M N)
+current    -C native   JULIA_CPU_TARGET=generic                        evaluate:   13.90 ns/(M N)
+current    -C native   JULIA_CPU_TARGET=generic;haswell,clone_all      evaluate:   13.44 ns/(M N)
+proposed   -C native   JULIA_CPU_TARGET=unset                          evaluate:    2.14 ns/(M N)
+proposed   -C x86-64   JULIA_CPU_TARGET=unset                          evaluate:  150.81 ns/(M N)
+proposed   -C native   JULIA_CPU_TARGET=generic                        evaluate:    2.07 ns/(M N)
+proposed   -C native   JULIA_CPU_TARGET=generic;haswell,clone_all      evaluate:    2.11 ns/(M N)
+load average: 3.15, 2.63, 1.63

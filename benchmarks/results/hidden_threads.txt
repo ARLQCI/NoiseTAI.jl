@@ -1,0 +1,36 @@
+julia threads 1, FFTW.get_num_threads() = 1, BLAS.get_num_threads() = 1, OMP_NUM_THREADS=1
+  rfft, N = 2^21                                       CPU/wall =  1.00   (13.170 ms per call)
+  rfft, N = 24000                                      CPU/wall =  1.00   (0.057 ms per call)
+  matrix product 1500 x 1500                           CPU/wall =  1.00   (127.924 ms per call)
+  FINUFFT nufft1d1, defaults                           CPU/wall =  1.00   (8.603 ms per call)
+  FINUFFT nufft1d1, nthreads=1                         CPU/wall =  1.00   (8.580 ms per call)
+  ensemble_psd (2 realizations, M=2000, N=4096)        CPU/wall =  1.00   (157.576 ms per call)
+  evaluate!                                            CPU/wall =  1.00   (79.052 ms per call)
+  FINUFFT nthreads=1 bitwise equal to nthreads=1: true, rerun equal: true
+FINUFFT_PLAN_T warning: using opts.nthreads=2, more than the 1 physically cores available; note large nthreads can be slower.
+FINUFFT_PLAN_T warning: using opts.nthreads=2, more than the 1 physically cores available; note large nthreads can be slower.
+  FINUFFT nthreads=2 bitwise equal to nthreads=1: true, rerun equal: true
+FINUFFT_PLAN_T warning: using opts.nthreads=4, more than the 1 physically cores available; note large nthreads can be slower.
+FINUFFT_PLAN_T warning: using opts.nthreads=4, more than the 1 physically cores available; note large nthreads can be slower.
+  FINUFFT nthreads=4 bitwise equal to nthreads=1: true, rerun equal: true
+FINUFFT_PLAN_T warning: using opts.nthreads=8, more than the 1 physically cores available; note large nthreads can be slower.
+FINUFFT_PLAN_T warning: using opts.nthreads=8, more than the 1 physically cores available; note large nthreads can be slower.
+  FINUFFT nthreads=8 bitwise equal to nthreads=1: true, rerun equal: true
+julia threads 8, FFTW.get_num_threads() = 1, BLAS.get_num_threads() = 1, OMP_NUM_THREADS=1
+  rfft, N = 2^21                                       CPU/wall =  1.06   (13.208 ms per call)
+  rfft, N = 24000                                      CPU/wall =  1.05   (0.059 ms per call)
+  matrix product 1500 x 1500                           CPU/wall =  1.05   (129.132 ms per call)
+  FINUFFT nufft1d1, defaults                           CPU/wall =  1.02   (8.775 ms per call)
+  FINUFFT nufft1d1, nthreads=1                         CPU/wall =  1.03   (8.667 ms per call)
+  ensemble_psd (2 realizations, M=2000, N=4096)        CPU/wall =  7.66   (21.508 ms per call)
+  evaluate!                                            CPU/wall =  7.79   (10.384 ms per call)
+  FINUFFT nthreads=1 bitwise equal to nthreads=1: true, rerun equal: true
+FINUFFT_PLAN_T warning: using opts.nthreads=2, more than the 1 physically cores available; note large nthreads can be slower.
+FINUFFT_PLAN_T warning: using opts.nthreads=2, more than the 1 physically cores available; note large nthreads can be slower.
+  FINUFFT nthreads=2 bitwise equal to nthreads=1: true, rerun equal: true
+FINUFFT_PLAN_T warning: using opts.nthreads=4, more than the 1 physically cores available; note large nthreads can be slower.
+FINUFFT_PLAN_T warning: using opts.nthreads=4, more than the 1 physically cores available; note large nthreads can be slower.
+  FINUFFT nthreads=4 bitwise equal to nthreads=1: true, rerun equal: true
+FINUFFT_PLAN_T warning: using opts.nthreads=8, more than the 1 physically cores available; note large nthreads can be slower.
+FINUFFT_PLAN_T warning: using opts.nthreads=8, more than the 1 physically cores available; note large nthreads can be slower.
+  FINUFFT nthreads=8 bitwise equal to nthreads=1: true, rerun equal: true

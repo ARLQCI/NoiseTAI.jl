@@ -1,0 +1,102 @@
+t_gf_def:       3 <cos@plt>       5 <pow@plt> 
+t_gf_fast:       2 <cos@plt>       2 <_ZGVbN2v_cos@plt>       2 <_ZGVdN4v_cos@plt> 
+t_gf_O2:       2 <cos@plt> 
+t_ifort_def:       1 <__libm_reduce_pio2d>       2 <__libm_sse2_sincos>       1 <__svml_cos2_chosen_core_func_get_ptr_internal>       5 <__svml_dcos_cout_rare_internal>       1 <__svml_feature_flag_init_internal> 
+t_ifort_O0:       3 <cos>       5 <__libm_copy_value>       8 <__libm_error_support>       7 <__libm_feature_flag_init> 
+t_ifort_O2:       1 <__libm_reduce_pio2d>       2 <__libm_sse2_sincos>       1 <__svml_cos2_chosen_core_func_get_ptr_internal>       5 <__svml_dcos_cout_rare_internal>       1 <__svml_feature_flag_init_internal> 
+t_ifort_O3x:       1 <__libm_reduce_pio2d>       2 <__libm_sse2_sincos>       1 <__svml_dcos_cout_rare_internal> 
+t_ifx_O2mkl:       2 <cos@plt>       2 <__libm_f_pow2i@plt> 
+t_ifx_O3x:       5 <cos@plt>       2 <__libm_f_pow2i@plt>       1 <__svml_dcos_cout_rare_internal> 
+	linux-vdso.so.1 (0x00007f51b6898000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f51b6779000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f51b6583000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f51b689a000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f51b6556000)
+	libmvec.so.1 => /lib/x86_64-linux-gnu/libmvec.so.1 (0x00007f44e8e17000)
+trace loop line 174
+== rep_O2.txt
+LOOP BEGIN at noise_timed.f(174,9)
+   remark #15388: vectorization support: reference twaver(nt) has aligned access   [ noise_timed.f(178,10) ]
+   remark #15388: vectorization support: reference twaver(nt) has aligned access   [ noise_timed.f(178,10) ]
+   remark #15388: vectorization support: reference xwaver(nt) has aligned access   [ noise_timed.f(179,10) ]
+   remark #15388: vectorization support: reference xwaver(nt) has aligned access   [ noise_timed.f(179,10) ]
+   remark #15305: vectorization support: vector length 2
+   remark #15309: vectorization support: normalized vectorization overhead 0.136
+   remark #15300: LOOP WAS VECTORIZED
+   remark #15448: unmasked aligned unit stride loads: 2 
+   remark #15449: unmasked aligned unit stride stores: 2 
+   remark #15475: --- begin vector cost summary ---
+   remark #15476: scalar cost: 170 
+   remark #15477: vector cost: 66.000 
+   remark #15478: estimated potential speedup: 2.570 
+   remark #15482: vectorized math library calls: 1 
+   remark #15486: divides: 1 
+   remark #15488: --- end vector cost summary ---
+LOOP END
+
+LOOP BEGIN at noise_timed.f(174,9)
+<Remainder loop for vectorization>
+LOOP END
+
+LOOP BEGIN at noise_timed.f(203,9)
+   remark #15388: vectorization support: reference twaver(:) has aligned access   [ noise_timed.f(203,28) ]
+   remark #15388: vectorization support: reference twaver(:) has aligned access   [ noise_timed.f(203,28) ]
+   remark #15305: vectorization support: vector length 2
+   remark #15399: vectorization support: unroll factor set to 4
+   remark #15309: vectorization support: normalized vectorization overhead 0.594
+   remark #15355: vectorization support: at (203:9) is double type reduction
+   remark #15300: LOOP WAS VECTORIZED
+   remark #15448: unmasked aligned unit stride loads: 1 
+   remark #15475: --- begin vector cost summary ---
+   remark #15476: scalar cost: 8 
+   remark #15477: vector cost: 4.000 
+   remark #15478: estimated potential speedup: 1.990 
+   remark #15488: --- end vector cost summary ---
+LOOP END
+
+LOOP BEGIN at noise_timed.f(203,9)
+<Remainder loop for vectorization>
+LOOP END
+== rep_O3.txt
+   LOOP BEGIN at noise_timed.f(174,9)
+      remark #15388: vectorization support: reference twaver(nt) has aligned access   [ noise_timed.f(178,10) ]
+      remark #15388: vectorization support: reference twaver(nt) has aligned access   [ noise_timed.f(178,10) ]
+      remark #15388: vectorization support: reference xwaver(nt) has aligned access   [ noise_timed.f(179,10) ]
+      remark #15388: vectorization support: reference xwaver(nt) has aligned access   [ noise_timed.f(179,10) ]
+      remark #15305: vectorization support: vector length 4
+      remark #15309: vectorization support: normalized vectorization overhead 0.078
+      remark #15300: LOOP WAS VECTORIZED
+      remark #15448: unmasked aligned unit stride loads: 2 
+      remark #15449: unmasked aligned unit stride stores: 2 
+      remark #15475: --- begin vector cost summary ---
+      remark #15476: scalar cost: 162 
+      remark #15477: vector cost: 32.250 
+      remark #15478: estimated potential speedup: 5.020 
+      remark #15482: vectorized math library calls: 1 
+      remark #15486: divides: 1 
+      remark #15488: --- end vector cost summary ---
+   LOOP END
+
+   LOOP BEGIN at noise_timed.f(174,9)
+   <Remainder loop for vectorization>
+   LOOP END
+LOOP END
+
+LOOP BEGIN at noise_timed.f(203,9)
+   remark #15388: vectorization support: reference twaver(:) has aligned access   [ noise_timed.f(203,28) ]
+   remark #15388: vectorization support: reference twaver(:) has aligned access   [ noise_timed.f(203,28) ]
+   remark #15305: vectorization support: vector length 4
+   remark #15399: vectorization support: unroll factor set to 8
+   remark #15309: vectorization support: normalized vectorization overhead 0.339
+   remark #15355: vectorization support: at (203:9) is double type reduction
+   remark #15300: LOOP WAS VECTORIZED
+   remark #15448: unmasked aligned unit stride loads: 1 
+   remark #15475: --- begin vector cost summary ---
+   remark #15476: scalar cost: 7 
+   remark #15477: vector cost: 1.750 
+   remark #15478: estimated potential speedup: 3.990 
+   remark #15488: --- end vector cost summary ---
+LOOP END
+
+LOOP BEGIN at noise_timed.f(203,9)
+<Remainder loop for vectorization>

@@ -1,0 +1,8 @@
+[deps]
+FFTW = "7a1cc6ca-52ef-59f5-83cd-3a7055c09341"
+LoopVectorization = "bdcacae8-1622-11e9-2a5c-532679323890"
+NoiseTAI = "803bf123-8e03-4514-aad8-54507f43f3b1"
+StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
+
+[sources]
+NoiseTAI = {path = "../NoiseTAI"}

@@ -1,0 +1,2 @@
+SLEEFPirates sincos (1 ulp), W=2               5.501 ns   dev from r(t): 2.3e-14
+SLEEFPirates sincos_fast (3 ulp), W=2          2.261 ns   dev from r(t): 2.1e-14

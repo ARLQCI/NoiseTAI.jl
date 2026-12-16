@@ -1,0 +1,2 @@
+own NUFFT, worst error over edge cases: 2.3623192291211126e-10
+in units of (phase error from the rounding of the grid times + 1e-13): 1.1545788837401192

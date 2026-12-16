@@ -1,0 +1,15 @@
+sincos_quarter, 2e5 random arguments, f in 1e-2..1e4 Hz, t in 1e-4..1e4 s: max abs error sin 4.29e-16, cos 4.11e-16
+fortran-like  t≈0.1     max error/rms  a,u,s   current: 4.1e-14 1.0e-14 2.8e-15   proposed: 7.9e-15 2.1e-15 1.0e-15
+fortran-like  t≈1       max error/rms  a,u,s   current: 6.2e-13 9.9e-14 2.6e-14   proposed: 1.8e-15 1.7e-15 2.4e-15
+fortran-like  t≈10      max error/rms  a,u,s   current: 7.2e-12 1.5e-12 2.4e-13   proposed: 3.0e-15 5.1e-15 1.1e-15
+fortran-like  t≈100     max error/rms  a,u,s   current: 7.6e-11 2.0e-11 6.0e-12   proposed: 4.0e-15 3.3e-15 1.5e-15
+fortran-like  t≈10000   max error/rms  a,u,s   current: 4.4e-09 1.2e-09 4.0e-10   proposed: 4.0e-15 2.0e-15 2.0e-15
+typical       t≈0.1     max error/rms  a,u,s   current: 2.2e-14 1.8e-15 2.8e-15   proposed: 2.4e-15 1.3e-15 2.9e-15
+typical       t≈1       max error/rms  a,u,s   current: 1.8e-13 9.5e-15 1.8e-15   proposed: 3.4e-15 2.7e-15 2.3e-15
+typical       t≈10      max error/rms  a,u,s   current: 1.4e-12 7.0e-14 6.8e-15   proposed: 1.5e-15 1.3e-15 3.2e-15
+typical       t≈100     max error/rms  a,u,s   current: 2.6e-11 7.2e-13 2.6e-14   proposed: 6.4e-15 3.0e-15 2.5e-15
+typical       t≈10000   max error/rms  a,u,s   current: 2.3e-09 8.9e-11 3.3e-12   proposed: 2.1e-15 2.3e-15 2.5e-15
+typical band, t≈0.5    s: a only: current 7.62 ns, proposed 1.18 ns
+typical band, t≈10     s: a only: current 11.47 ns, proposed 1.18 ns
+typical band, t≈100    s: a only: current 13.85 ns, proposed 1.20 ns
+typical band, t≈1000   s: a only: current 15.90 ns, proposed 1.21 ns

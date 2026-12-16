@@ -1,0 +1,28 @@
+M=20000 N=24000, density with 1298 samples
+   draw_sinusoids                                   0.432 ms       960.6 KB
+   amplitudes: S(f_k) with ModelDensity             0.729 ms      1424.3 KB
+   amplitudes: S(f_k) with f -> 1.0                 0.038 ms      1424.1 KB
+   hann_window                                      0.074 ms       192.1 KB
+   periodogram                                      0.142 ms       768.7 KB
+   cross_periodogram                                0.210 ms      1345.2 KB
+   log_bins (once)                                  0.201 ms       237.6 KB
+   binned                                           0.004 ms         0.5 KB
+   uniform-grid check of ensemble_psd (once)        0.030 ms         0.0 KB
+   kernel a only: own NUFFT                         2.781 ms         0.1 KB
+   NUFFT plan (once)                                9.614 ms     24588.3 KB
+   kernel a only: proposed direct                 567.524 ms
+   kernel a only: current                        5360.469 ms
+M=50000 N=24000, density with 1298 samples
+   draw_sinusoids                                   1.186 ms      2400.6 KB
+   amplitudes: S(f_k) with ModelDensity             1.817 ms      3536.3 KB
+   amplitudes: S(f_k) with f -> 1.0                 0.095 ms      3536.1 KB
+   hann_window                                      0.070 ms       192.1 KB
+   periodogram                                      0.141 ms       768.7 KB
+   cross_periodogram                                0.205 ms      1345.2 KB
+   log_bins (once)                                  0.199 ms       237.6 KB
+   binned                                           0.004 ms         0.5 KB
+   uniform-grid check of ensemble_psd (once)        0.026 ms         0.0 KB
+   kernel a only: own NUFFT                         6.583 ms         0.1 KB
+   NUFFT plan (once)                                9.628 ms     24588.3 KB
+   kernel a only: proposed direct                1410.502 ms
+   kernel a only: current                       14275.671 ms

@@ -1,0 +1,42 @@
+current   -t1   ensemble_psd                                      4359.53 ms      38.2 MB
+current   -t1   user loop over realizations: outer=false inner=always    4544.19 ms      12.0 MB
+current   -t1   user loop over realizations: outer=true inner=always    4549.12 ms      12.0 MB
+proposed  -t1   ensemble_psd direct use_threads=false              637.21 ms      27.2 MB
+proposed  -t1   ensemble_psd direct use_threads=true               638.77 ms      27.2 MB
+proposed  -t1   ensemble_psd nufft use_threads=false               124.29 ms     289.7 MB
+proposed  -t1   ensemble_psd nufft use_threads=true                125.27 ms     289.7 MB
+threads bitwise equal: true;  nufft vs direct S_xx: 8.404388296412435e-14
+proposed  -t1   user loop over realizations: outer=false inner=false     839.81 ms      12.2 MB
+proposed  -t1   user loop over realizations: outer=true inner=false     842.14 ms      12.2 MB
+proposed  -t1   user loop over realizations: outer=false inner=true     837.77 ms      13.2 MB
+proposed  -t1   user loop over realizations: outer=true inner=true     837.33 ms      13.2 MB
+current   -t8   ensemble_psd                                       579.26 ms      38.2 MB
+current   -t8   user loop over realizations: outer=false inner=always     597.85 ms      12.1 MB
+current   -t8   user loop over realizations: outer=true inner=always     591.28 ms      12.1 MB
+proposed  -t8   ensemble_psd direct use_threads=false              620.90 ms      27.2 MB
+proposed  -t8   ensemble_psd direct use_threads=true                81.51 ms      27.2 MB
+proposed  -t8   ensemble_psd nufft use_threads=false               131.31 ms     289.7 MB
+proposed  -t8   ensemble_psd nufft use_threads=true                 19.83 ms     289.7 MB
+threads bitwise equal: true;  nufft vs direct S_xx: 8.404388296412435e-14
+proposed  -t8   user loop over realizations: outer=false inner=false     839.90 ms      12.2 MB
+proposed  -t8   user loop over realizations: outer=true inner=false     110.59 ms      12.2 MB
+proposed  -t8   user loop over realizations: outer=false inner=true     114.00 ms      21.4 MB
+proposed  -t8   user loop over realizations: outer=true inner=true     110.16 ms      21.4 MB
+proposed  -t1   ensemble_psd direct use_threads=false              634.23 ms      27.2 MB
+proposed  -t1   ensemble_psd direct use_threads=true               620.59 ms      27.2 MB
+proposed  -t1   ensemble_psd nufft use_threads=false                24.98 ms      39.2 MB
+proposed  -t1   ensemble_psd nufft use_threads=true                 26.04 ms      39.2 MB
+threads bitwise equal: true;  nufft vs direct S_xx: 8.404388296412435e-14
+proposed  -t1   user loop over realizations: outer=false inner=false     836.39 ms      12.2 MB
+proposed  -t1   user loop over realizations: outer=true inner=false     833.43 ms      12.2 MB
+proposed  -t1   user loop over realizations: outer=false inner=true     840.61 ms      13.2 MB
+proposed  -t1   user loop over realizations: outer=true inner=true     834.36 ms      13.2 MB
+proposed  -t8   ensemble_psd direct use_threads=false              620.31 ms      27.2 MB
+proposed  -t8   ensemble_psd direct use_threads=true                81.53 ms      27.2 MB
+proposed  -t8   ensemble_psd nufft use_threads=false                25.48 ms      39.2 MB
+proposed  -t8   ensemble_psd nufft use_threads=true                  7.06 ms      39.2 MB
+threads bitwise equal: true;  nufft vs direct S_xx: 8.404388296412435e-14
+proposed  -t8   user loop over realizations: outer=false inner=false     836.26 ms      12.2 MB
+proposed  -t8   user loop over realizations: outer=true inner=false     109.37 ms      12.2 MB
+proposed  -t8   user loop over realizations: outer=false inner=true     114.67 ms      21.4 MB
+proposed  -t8   user loop over realizations: outer=true inner=true     113.64 ms      21.4 MB

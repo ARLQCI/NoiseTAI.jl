@@ -1,0 +1,31 @@
+version = 1
+
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "© 2026 Michael Goerz <mail@michaelgoerz.net>"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "**.md"
+SPDX-FileCopyrightText = "© 2026 Michael Goerz <mail@michaelgoerz.net>"
+SPDX-License-Identifier = "MIT OR CC-BY-4.0"
+
+[[annotations]]
+path = "**/Project.toml"
+SPDX-FileCopyrightText = "© 2026 Michael Goerz <mail@michaelgoerz.net>"
+SPDX-License-Identifier = "CC0-1.0"
+
+# These files contain polynomial coefficients from Julia's `Base.Math`
+[[annotations]]
+path = [
+    "bench/tune.jl",
+    "bench/tune2.jl",
+    "bench/tune2_kernels.jl",
+    "proto/direct.jl",
+    "proto/kernels.jl",
+]
+SPDX-FileCopyrightText = [
+    "© 2026 Michael Goerz <mail@michaelgoerz.net>",
+    "© 2009-2025 Jeff Bezanson, Stefan Karpinski, Viral B. Shah, and other contributors: https://github.com/JuliaLang/julia/contributors",
+]
+SPDX-License-Identifier = "MIT"

@@ -1,0 +1,18 @@
+aarch64 apple-m4 target=native current
+  draw f 91a39f819b49436d  φ 5b89240b133d15bd  n a732d95d568e082c  A eaa56b6ac8971c70
+  evaluate        ("bbedb485468f9a33", "94296c84e742a334", "174e3de0520a082b")
+  evaluate, exact inputs ("babe66dd699f785b", "a975374bdccf7f0f", "c81448bcdfce689d")
+aarch64 apple-m4 target=native proposed
+  draw f 91a39f819b49436d  φ 5b89240b133d15bd  n a732d95d568e082c  A eaa56b6ac8971c70
+  evaluate        ("d0df278afa57e6c1", "e83cd2929a31d298", "598bacba080a6eea")
+  evaluate, exact inputs ("97213a0ccc61e7a2", "5e36b3411bfb4c24", "e1304c11be1a94de")
+  nufft, exact inputs    ("e2c4cbaf9389ec5d", "8ee03dfd8bb2a0ef", "e2f53aaedf780424")
+aarch64 apple-m4 target=generic current
+  draw f 91a39f819b49436d  φ 5b89240b133d15bd  n a732d95d568e082c  A eaa56b6ac8971c70
+  evaluate        ("bbedb485468f9a33", "94296c84e742a334", "174e3de0520a082b")
+  evaluate, exact inputs ("babe66dd699f785b", "a975374bdccf7f0f", "c81448bcdfce689d")
+aarch64 apple-m4 target=generic proposed
+  draw f 91a39f819b49436d  φ 5b89240b133d15bd  n a732d95d568e082c  A eaa56b6ac8971c70
+  evaluate        ("d0df278afa57e6c1", "e83cd2929a31d298", "598bacba080a6eea")
+  evaluate, exact inputs ("97213a0ccc61e7a2", "5e36b3411bfb4c24", "e1304c11be1a94de")
+  nufft, exact inputs    ("af1a3d00611a0563", "db07934626425020", "0f3dad4ca1366cc2")

@@ -1,0 +1,8 @@
+SIMD.jl, own polynomial, 4 fixed lanes         1.634 ns   dev from r(t): 4.4e-14
+SIMD.jl, own polynomial, 8 fixed lanes         1.608 ns   dev from r(t): 4.3e-14
+SIMD.jl, own polynomial, 16 fixed lanes        2.045 ns   dev from r(t): 4.2e-14
+no dep., @simd reduction, AoS                  2.258 ns   dev from r(t): 4.0e-14
+no dep., @simd reduction, SoA                  1.801 ns   dev from r(t): 4.4e-14
+SLEEFPirates sincos (1 ulp)                    612.782 ns   dev from r(t): 2.3e-14
+SLEEFPirates sincos_fast (3 ulp)               601.292 ns   dev from r(t): 2.1e-14
+LoopVectorization @turbo sincos                2.092 ns   dev from r(t): 2.1e-14

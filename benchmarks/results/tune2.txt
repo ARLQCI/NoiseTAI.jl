@@ -1,0 +1,8 @@
+simple-poly  B=64   U=1   six: 1.725 ns   a only: 1.301 ns
+simple-poly  B=64   U=4   six: 1.703 ns   a only: 1.377 ns
+simple-poly  B=128  U=1   six: 1.733 ns   a only: 1.294 ns
+simple-poly  B=128  U=4   six: 1.719 ns   a only: 1.372 ns
+quarter      B=64   U=1   six: 1.614 ns   a only: 1.206 ns
+quarter      B=64   U=4   six: 1.605 ns   a only: 1.224 ns
+quarter      B=128  U=1   six: 1.615 ns   a only: 1.204 ns
+quarter      B=128  U=4   six: 1.590 ns   a only: 1.222 ns

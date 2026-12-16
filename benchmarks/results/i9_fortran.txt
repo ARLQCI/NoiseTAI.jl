@@ -1,0 +1,84 @@
+load average: 1.09, 0.70, 0.33
+t_gf_def     N=2^15  M=2000   loop=  1.7195s   26.238 ns/(M N)  sum(a^2)=0.5267999844177573E+05
+t_gf_def     N=2^20  M=50     loop=  1.3838s   26.394 ns/(M N)  sum(a^2)=0.4901921342660641E+05
+t_gf_def     N=2^14  M=20000  loop=  8.6486s   26.393 ns/(M N)  sum(a^2)=0.2704554039524692E+06
+t_gf_O2      N=2^15  M=2000   loop=  0.6457s    9.853 ns/(M N)  sum(a^2)=0.5267999844177573E+05
+t_gf_O2      N=2^20  M=50     loop=  0.5204s    9.925 ns/(M N)  sum(a^2)=0.4901921342660641E+05
+t_gf_O2      N=2^14  M=20000  loop=  3.2572s    9.940 ns/(M N)  sum(a^2)=0.2704554039524692E+06
+t_gf_fast    N=2^15  M=2000   loop=  0.1140s    1.740 ns/(M N)  sum(a^2)=0.5267999844180665E+05
+t_gf_fast    N=2^20  M=50     loop=  0.0961s    1.833 ns/(M N)  sum(a^2)=0.4901921342380124E+05
+t_gf_fast    N=2^14  M=20000  loop=  0.5665s    1.729 ns/(M N)  sum(a^2)=0.2704554039524689E+06
+t_ifort_def  N=2^15  M=2000   loop=  0.1922s    2.932 ns/(M N)  sum(a^2)=0.5267999844180704E+05
+t_ifort_def  N=2^20  M=50     loop=  0.1584s    3.021 ns/(M N)  sum(a^2)=0.4901921342536922E+05
+t_ifort_def  N=2^14  M=20000  loop=  0.9631s    2.939 ns/(M N)  sum(a^2)=0.2704554039524692E+06
+t_ifort_O0   N=2^15  M=2000   loop=  0.7400s   11.292 ns/(M N)  sum(a^2)=0.5267999844177573E+05
+t_ifort_O0   N=2^20  M=50     loop=  0.5968s   11.383 ns/(M N)  sum(a^2)=0.4901921342660641E+05
+t_ifort_O0   N=2^14  M=20000  loop=  3.7215s   11.357 ns/(M N)  sum(a^2)=0.2704554039524692E+06
+t_ifort_O2   N=2^15  M=2000   loop=  0.1924s    2.935 ns/(M N)  sum(a^2)=0.5267999844180704E+05
+t_ifort_O2   N=2^20  M=50     loop=  0.1581s    3.015 ns/(M N)  sum(a^2)=0.4901921342536922E+05
+t_ifort_O2   N=2^14  M=20000  loop=  0.9627s    2.938 ns/(M N)  sum(a^2)=0.2704554039524692E+06
+t_ifort_O3x  N=2^15  M=2000   loop=  0.0925s    1.411 ns/(M N)  sum(a^2)=0.5267999844180665E+05
+t_ifort_O3x  N=2^20  M=50     loop=  0.0773s    1.474 ns/(M N)  sum(a^2)=0.4901921342380089E+05
+t_ifort_O3x  N=2^14  M=20000  loop=  0.4583s    1.399 ns/(M N)  sum(a^2)=0.2704554039524692E+06
+t_ifx_O2mkl  N=2^15  M=2000   loop=  0.5566s    8.493 ns/(M N)  sum(a^2)=0.5267999844177556E+05
+t_ifx_O2mkl  N=2^20  M=50     loop=  0.4280s    8.164 ns/(M N)  sum(a^2)=0.4901921342660725E+05
+t_ifx_O2mkl  N=2^14  M=20000  loop=  2.7804s    8.485 ns/(M N)  sum(a^2)=0.2704554039524699E+06
+t_ifx_O3x    N=2^15  M=2000   loop=  0.5538s    8.451 ns/(M N)  sum(a^2)=0.5267999844177590E+05
+t_ifx_O3x    N=2^20  M=50     loop=  0.4217s    8.044 ns/(M N)  sum(a^2)=0.4901921342660473E+05
+t_ifx_O3x    N=2^14  M=20000  loop=  2.7747s    8.468 ns/(M N)  sum(a^2)=0.2704554039524691E+06
+== like-for-like kernels
+-- l_gf_O2
+  six, osc outside       M=  2000 N=   24000    14.604 ns/(M N)   chk  2.4275E+07
+  six, time outside      M=  2000 N=   24000    18.936 ns/(M N)   chk  2.4275E+07
+  six, 512-time blocks   M=  2000 N=   24000     8.782 ns/(M N)   chk  2.4275E+07
+  a+s, 512-time blocks   M=  2000 N=   24000     4.181 ns/(M N)   chk  1.1718E+07
+  six, osc outside       M=    50 N= 1048576    27.636 ns/(M N)   chk  2.6213E+07
+  six, time outside      M=    50 N= 1048576    19.846 ns/(M N)   chk  2.6213E+07
+  six, 512-time blocks   M=    50 N= 1048576     8.851 ns/(M N)   chk  2.6213E+07
+  a+s, 512-time blocks   M=    50 N= 1048576     4.260 ns/(M N)   chk  1.1904E+07
+  six, osc outside       M= 20000 N=    2400    14.886 ns/(M N)   chk  2.3140E+07
+  six, time outside      M= 20000 N=    2400    19.180 ns/(M N)   chk  2.3140E+07
+  six, 512-time blocks   M= 20000 N=    2400     9.280 ns/(M N)   chk  2.3140E+07
+  a+s, 512-time blocks   M= 20000 N=    2400     4.454 ns/(M N)   chk  1.1658E+07
+-- l_gf_fast
+  six, osc outside       M=  2000 N=   24000    14.624 ns/(M N)   chk  2.3532E+07
+  six, time outside      M=  2000 N=   24000     4.093 ns/(M N)   chk  2.3532E+07
+  six, 512-time blocks   M=  2000 N=   24000     2.721 ns/(M N)   chk  2.3532E+07
+  a+s, 512-time blocks   M=  2000 N=   24000     1.356 ns/(M N)   chk  1.2035E+07
+  six, osc outside       M=    50 N= 1048576    27.805 ns/(M N)   chk  2.6184E+07
+  six, time outside      M=    50 N= 1048576     4.461 ns/(M N)   chk  2.6184E+07
+  six, 512-time blocks   M=    50 N= 1048576     2.817 ns/(M N)   chk  2.6184E+07
+  a+s, 512-time blocks   M=    50 N= 1048576     1.376 ns/(M N)   chk  1.4209E+07
+  six, osc outside       M= 20000 N=    2400    14.256 ns/(M N)   chk  2.3598E+07
+  six, time outside      M= 20000 N=    2400     4.329 ns/(M N)   chk  2.3598E+07
+  six, 512-time blocks   M= 20000 N=    2400     2.893 ns/(M N)   chk  2.3598E+07
+  a+s, 512-time blocks   M= 20000 N=    2400     1.574 ns/(M N)   chk  1.1870E+07
+-- l_ifort_O2
+  six, osc outside       M=  2000 N=   24000     5.265 ns/(M N)   chk  2.4138E+07
+  six, time outside      M=  2000 N=   24000     5.136 ns/(M N)   chk  2.4138E+07
+  six, 512-time blocks   M=  2000 N=   24000     5.158 ns/(M N)   chk  2.4138E+07
+  a+s, 512-time blocks   M=  2000 N=   24000     2.650 ns/(M N)   chk  1.2185E+07
+  six, osc outside       M=    50 N= 1048576     5.757 ns/(M N)   chk  2.6215E+07
+  six, time outside      M=    50 N= 1048576     5.293 ns/(M N)   chk  2.6215E+07
+  six, 512-time blocks   M=    50 N= 1048576     5.368 ns/(M N)   chk  2.6215E+07
+  a+s, 512-time blocks   M=    50 N= 1048576     2.666 ns/(M N)   chk  1.1824E+07
+  six, osc outside       M= 20000 N=    2400     5.308 ns/(M N)   chk  2.4050E+07
+  six, time outside      M= 20000 N=    2400     5.168 ns/(M N)   chk  2.4050E+07
+  six, 512-time blocks   M= 20000 N=    2400     5.889 ns/(M N)   chk  2.4050E+07
+  a+s, 512-time blocks   M= 20000 N=    2400     2.812 ns/(M N)   chk  1.2012E+07
+-- l_ifort_O3x
+  six, osc outside       M=  2000 N=   24000     2.684 ns/(M N)   chk  2.4138E+07
+  six, time outside      M=  2000 N=   24000     2.505 ns/(M N)   chk  2.4138E+07
+  six, 512-time blocks   M=  2000 N=   24000     2.903 ns/(M N)   chk  2.4138E+07
+  a+s, 512-time blocks   M=  2000 N=   24000     1.206 ns/(M N)   chk  1.2185E+07
+  six, osc outside       M=    50 N= 1048576     4.242 ns/(M N)   chk  2.6215E+07
+  six, time outside      M=    50 N= 1048576     4.139 ns/(M N)   chk  2.6215E+07
+  six, 512-time blocks   M=    50 N= 1048576     3.326 ns/(M N)   chk  2.6215E+07
+  a+s, 512-time blocks   M=    50 N= 1048576     1.219 ns/(M N)   chk  1.1824E+07
+  six, osc outside       M= 20000 N=    2400     2.700 ns/(M N)   chk  2.4050E+07
+  six, time outside      M= 20000 N=    2400     2.495 ns/(M N)   chk  2.4050E+07
+  six, 512-time blocks   M= 20000 N=    2400     3.149 ns/(M N)   chk  2.4050E+07
+  a+s, 512-time blocks   M= 20000 N=    2400     1.276 ns/(M N)   chk  1.2012E+07
+load average: 1.30, 0.94, 0.50
+
+[exited with code 0]

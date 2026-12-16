@@ -1,0 +1,13 @@
+Julia 1.13.0, threads = 1, cpu = apple-m4
+fortran-like  M=2000   N=32768    a,u,s:  11.746 ns   a only:  11.356 ns   a,u,s Vector tlist:  11.741 ns  (total 0.770 s)
+fortran-like  M=50     N=1048576  a,u,s:  12.235 ns   a only:  11.806 ns   a,u,s Vector tlist:  12.096 ns  (total 0.641 s)
+fortran-like  M=500    N=24000    a,u,s:  11.351 ns   a only:  11.058 ns   a,u,s Vector tlist:  11.340 ns  (total 0.136 s)
+fortran-like  M=5000   N=24000    a,u,s:  11.582 ns   a only:  11.186 ns   a,u,s Vector tlist:  11.563 ns  (total 1.390 s)
+fortran-like  M=20000  N=24000    a,u,s:  11.751 ns   a only:     NaN ns   a,u,s Vector tlist:     NaN ns  (total 5.641 s)
+fortran-like  M=50000  N=2000     a,u,s:  11.257 ns   a only:  10.869 ns   a,u,s Vector tlist:  11.223 ns  (total 1.126 s)
+typical       M=2000   N=32768    a,u,s:   8.428 ns   a only:   8.079 ns   a,u,s Vector tlist:   8.436 ns  (total 0.552 s)
+typical       M=50     N=1048576  a,u,s:   5.743 ns   a only:   5.428 ns   a,u,s Vector tlist:   5.722 ns  (total 0.301 s)
+typical       M=500    N=24000    a,u,s:   8.447 ns   a only:   8.130 ns   a,u,s Vector tlist:   8.436 ns  (total 0.101 s)
+typical       M=5000   N=24000    a,u,s:   9.612 ns   a only:   9.235 ns   a,u,s Vector tlist:   9.569 ns  (total 1.153 s)
+typical       M=20000  N=24000    a,u,s:  11.649 ns   a only:     NaN ns   a,u,s Vector tlist:     NaN ns  (total 5.592 s)
+typical       M=50000  N=2000     a,u,s:  12.601 ns   a only:  12.298 ns   a,u,s Vector tlist:  12.737 ns  (total 1.260 s)

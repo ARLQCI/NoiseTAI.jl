@@ -1,0 +1,280 @@
+simple-poly  B=64   U=1   six: 1.758 ns   a only: 1.316 ns
+simple-poly  B=64   U=4   six: 1.701 ns   a only: 1.373 ns
+simple-poly  B=128  U=1   six: 1.718 ns   a only: 1.293 ns
+simple-poly  B=128  U=4   six: 1.684 ns   a only: 1.362 ns
+quarter      B=64   U=1   six: 1.590 ns   a only: 1.192 ns
+quarter      B=64   U=4   six: 1.603 ns   a only: 1.219 ns
+quarter      B=128  U=1   six: 1.592 ns   a only: 1.203 ns
+quarter      B=128  U=4   six: 1.584 ns   a only: 1.219 ns
+	.build_version macos, 18, 0
+	.section	__TEXT,__text,regular,pure_instructions
+	.globl	"_japi1_blk!_1191"              ; -- Begin function japi1_blk!_1191
+	.p2align	2
+"_japi1_blk!_1191":                     ; @"japi1_blk!_1191"
+; Function Signature: blk!(Array{Float64, 2}, Array{Float64, 1}, Array{Kernels.Term, 1}, Base.Val{64}, Base.Val{1}, Base.Val{true}, typeof(Main.sc_quarter))
+; %bb.0:                                ; %top
+	;DEBUG_VALUE: blk!:x <- undef
+	;DEBUG_VALUE: blk!:tb <- undef
+	;DEBUG_VALUE: blk!:terms <- undef
+	sub	sp, sp, #448
+	stp	d15, d14, [sp, #320]            ; 16-byte Folded Spill
+	stp	d13, d12, [sp, #336]            ; 16-byte Folded Spill
+	stp	d11, d10, [sp, #352]            ; 16-byte Folded Spill
+	stp	d9, d8, [sp, #368]              ; 16-byte Folded Spill
+	stp	x28, x27, [sp, #384]            ; 16-byte Folded Spill
+	stp	x22, x21, [sp, #400]            ; 16-byte Folded Spill
+	stp	x20, x19, [sp, #416]            ; 16-byte Folded Spill
+	stp	x29, x30, [sp, #432]            ; 16-byte Folded Spill
+	add	x29, sp, #432
+	stur	x1, [x29, #-120]
+	ldp	x19, x21, [x1]
+	;DEBUG_VALUE: blk!:x <- [$x19+0]
+	;DEBUG_VALUE: blk!:tb <- [$x21+0]
+	ldr	x22, [x1, #16]
+	;DEBUG_VALUE: blk!:terms <- [$x22+0]
+	ldp	x20, x8, [x19, #16]
+	mul	x8, x8, x20
+	cmp	x8, #1
+	b.lt	LBB0_2
+; %bb.1:                                ; %L14.preheader
+	ldr	x0, [x19]
+	lsl	x1, x8, #3
+	bl	_bzero
+LBB0_2:                                 ; %L46
+	ldr	x8, [x22, #16]
+	cmp	x8, #1
+	b.lt	LBB0_7
+; %bb.3:                                ; %L53.lr.ph
+	ldr	x9, [x22]
+	ldr	x10, [x19]
+	add	x11, x10, x20, lsl #4
+	add	x12, x10, x20, lsl #5
+	ldr	x13, [x21]
+	mov	w14, #40                        ; =0x28
+	madd	x14, x20, x14, x10
+	mov	w15, #24                        ; =0x18
+	madd	x15, x20, x15, x10
+	add	x16, x10, x20, lsl #3
+	mov	w17, #1                         ; =0x1
+	mov	x0, #4843621399236968448        ; =0x4338000000000000
+	dup.2d	v3, x0
+	mov	x0, #-4379750637617807360       ; =0xc338000000000000
+	dup.2d	v4, x0
+	mov	x0, #49539                      ; =0xc183
+	movk	x0, #14723, lsl #16
+	movk	x0, #50617, lsl #32
+	movk	x0, #48646, lsl #48
+	dup.2d	v2, x0
+	mov	x0, #58982                      ; =0xe666
+	movk	x0, #5530, lsl #16
+	movk	x0, #36589, lsl #32
+	movk	x0, #15982, lsl #48
+	dup.2d	v6, x0
+	mov	x0, #56855                      ; =0xde17
+	movk	x0, #46338, lsl #16
+	movk	x0, #12404, lsl #32
+	movk	x0, #48846, lsl #48
+	dup.2d	v0, x0
+	stur	q0, [x29, #-208]                ; 16-byte Folded Spill
+	mov	x0, #49157                      ; =0xc005
+	movk	x0, #18524, lsl #16
+	movk	x0, #1923, lsl #32
+	movk	x0, #16165, lsl #48
+	dup.2d	v1, x0
+	mov	x0, #44068                      ; =0xac24
+	movk	x0, #52834, lsl #16
+	movk	x0, #11564, lsl #32
+	movk	x0, #49011, lsl #48
+	dup.2d	v0, x0
+	stp	q0, q1, [sp, #192]              ; 32-byte Folded Spill
+	mov	x0, #43737                      ; =0xaad9
+	movk	x0, #26485, lsl #16
+	movk	x0, #26300, lsl #32
+	movk	x0, #16308, lsl #48
+	dup.2d	v1, x0
+	mov	x0, #48723                      ; =0xbe53
+	movk	x0, #58917, lsl #16
+	movk	x0, #43964, lsl #32
+	movk	x0, #49124, lsl #48
+	dup.2d	v0, x0
+	stp	q0, q1, [sp, #160]              ; 32-byte Folded Spill
+	mov	x0, #11544                      ; =0x2d18
+	movk	x0, #21572, lsl #16
+	movk	x0, #8699, lsl #32
+	movk	x0, #16377, lsl #48
+	dup.2d	v1, x0
+	mov	x0, #48553                      ; =0xbda9
+	movk	x0, #38326, lsl #16
+	movk	x0, #11897, lsl #32
+	movk	x0, #48699, lsl #48
+	dup.2d	v0, x0
+	stp	q0, q1, [sp, #128]              ; 32-byte Folded Spill
+	mov	x0, #59585                      ; =0xe8c1
+	movk	x0, #62389, lsl #16
+	movk	x0, #40159, lsl #32
+	movk	x0, #16031, lsl #48
+	dup.2d	v1, x0
+	mov	x0, #29078                      ; =0x7196
+	movk	x0, #60583, lsl #16
+	movk	x0, #27934, lsl #32
+	movk	x0, #48890, lsl #48
+	dup.2d	v0, x0
+	stp	q0, q1, [sp, #96]               ; 32-byte Folded Spill
+	mov	x0, #53072                      ; =0xcf50
+	movk	x0, #26725, lsl #16
+	movk	x0, #8016, lsl #32
+	movk	x0, #16206, lsl #48
+	dup.2d	v1, x0
+	mov	x0, #45301                      ; =0xb0f5
+	movk	x0, #32316, lsl #16
+	movk	x0, #23868, lsl #32
+	movk	x0, #49045, lsl #48
+	dup.2d	v0, x0
+	stp	q0, q1, [sp, #64]               ; 32-byte Folded Spill
+	mov	x0, #23232                      ; =0x5ac0
+	movk	x0, #2075, lsl #16
+	movk	x0, #15391, lsl #32
+	movk	x0, #16336, lsl #48
+	dup.2d	v1, x0
+	mov	x0, #17886                      ; =0x45de
+	movk	x0, #51646, lsl #16
+	movk	x0, #48444, lsl #32
+	movk	x0, #49139, lsl #48
+	dup.2d	v0, x0
+	stp	q0, q1, [sp, #32]               ; 32-byte Folded Spill
+	mov	w2, #2                          ; =0x2
+	fmov.2d	v1, #1.00000000
+	movi.2d	v26, #0000000000000000
+	fneg.2d	v26, v26
+	fmov.2d	v0, #2.00000000
+	stp	q0, q1, [sp]                    ; 32-byte Folded Spill
+	mov	w0, #1                          ; =0x1
+	ldur	q7, [x29, #-208]                ; 16-byte Folded Reload
+	ldp	q17, q16, [sp, #192]            ; 32-byte Folded Reload
+	ldp	q19, q18, [sp, #160]            ; 32-byte Folded Reload
+	ldp	q21, q20, [sp, #128]            ; 32-byte Folded Reload
+	ldp	q23, q22, [sp, #96]             ; 32-byte Folded Reload
+	ldp	q25, q24, [sp, #64]             ; 32-byte Folded Reload
+	ldp	q30, q27, [sp, #32]             ; 32-byte Folded Reload
+	ldp	q8, q31, [sp]                   ; 32-byte Folded Reload
+LBB0_4:                                 ; %L53
+                                        ; =>This Loop Header: Depth=1
+                                        ;     Child Loop BB0_5 Depth 2
+	mov	x1, #0                          ; =0x0
+	add	x3, x9, x0, lsl #6
+	mov	x0, x2
+	sub	x2, x3, #56
+	ldur	d28, [x3, #-64]
+	ld1r.2d	{ v29 }, [x2]
+	ldur	d0, [x3, #-48]
+	stur	q0, [x29, #-144]                ; 16-byte Folded Spill
+	ldur	d0, [x3, #-40]
+	stur	q0, [x29, #-160]                ; 16-byte Folded Spill
+	ldur	d0, [x3, #-32]
+	stur	q0, [x29, #-176]                ; 16-byte Folded Spill
+	ldp	d0, d10, [x3, #-24]
+	stur	q0, [x29, #-192]                ; 16-byte Folded Spill
+	ldur	d11, [x3, #-8]
+LBB0_5:                                 ; %vector.body
+                                        ;   Parent Loop BB0_4 Depth=1
+                                        ; =>  This Inner Loop Header: Depth=2
+	ldr	q13, [x10, x1]
+	ldr	q12, [x16, x1]
+	ldr	q14, [x13, x1]
+	fmul.2d	v15, v14, v28[0]
+	fneg.2d	v0, v15
+	fmla.2d	v0, v14, v28[0]
+	fadd.2d	v14, v29, v15
+	fadd.2d	v14, v14, v3
+	fadd.2d	v1, v14, v4
+	fsub.2d	v1, v15, v1
+	fadd.2d	v1, v29, v1
+	fadd.2d	v0, v0, v1
+	fmul.2d	v1, v0, v0
+	mov.16b	v15, v6
+	fmla.2d	v15, v2, v1
+	mov.16b	v5, v2
+	mov.16b	v2, v4
+	mov.16b	v4, v7
+	fmla.2d	v4, v15, v1
+	mov.16b	v15, v16
+	fmla.2d	v15, v4, v1
+	mov.16b	v4, v17
+	fmla.2d	v4, v15, v1
+	mov.16b	v15, v18
+	fmla.2d	v15, v4, v1
+	mov.16b	v4, v19
+	fmla.2d	v4, v15, v1
+	mov.16b	v15, v20
+	fmla.2d	v15, v4, v1
+	fmul.2d	v0, v0, v15
+	mov.16b	v4, v22
+	fmla.2d	v4, v21, v1
+	mov.16b	v15, v23
+	fmla.2d	v15, v4, v1
+	mov.16b	v4, v24
+	fmla.2d	v4, v15, v1
+	mov.16b	v15, v25
+	fmla.2d	v15, v4, v1
+	mov.16b	v4, v27
+	fmla.2d	v4, v15, v1
+	mov.16b	v15, v30
+	fmla.2d	v15, v4, v1
+	mov.16b	v4, v31
+	fmla.2d	v4, v15, v1
+	dup.2d	v1, x17
+	and.16b	v1, v14, v1
+	cmeq.2d	v1, v1, #0
+	mov.16b	v15, v1
+	bsl.16b	v15, v0, v4
+	bit.16b	v0, v4, v1
+	ldr	q1, [x11, x1]
+	shl.2d	v4, v14, #62
+	and.16b	v14, v4, v26
+	eor.16b	v14, v14, v15
+	ldr	q15, [x15, x1]
+	add.2d	v4, v4, v8
+	and.16b	v4, v4, v26
+	eor.16b	v0, v4, v0
+	ldr	q4, [x12, x1]
+	ldur	q9, [x29, #-176]                ; 16-byte Folded Reload
+	fmla.2d	v1, v14, v9[0]
+	ldur	q9, [x29, #-192]                ; 16-byte Folded Reload
+	fmla.2d	v15, v14, v9[0]
+	ldr	q14, [x14, x1]
+	ldur	q9, [x29, #-144]                ; 16-byte Folded Reload
+	fmla.2d	v13, v0, v9[0]
+	str	q13, [x10, x1]
+	ldur	q9, [x29, #-160]                ; 16-byte Folded Reload
+	fmla.2d	v12, v0, v9[0]
+	str	q12, [x16, x1]
+	fmla.2d	v4, v0, v10[0]
+	fmla.2d	v14, v0, v11[0]
+	str	q1, [x11, x1]
+	str	q15, [x15, x1]
+	str	q4, [x12, x1]
+	mov.16b	v4, v2
+	mov.16b	v2, v5
+	str	q14, [x14, x1]
+	add	x1, x1, #16
+	cmp	x1, #512
+	b.ne	LBB0_5
+; %bb.6:                                ; %L971
+                                        ;   in Loop: Header=BB0_4 Depth=1
+	add	x2, x0, #1
+	cmp	x0, x8
+	b.le	LBB0_4
+LBB0_7:                                 ; %L974
+	mov	x0, x19
+	ldp	x29, x30, [sp, #432]            ; 16-byte Folded Reload
+	ldp	x20, x19, [sp, #416]            ; 16-byte Folded Reload
+	ldp	x22, x21, [sp, #400]            ; 16-byte Folded Reload
+	ldp	x28, x27, [sp, #384]            ; 16-byte Folded Reload
+	ldp	d9, d8, [sp, #368]              ; 16-byte Folded Reload
+	ldp	d11, d10, [sp, #352]            ; 16-byte Folded Reload
+	ldp	d13, d12, [sp, #336]            ; 16-byte Folded Reload
+	ldp	d15, d14, [sp, #320]            ; 16-byte Folded Reload
+	add	sp, sp, #448
+	ret
+                                        ; -- End function
+.subsections_via_symbols

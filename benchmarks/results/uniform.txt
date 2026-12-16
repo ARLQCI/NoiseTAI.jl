@@ -1,0 +1,97 @@
+
+warmup: M=100 N=1000 dt=0.0001 t0=0
+  Direct (reference)                 six      0.149 ms ( 1.490 ns)  a only      0.120 ms
+  recursion, reset every 64          six      0.068 ms ( 0.684 ns)  a only      0.043 ms   err a,u,s 1e-13 2e-14 5e-15
+  recursion, reset every 512         six      0.045 ms ( 0.451 ns)  a only      0.027 ms   err a,u,s 8e-14 2e-14 5e-15
+  recursion, reset every 8192        six      0.586 ms ( 5.858 ns)  a only      0.217 ms   err a,u,s 7e-14 2e-14 4e-15
+  BLAS gemm, 64 offsets              six      0.584 ms ( 5.844 ns)  a only      0.196 ms   err a,u,s 1e-13 2e-14 5e-15
+  FINUFFT type 1, tol=1.0e-6         six      0.080 ms ( 0.796 ns)  a only      0.066 ms   err a,u,s 4e-06 5e-06 5e-06
+  FINUFFT type 1, tol=1.0e-9         six      0.116 ms ( 1.156 ns)  a only      0.088 ms   err a,u,s 1e-08 1e-08 7e-09
+  FINUFFT type 1, tol=1.0e-12        six      0.140 ms ( 1.397 ns)  a only      0.121 ms   err a,u,s 7e-12 8e-12 7e-12
+  own NUFFT (FFTW), tol=1.0e-9       six      0.042 ms ( 0.416 ns)  a only      0.014 ms   err a,u,s 9e-10 1e-09 7e-10
+  own NUFFT (FFTW), tol=1.0e-12      six      0.046 ms ( 0.464 ns)  a only      0.017 ms   err a,u,s 1e-12 2e-12 1e-12
+  own NUFFT (FFTW), tol=1.0e-14      six      0.055 ms ( 0.547 ns)  a only      0.018 ms   err a,u,s 7e-14 3e-14 2e-14
+  own NUFFT plan: 0.113 ms
+  FINUFFT type 3 (any times), 1e-12  six      0.219 ms ( 2.191 ns)  a only      0.174 ms   err a,u,s 6e-12 1e-11 1e-11
+
+fortran-like: M=5000 N=24000 dt=0.0001 t0=0
+  Direct (reference)                 six    192.899 ms ( 1.607 ns)  a only    140.614 ms
+  recursion, reset every 64          six     79.718 ms ( 0.664 ns)  a only     50.321 ms   err a,u,s 5e-12 1e-12 3e-13
+  recursion, reset every 512         six     56.238 ms ( 0.469 ns)  a only     33.967 ms   err a,u,s 6e-12 1e-12 3e-13
+  recursion, reset every 8192        six     97.683 ms ( 0.814 ns)  a only     32.370 ms   err a,u,s 3e-12 8e-13 2e-13
+  BLAS gemm, 64 offsets              six     64.438 ms ( 0.537 ns)  a only     23.761 ms   err a,u,s 5e-12 1e-12 3e-13
+  FINUFFT type 1, tol=1.0e-6         six      1.326 ms ( 0.011 ns)  a only      0.634 ms   err a,u,s 1e-05 6e-06 6e-06
+  FINUFFT type 1, tol=1.0e-9         six      1.538 ms ( 0.013 ns)  a only      0.712 ms   err a,u,s 2e-08 2e-08 1e-08
+check_sigma error: tol=1e-12 is below cond#-limited achievable error 1.9e-12
+  FINUFFT type 1, tol=1.0e-12        FAILED: FINUFFT Error (26): requested tolerance is predicted to be unachievable for this transform in the working precision
+  own NUFFT (FFTW), tol=1.0e-9       six      2.005 ms ( 0.017 ns)  a only      0.666 ms   err a,u,s 2e-09 2e-09 2e-09
+  own NUFFT (FFTW), tol=1.0e-12      six      2.290 ms ( 0.019 ns)  a only      0.752 ms   err a,u,s 4e-12 2e-12 2e-12
+  own NUFFT (FFTW), tol=1.0e-14      six      2.472 ms ( 0.021 ns)  a only      0.822 ms   err a,u,s 3e-12 7e-13 2e-13
+  own NUFFT plan: 0.754 ms
+  FINUFFT type 3 (any times), 1e-12  six      3.165 ms ( 0.026 ns)  a only      1.480 ms   err a,u,s 1e-11 1e-11 1e-11
+
+fortran-like: M=50 N=1048576 dt=0.0001 t0=0
+  Direct (reference)                 six     84.807 ms ( 1.618 ns)  a only     62.379 ms
+  recursion, reset every 64          six     36.328 ms ( 0.693 ns)  a only     22.702 ms   err a,u,s 3e-10 6e-11 1e-11
+  recursion, reset every 512         six     25.938 ms ( 0.495 ns)  a only     15.659 ms   err a,u,s 3e-10 6e-11 1e-11
+  recursion, reset every 8192        six     41.668 ms ( 0.795 ns)  a only     14.329 ms   err a,u,s 3e-10 6e-11 1e-11
+  BLAS gemm, 64 offsets              six    551.898 ms (10.527 ns)  a only    184.161 ms   err a,u,s 2e-10 6e-11 1e-11
+  FINUFFT type 1, tol=1.0e-6         six     83.065 ms ( 1.584 ns)  a only     31.651 ms   err a,u,s 2e-05 1e-05 9e-06
+  FINUFFT type 1, tol=1.0e-9         six     87.903 ms ( 1.677 ns)  a only     34.992 ms   err a,u,s 2e-08 1e-08 1e-08
+check_sigma error: tol=1e-12 is below cond#-limited achievable error 8.1e-11
+  FINUFFT type 1, tol=1.0e-12        FAILED: FINUFFT Error (26): requested tolerance is predicted to be unachievable for this transform in the working precision
+  own NUFFT (FFTW), tol=1.0e-9       six     69.290 ms ( 1.322 ns)  a only     23.083 ms   err a,u,s 3e-09 2e-09 1e-09
+  own NUFFT (FFTW), tol=1.0e-12      six     69.901 ms ( 1.333 ns)  a only     22.997 ms   err a,u,s 2e-10 4e-11 7e-12
+  own NUFFT (FFTW), tol=1.0e-14      six     69.292 ms ( 1.322 ns)  a only     22.839 ms   err a,u,s 2e-10 4e-11 7e-12
+  own NUFFT plan: 30.204 ms
+check_sigma error: tol=1e-12 is below cond#-limited achievable error 1.2e-11
+  FINUFFT type 3 (any times), 1e-12  FAILED: FINUFFT Error (26): requested tolerance is predicted to be unachievable for this transform in the working precision
+
+typical, f_Nyq=20 kHz: M=5000 N=24000 dt=2.5e-05 t0=0
+  Direct (reference)                 six    190.177 ms ( 1.585 ns)  a only    141.013 ms
+  recursion, reset every 64          six     79.285 ms ( 0.661 ns)  a only     50.139 ms   err a,u,s 5e-13 1e-14 7e-15
+  recursion, reset every 512         six     56.253 ms ( 0.469 ns)  a only     33.680 ms   err a,u,s 4e-13 2e-14 2e-14
+  recursion, reset every 8192        six     99.552 ms ( 0.830 ns)  a only     32.201 ms   err a,u,s 3e-13 6e-14 1e-13
+  BLAS gemm, 64 offsets              six     64.885 ms ( 0.541 ns)  a only     24.058 ms   err a,u,s 6e-13 1e-14 2e-14
+  FINUFFT type 1, tol=1.0e-6         six      1.343 ms ( 0.011 ns)  a only      0.643 ms   err a,u,s 4e-06 5e-06 8e-06
+  FINUFFT type 1, tol=1.0e-9         six      1.546 ms ( 0.013 ns)  a only      0.762 ms   err a,u,s 9e-09 8e-09 4e-08
+check_sigma error: tol=1e-12 is below cond#-limited achievable error 1.9e-12
+  FINUFFT type 1, tol=1.0e-12        FAILED: FINUFFT Error (26): requested tolerance is predicted to be unachievable for this transform in the working precision
+  own NUFFT (FFTW), tol=1.0e-9       six      2.054 ms ( 0.017 ns)  a only      0.686 ms   err a,u,s 8e-10 5e-10 2e-09
+  own NUFFT (FFTW), tol=1.0e-12      six      2.377 ms ( 0.020 ns)  a only      0.790 ms   err a,u,s 1e-12 5e-13 2e-12
+  own NUFFT (FFTW), tol=1.0e-14      six      2.554 ms ( 0.021 ns)  a only      0.854 ms   err a,u,s 2e-13 2e-14 5e-14
+  own NUFFT plan: 0.778 ms
+  FINUFFT type 3 (any times), 1e-12  six      3.692 ms ( 0.031 ns)  a only      1.675 ms   err a,u,s 2e-11 2e-11 2e-11
+
+typical, aliased f_Nyq=2 kHz, t0=100 s: M=5000 N=24000 dt=0.00025 t0=100
+  Direct (reference)                 six    190.781 ms ( 1.590 ns)  a only    141.356 ms
+  recursion, reset every 64          six     79.639 ms ( 0.664 ns)  a only     50.309 ms   err a,u,s 6e-11 2e-12 7e-14
+  recursion, reset every 512         six     56.223 ms ( 0.469 ns)  a only     33.819 ms   err a,u,s 6e-11 2e-12 7e-14
+  recursion, reset every 8192        six     99.502 ms ( 0.829 ns)  a only     32.352 ms   err a,u,s 6e-11 2e-12 8e-14
+  BLAS gemm, 64 offsets              six     64.287 ms ( 0.536 ns)  a only     24.128 ms   err a,u,s 6e-11 2e-12 8e-14
+  FINUFFT type 1, tol=1.0e-6         six      1.404 ms ( 0.012 ns)  a only      0.661 ms   err a,u,s 6e-06 5e-06 2e-06
+  FINUFFT type 1, tol=1.0e-9         six      1.594 ms ( 0.013 ns)  a only      0.781 ms   err a,u,s 2e-08 1e-08 1e-08
+check_sigma error: tol=1e-12 is below cond#-limited achievable error 1.9e-12
+  FINUFFT type 1, tol=1.0e-12        FAILED: FINUFFT Error (26): requested tolerance is predicted to be unachievable for this transform in the working precision
+  own NUFFT (FFTW), tol=1.0e-9       six      2.059 ms ( 0.017 ns)  a only      0.686 ms   err a,u,s 2e-09 8e-10 1e-09
+  own NUFFT (FFTW), tol=1.0e-12      six      2.358 ms ( 0.020 ns)  a only      0.785 ms   err a,u,s 3e-11 1e-12 1e-12
+  own NUFFT (FFTW), tol=1.0e-14      six      2.541 ms ( 0.021 ns)  a only      0.846 ms   err a,u,s 3e-11 1e-12 5e-14
+  own NUFFT plan: 0.780 ms
+check_sigma error: tol=1e-12 is below cond#-limited achievable error 6.8e-12
+  FINUFFT type 3 (any times), 1e-12  FAILED: FINUFFT Error (26): requested tolerance is predicted to be unachievable for this transform in the working precision
+
+typical: M=20000 N=24000 dt=2.5e-05 t0=0
+  Direct (reference)                 six    764.706 ms ( 1.593 ns)  a only    563.694 ms
+  recursion, reset every 64          six    319.136 ms ( 0.665 ns)  a only    200.471 ms   err a,u,s 5e-13 3e-14 5e-15
+  recursion, reset every 512         six    225.017 ms ( 0.469 ns)  a only    136.007 ms   err a,u,s 5e-13 3e-14 1e-14
+  recursion, reset every 8192        six    396.383 ms ( 0.826 ns)  a only    129.507 ms   err a,u,s 3e-13 5e-14 1e-13
+  BLAS gemm, 64 offsets              six    258.256 ms ( 0.538 ns)  a only     95.462 ms   err a,u,s 5e-13 3e-14 1e-14
+  FINUFFT type 1, tol=1.0e-6         six      2.181 ms ( 0.005 ns)  a only      0.953 ms   err a,u,s 4e-06 3e-06 5e-06
+  FINUFFT type 1, tol=1.0e-9         six      2.664 ms ( 0.006 ns)  a only      1.166 ms   err a,u,s 1e-08 9e-09 2e-08
+check_sigma error: tol=1e-12 is below cond#-limited achievable error 1.9e-12
+  FINUFFT type 1, tol=1.0e-12        FAILED: FINUFFT Error (26): requested tolerance is predicted to be unachievable for this transform in the working precision
+  own NUFFT (FFTW), tol=1.0e-9       six      6.252 ms ( 0.013 ns)  a only      2.079 ms   err a,u,s 1e-09 2e-09 1e-09
+  own NUFFT (FFTW), tol=1.0e-12      six      7.524 ms ( 0.016 ns)  a only      2.498 ms   err a,u,s 2e-12 1e-12 1e-12
+  own NUFFT (FFTW), tol=1.0e-14      six      8.282 ms ( 0.017 ns)  a only      2.758 ms   err a,u,s 2e-13 5e-14 4e-14
+  own NUFFT plan: 0.778 ms
+  FINUFFT type 3 (any times), 1e-12  six      5.528 ms ( 0.012 ns)  a only      2.326 ms   err a,u,s 2e-11 2e-11 2e-11

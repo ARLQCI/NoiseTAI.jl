@@ -1,0 +1,293 @@
+load average: 0.83, 0.88, 0.56
+CPU CORE SOCKET NODE
+  0    0      0    0
+  1    1      0    0
+  2    2      0    0
+  3    3      0    0
+  4    4      0    0
+  5    5      0    0
+  6    6      0    0
+  7    7      0    0
+  8    0      0    0
+  9    1      0    0
+ 10    2      0    0
+ 11    3      0    0
+ 12    4      0    0
+ 13    5      0    0
+ 14    6      0    0
+ 15    7      0    0
+
+warmup: M=100 N=1000 dt=0.0001 t0=0
+  Direct (reference)                 six      0.213 ms ( 2.129 ns)  a only      0.133 ms
+  recursion, reset every 64          six      0.063 ms ( 0.633 ns)  a only      0.050 ms   err a,u,s 1e-13 2e-14 5e-15
+  recursion, reset every 512         six      0.065 ms ( 0.647 ns)  a only      0.032 ms   err a,u,s 8e-14 2e-14 5e-15
+  recursion, reset every 8192        six      0.781 ms ( 7.808 ns)  a only      0.225 ms   err a,u,s 7e-14 2e-14 4e-15
+  BLAS gemm, 64 offsets              six      0.625 ms ( 6.251 ns)  a only      0.275 ms   err a,u,s 1e-13 2e-14 5e-15
+  FINUFFT type 1, tol=1.0e-6         six      0.137 ms ( 1.366 ns)  a only      0.101 ms   err a,u,s 4e-06 5e-06 5e-06
+  FINUFFT type 1, tol=1.0e-9         six      0.174 ms ( 1.741 ns)  a only      0.138 ms   err a,u,s 1e-08 1e-08 7e-09
+  FINUFFT type 1, tol=1.0e-12        six      0.232 ms ( 2.320 ns)  a only      0.187 ms   err a,u,s 7e-12 8e-12 7e-12
+  own NUFFT (FFTW), tol=1.0e-9       six      0.119 ms ( 1.192 ns)  a only      0.039 ms   err a,u,s 9e-10 1e-09 7e-10
+  own NUFFT (FFTW), tol=1.0e-12      six      0.130 ms ( 1.305 ns)  a only      0.043 ms   err a,u,s 1e-12 2e-12 1e-12
+  own NUFFT (FFTW), tol=1.0e-14      six      0.146 ms ( 1.463 ns)  a only      0.048 ms   err a,u,s 7e-14 3e-14 2e-14
+  own NUFFT plan: 0.152 ms
+  FINUFFT type 3 (any times), 1e-12  six      0.380 ms ( 3.797 ns)  a only      0.277 ms   err a,u,s 7e-12 2e-11 2e-11
+
+fortran-like: M=5000 N=24000 dt=0.0001 t0=0
+  Direct (reference)                 six    255.316 ms ( 2.128 ns)  a only    153.635 ms
+  recursion, reset every 64          six     71.443 ms ( 0.595 ns)  a only     57.080 ms   err a,u,s 5e-12 1e-12 3e-13
+  recursion, reset every 512         six     72.473 ms ( 0.604 ns)  a only     34.475 ms   err a,u,s 6e-12 1e-12 3e-13
+  recursion, reset every 8192        six    139.156 ms ( 1.160 ns)  a only     32.444 ms   err a,u,s 3e-12 8e-13 2e-13
+  BLAS gemm, 64 offsets              six     76.663 ms ( 0.639 ns)  a only     27.102 ms   err a,u,s 5e-12 1e-12 3e-13
+  FINUFFT type 1, tol=1.0e-6         six      2.447 ms ( 0.020 ns)  a only      1.079 ms   err a,u,s 1e-05 6e-06 6e-06
+  FINUFFT type 1, tol=1.0e-9         six      2.656 ms ( 0.022 ns)  a only      1.222 ms   err a,u,s 2e-08 2e-08 1e-08
+  FINUFFT type 1, tol=1.0e-12        FAILED: FINUFFT Error (26): requested tolerance is predicted to be unachievable for this transform in the working precision
+  own NUFFT (FFTW), tol=1.0e-9       six      5.552 ms ( 0.046 ns)  a only      1.856 ms   err a,u,s 2e-09 2e-09 2e-09
+  own NUFFT (FFTW), tol=1.0e-12      six      6.350 ms ( 0.053 ns)  a only      2.099 ms   err a,u,s 4e-12 2e-12 2e-12
+  own NUFFT (FFTW), tol=1.0e-14      six      6.870 ms ( 0.057 ns)  a only      2.275 ms   err a,u,s 3e-12 7e-13 2e-13
+  own NUFFT plan: 1.083 ms
+  FINUFFT type 3 (any times), 1e-12  six      4.660 ms ( 0.039 ns)  a only      2.258 ms   err a,u,s 1e-11 1e-11 2e-11
+
+fortran-like: M=50 N=1048576 dt=0.0001 t0=0
+  Direct (reference)                 six    115.606 ms ( 2.205 ns)  a only     69.437 ms
+  recursion, reset every 64          six     34.537 ms ( 0.659 ns)  a only     25.959 ms   err a,u,s 3e-10 6e-11 1e-11
+  recursion, reset every 512         six     35.110 ms ( 0.670 ns)  a only     16.719 ms   err a,u,s 3e-10 6e-11 1e-11
+  recursion, reset every 8192        six     55.045 ms ( 1.050 ns)  a only     15.457 ms   err a,u,s 3e-10 6e-11 1e-11
+  BLAS gemm, 64 offsets              six    729.057 ms (13.906 ns)  a only    243.507 ms   err a,u,s 2e-10 6e-11 1e-11
+  FINUFFT type 1, tol=1.0e-6         six    171.024 ms ( 3.262 ns)  a only     62.391 ms   err a,u,s 2e-05 1e-05 9e-06
+  FINUFFT type 1, tol=1.0e-9         six    174.397 ms ( 3.326 ns)  a only     66.385 ms   err a,u,s 2e-08 1e-08 1e-08
+  FINUFFT type 1, tol=1.0e-12        FAILED: FINUFFT Error (26): requested tolerance is predicted to be unachievable for this transform in the working precision
+  own NUFFT (FFTW), tol=1.0e-9       six    149.085 ms ( 2.844 ns)  a only     49.698 ms   err a,u,s 3e-09 2e-09 1e-09
+  own NUFFT (FFTW), tol=1.0e-12      six    148.075 ms ( 2.824 ns)  a only     49.608 ms   err a,u,s 2e-10 4e-11 7e-12
+  own NUFFT (FFTW), tol=1.0e-14      six    148.455 ms ( 2.832 ns)  a only     49.520 ms   err a,u,s 2e-10 4e-11 7e-12
+  own NUFFT plan: 45.091 ms
+  FINUFFT type 3 (any times), 1e-12  FAILED: FINUFFT Error (26): requested tolerance is predicted to be unachievable for this transform in the working precision
+
+typical, f_Nyq=20 kHz: M=5000 N=24000 dt=2.5e-05 t0=0
+  Direct (reference)                 six    256.844 ms ( 2.140 ns)  a only    153.130 ms
+  recursion, reset every 64          six     71.370 ms ( 0.595 ns)  a only     57.861 ms   err a,u,s 5e-13 1e-14 7e-15
+  recursion, reset every 512         six     72.464 ms ( 0.604 ns)  a only     34.456 ms   err a,u,s 4e-13 2e-14 2e-14
+  recursion, reset every 8192        six    139.568 ms ( 1.163 ns)  a only     32.359 ms   err a,u,s 3e-13 6e-14 1e-13
+  BLAS gemm, 64 offsets              six     76.149 ms ( 0.635 ns)  a only     27.100 ms   err a,u,s 6e-13 1e-14 2e-14
+  FINUFFT type 1, tol=1.0e-6         six      2.468 ms ( 0.021 ns)  a only      1.085 ms   err a,u,s 4e-06 5e-06 8e-06
+  FINUFFT type 1, tol=1.0e-9         six      2.684 ms ( 0.022 ns)  a only      1.233 ms   err a,u,s 9e-09 8e-09 4e-08
+  FINUFFT type 1, tol=1.0e-12        FAILED: FINUFFT Error (26): requested tolerance is predicted to be unachievable for this transform in the working precision
+  own NUFFT (FFTW), tol=1.0e-9       six      5.637 ms ( 0.047 ns)  a only      1.862 ms   err a,u,s 8e-10 5e-10 2e-09
+  own NUFFT (FFTW), tol=1.0e-12      six      6.504 ms ( 0.054 ns)  a only      2.128 ms   err a,u,s 1e-12 5e-13 2e-12
+  own NUFFT (FFTW), tol=1.0e-14      six      6.991 ms ( 0.058 ns)  a only      2.337 ms   err a,u,s 2e-13 2e-14 5e-14
+  own NUFFT plan: 1.080 ms
+  FINUFFT type 3 (any times), 1e-12  six      5.077 ms ( 0.042 ns)  a only      2.463 ms   err a,u,s 1e-11 1e-11 1e-11
+
+typical, aliased f_Nyq=2 kHz, t0=100 s: M=5000 N=24000 dt=0.00025 t0=100
+  Direct (reference)                 six    255.206 ms ( 2.127 ns)  a only    155.469 ms
+  recursion, reset every 64          six     71.833 ms ( 0.599 ns)  a only     57.775 ms   err a,u,s 6e-11 2e-12 7e-14
+  recursion, reset every 512         six     72.461 ms ( 0.604 ns)  a only     34.443 ms   err a,u,s 6e-11 2e-12 7e-14
+  recursion, reset every 8192        six    139.352 ms ( 1.161 ns)  a only     31.636 ms   err a,u,s 6e-11 2e-12 8e-14
+  BLAS gemm, 64 offsets              six     76.813 ms ( 0.640 ns)  a only     27.025 ms   err a,u,s 6e-11 2e-12 8e-14
+  FINUFFT type 1, tol=1.0e-6         six      2.678 ms ( 0.022 ns)  a only      1.152 ms   err a,u,s 6e-06 5e-06 2e-06
+  FINUFFT type 1, tol=1.0e-9         six      2.882 ms ( 0.024 ns)  a only      1.301 ms   err a,u,s 2e-08 1e-08 1e-08
+  FINUFFT type 1, tol=1.0e-12        FAILED: FINUFFT Error (26): requested tolerance is predicted to be unachievable for this transform in the working precision
+  own NUFFT (FFTW), tol=1.0e-9       six      5.609 ms ( 0.047 ns)  a only      1.865 ms   err a,u,s 2e-09 8e-10 1e-09
+  own NUFFT (FFTW), tol=1.0e-12      six      6.402 ms ( 0.053 ns)  a only      2.123 ms   err a,u,s 3e-11 1e-12 1e-12
+  own NUFFT (FFTW), tol=1.0e-14      six      6.929 ms ( 0.058 ns)  a only      2.298 ms   err a,u,s 3e-11 1e-12 5e-14
+  own NUFFT plan: 1.073 ms
+  FINUFFT type 3 (any times), 1e-12  FAILED: FINUFFT Error (26): requested tolerance is predicted to be unachievable for this transform in the working precision
+
+typical: M=20000 N=24000 dt=2.5e-05 t0=0
+  Direct (reference)                 six   1089.399 ms ( 2.270 ns)  a only    616.977 ms
+  recursion, reset every 64          six    286.529 ms ( 0.597 ns)  a only    231.165 ms   err a,u,s 5e-13 3e-14 5e-15
+  recursion, reset every 512         six    289.996 ms ( 0.604 ns)  a only    138.140 ms   err a,u,s 5e-13 3e-14 1e-14
+  recursion, reset every 8192        six    463.219 ms ( 0.965 ns)  a only    130.341 ms   err a,u,s 3e-13 5e-14 1e-13
+  BLAS gemm, 64 offsets              six    297.475 ms ( 0.620 ns)  a only    105.716 ms   err a,u,s 5e-13 4e-14 2e-14
+  FINUFFT type 1, tol=1.0e-6         six      3.919 ms ( 0.008 ns)  a only      1.588 ms   err a,u,s 4e-06 3e-06 5e-06
+  FINUFFT type 1, tol=1.0e-9         six      4.308 ms ( 0.009 ns)  a only      1.799 ms   err a,u,s 1e-08 9e-09 2e-08
+  FINUFFT type 1, tol=1.0e-12        FAILED: FINUFFT Error (26): requested tolerance is predicted to be unachievable for this transform in the working precision
+  own NUFFT (FFTW), tol=1.0e-9       six     18.940 ms ( 0.039 ns)  a only      6.337 ms   err a,u,s 1e-09 2e-09 1e-09
+  own NUFFT (FFTW), tol=1.0e-12      six     22.429 ms ( 0.047 ns)  a only      7.320 ms   err a,u,s 2e-12 1e-12 1e-12
+  own NUFFT (FFTW), tol=1.0e-14      six     24.331 ms ( 0.051 ns)  a only      8.152 ms   err a,u,s 2e-13 5e-14 4e-14
+  own NUFFT plan: 1.079 ms
+  FINUFFT type 3 (any times), 1e-12  six      7.164 ms ( 0.015 ns)  a only      3.185 ms   err a,u,s 2e-11 1e-11 1e-11
+M=20000 N=24000, density with 1298 samples
+   draw_sinusoids                                   0.898 ms       938.1 KB
+   amplitudes: S(f_k) with ModelDensity             1.398 ms      1406.5 KB
+   amplitudes: S(f_k) with f -> 1.0                 0.077 ms      1406.4 KB
+   hann_window                                      0.239 ms       187.6 KB
+   periodogram                                      0.359 ms       750.9 KB
+   cross_periodogram                                0.527 ms      1314.0 KB
+   log_bins (once)                                  0.905 ms       233.0 KB
+   binned                                           0.006 ms         0.5 KB
+   uniform-grid check of ensemble_psd (once)        0.084 ms         0.0 KB
+   kernel a only: own NUFFT                         8.033 ms         0.1 KB
+   NUFFT plan (once)                                1.172 ms      1033.6 KB
+   kernel a only: proposed direct                 624.943 ms
+   kernel a only: current                        7327.414 ms
+M=50000 N=24000, density with 1298 samples
+   draw_sinusoids                                   2.241 ms      2344.4 KB
+   amplitudes: S(f_k) with ModelDensity             3.515 ms      3515.9 KB
+   amplitudes: S(f_k) with f -> 1.0                 0.237 ms      3515.8 KB
+   hann_window                                      0.240 ms       187.6 KB
+   periodogram                                      0.362 ms       750.9 KB
+   cross_periodogram                                0.521 ms      1314.0 KB
+   log_bins (once)                                  0.905 ms       233.0 KB
+   binned                                           0.006 ms         0.5 KB
+   uniform-grid check of ensemble_psd (once)        0.081 ms         0.0 KB
+   kernel a only: own NUFFT                        19.487 ms         0.1 KB
+   NUFFT plan (once)                                1.168 ms      1033.6 KB
+   kernel a only: proposed direct                1737.562 ms
+   kernel a only: current                       18281.847 ms
+julia threads 8, FFTW.get_num_threads() = 1, BLAS.get_num_threads() = 8, OMP_NUM_THREADS=unset
+  rfft, N = 2^21                                       CPU/wall =  1.10   (21.344 ms per call)
+  rfft, N = 24000                                      CPU/wall =  1.03   (0.114 ms per call)
+  matrix product 1500 x 1500                           CPU/wall =  8.12   (23.568 ms per call)
+  FINUFFT nufft1d1, defaults                           CPU/wall =  9.14   (8.351 ms per call)
+  FINUFFT nufft1d1, nthreads=1                         CPU/wall =  1.02   (14.647 ms per call)
+  ensemble_psd (2 realizations, M=2000, N=4096)        CPU/wall =  7.67   (34.251 ms per call)
+  evaluate!                                            CPU/wall =  7.61   (17.252 ms per call)
+  FINUFFT nthreads=1 bitwise equal to nthreads=1: true, rerun equal: true
+  FINUFFT nthreads=2 bitwise equal to nthreads=1: true, rerun equal: true
+  FINUFFT nthreads=4 bitwise equal to nthreads=1: true, rerun equal: true
+  FINUFFT nthreads=8 bitwise equal to nthreads=1: true, rerun equal: true
+load average: 2.15, 1.19, 0.71
+cpu skylake, Julia 1.13.0, -t 8
+one trace, current kernel, M=2000 N=24000
+   p=1      702.819 ms   speedup   1.00   efficiency 1.00
+   p=2      358.953 ms   speedup   1.96   efficiency 0.98
+   p=4      184.776 ms   speedup   3.80   efficiency 0.95
+   p=6      128.650 ms   speedup   5.46   efficiency 0.91
+   p=8      103.049 ms   speedup   6.82   efficiency 0.85
+one trace, proposed direct kernel, M=20000 N=24000
+   p=1     1061.991 ms   speedup   1.00   efficiency 1.00
+   p=2      533.400 ms   speedup   1.99   efficiency 1.00
+   p=4      279.129 ms   speedup   3.80   efficiency 0.95
+   p=6      195.443 ms   speedup   5.43   efficiency 0.91
+   p=8      155.367 ms   speedup   6.84   efficiency 0.85
+one trace, proposed direct kernel, M=2000 N=1024
+   p=1        4.432 ms   speedup   1.00   efficiency 1.00
+   p=2        2.327 ms   speedup   1.90   efficiency 0.95
+   p=4        1.230 ms   speedup   3.60   efficiency 0.90
+   p=6        0.936 ms   speedup   4.73   efficiency 0.79
+   p=8        0.643 ms   speedup   6.89   efficiency 0.86
+one trace, proposed direct kernel, M=1000000 N=1024
+   p=1     2273.421 ms   speedup   1.00   efficiency 1.00
+   p=2     1145.051 ms   speedup   1.99   efficiency 0.99
+   p=4      584.570 ms   speedup   3.89   efficiency 0.97
+   p=6      449.245 ms   speedup   5.06   efficiency 0.84
+   p=8      342.200 ms   speedup   6.64   efficiency 0.83
+ensemble of 64, direct kernel, M=5000 N=2048, over realizations
+   p=1     1441.046 ms   speedup   1.00   efficiency 1.00
+   p=2      732.238 ms   speedup   1.97   efficiency 0.98
+   p=4      382.786 ms   speedup   3.76   efficiency 0.94
+   p=6      269.037 ms   speedup   5.36   efficiency 0.89
+   p=8      222.858 ms   speedup   6.47   efficiency 0.81
+same ensemble, over times inside each realization
+   p=1     1451.647 ms   speedup   1.00   efficiency 1.00
+   p=2      757.664 ms   speedup   1.92   efficiency 0.96
+   p=4      394.942 ms   speedup   3.68   efficiency 0.92
+   p=6      306.412 ms   speedup   4.74   efficiency 0.79
+   p=8      247.229 ms   speedup   5.87   efficiency 0.73
+ensemble of 64, own NUFFT, M=20000 N=24000, over realizations (arrays allocated inside)
+   p=1     1619.467 ms   speedup   1.00   efficiency 1.00
+   p=2      832.284 ms   speedup   1.95   efficiency 0.97
+   p=4      426.935 ms   speedup   3.79   efficiency 0.95
+   p=6      299.368 ms   speedup   5.41   efficiency 0.90
+   p=8      234.461 ms   speedup   6.91   efficiency 0.86
+same, arrays preallocated
+   p=1     1620.731 ms   speedup   1.00   efficiency 1.00
+   p=2      819.630 ms   speedup   1.98   efficiency 0.99
+   p=4      421.452 ms   speedup   3.85   efficiency 0.96
+   p=6      295.832 ms   speedup   5.48   efficiency 0.91
+   p=8      224.895 ms   speedup   7.21   efficiency 0.90
+small traces: serial vs use_threads=true (8 threads), proposed direct kernel
+   M=10     N=64    serial       1.8 µs   threaded       4.3 µs
+   M=10     N=256   serial       6.5 µs   threaded       4.6 µs
+   M=10     N=1024  serial      25.4 µs   threaded      10.4 µs
+   M=10     N=4096  serial      98.7 µs   threaded      34.9 µs
+   M=100    N=64    serial      14.2 µs   threaded      17.9 µs
+   M=100    N=256   serial      57.1 µs   threaded      18.1 µs
+   M=100    N=1024  serial     227.6 µs   threaded      66.1 µs
+   M=100    N=4096  serial     866.8 µs   threaded     260.0 µs
+   M=1000   N=64    serial     139.1 µs   threaded     268.8 µs
+   M=1000   N=256   serial     588.5 µs   threaded     160.5 µs
+   M=1000   N=1024  serial    2316.5 µs   threaded     629.0 µs
+   M=1000   N=4096  serial    9236.4 µs   threaded    1400.0 µs
+   M=10000  N=64    serial    1444.6 µs   threaded    1528.0 µs
+   M=10000  N=256   serial    5679.5 µs   threaded    1550.2 µs
+   M=10000  N=1024  serial   22333.4 µs   threaded    3454.8 µs
+   M=10000  N=4096  serial   89215.5 µs   threaded   16892.8 µs
+=== with hyperthreads
+cpu skylake, Julia 1.13.0, -t 16
+one trace, current kernel, M=2000 N=24000
+   p=1      723.043 ms   speedup   1.00   efficiency 1.00
+   p=8      109.184 ms   speedup   6.62   efficiency 0.83
+   p=16      83.503 ms   speedup   8.66   efficiency 0.54
+one trace, proposed direct kernel, M=20000 N=24000
+   p=1     1047.021 ms   speedup   1.00   efficiency 1.00
+   p=8      163.449 ms   speedup   6.41   efficiency 0.80
+   p=16     129.760 ms   speedup   8.07   efficiency 0.50
+one trace, proposed direct kernel, M=2000 N=1024
+   p=1        4.313 ms   speedup   1.00   efficiency 1.00
+   p=8        1.051 ms   speedup   4.10   efficiency 0.51
+   p=16       0.606 ms   speedup   7.11   efficiency 0.44
+one trace, proposed direct kernel, M=1000000 N=1024
+   p=1     2258.989 ms   speedup   1.00   efficiency 1.00
+   p=8      338.183 ms   speedup   6.68   efficiency 0.83
+   p=16     273.813 ms   speedup   8.25   efficiency 0.52
+ensemble of 64, direct kernel, M=5000 N=2048, over realizations
+   p=1     1445.216 ms   speedup   1.00   efficiency 1.00
+   p=8      206.671 ms   speedup   6.99   efficiency 0.87
+   p=16     176.734 ms   speedup   8.18   efficiency 0.51
+same ensemble, over times inside each realization
+   p=1     1454.234 ms   speedup   1.00   efficiency 1.00
+   p=8      284.613 ms   speedup   5.11   efficiency 0.64
+ERROR: LoadError: IOError: write: broken pipe (EPIPE)
+Stacktrace:
+  [1] uv_write
+    @ ./stream.jl:1068 [inlined]
+  [2] unsafe_write(s::Base.PipeEndpoint, p::Ptr{UInt8}, n::UInt64)
+    @ Base ./stream.jl:1157
+  [3] unsafe_write
+    @ ./io.jl:827 [inlined]
+  [4] write
+    @ ./io.jl:861 [inlined]
+  [5] format(::Base.PipeEndpoint, ::Printf.Format{Base.CodeUnits{UInt8, String}, Tuple{Printf.Spec{Val{'d'}}, Printf.Spec{Val{'f'}}, Printf.Spec{Val{'f'}}, Printf.Spec{Val{'f'}}}}, ::Int64, ::Float64, ::Float64, ::Float64)
+    @ Printf julia-1.13.0/share/julia/stdlib/v1.13/Printf/src/Printf.jl:939
+  [6] table(title::String, f::var"#33#34"{Int64, Int64, StepRangeLen{Float64, Base.TwicePrecision{Float64}, Base.TwicePrecision{Float64}, Int64}, Vector{Vector{Main.Direct.SinusoidTerm}}}; reps::Int64)
+    @ Main perf/bench/scaling.jl:31
+  [7] kwcall(::@NamedTuple{reps::Int64}, ::typeof(table), title::String, f::Function)
+    @ Main perf/bench/scaling.jl:27
+  [8] top-level scope
+    @ perf/bench/scaling.jl:44
+  [9] include(mod::Module, _path::String)
+    @ Base ./Base.jl:309
+ [10] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:344
+ [11] _start()
+    @ Base ./client.jl:577
+in expression starting at perf/bench/scaling.jl:42
+current   -t1   ensemble_psd                                      7328.82 ms      34.6 MB
+current   -t1   user loop over realizations: outer=false inner=always    7686.07 ms      12.0 MB
+current   -t1   user loop over realizations: outer=true inner=always    7679.58 ms      12.0 MB
+proposed  -t1   ensemble_psd direct use_threads=false              694.71 ms      24.7 MB
+proposed  -t1   ensemble_psd direct use_threads=true               708.57 ms      24.7 MB
+proposed  -t1   ensemble_psd nufft use_threads=false                52.66 ms      35.6 MB
+proposed  -t1   ensemble_psd nufft use_threads=true                 53.21 ms      35.6 MB
+threads bitwise equal: true;  nufft vs direct S_xx: 8.426592756904938e-14
+proposed  -t1   user loop over realizations: outer=false inner=false    1155.70 ms      12.2 MB
+proposed  -t1   user loop over realizations: outer=true inner=false    1153.42 ms      12.2 MB
+proposed  -t1   user loop over realizations: outer=false inner=true    1160.39 ms      13.2 MB
+proposed  -t1   user loop over realizations: outer=true inner=true    1154.42 ms      13.2 MB
+current   -t8   ensemble_psd                                      1355.30 ms      34.7 MB
+current   -t8   user loop over realizations: outer=false inner=always    1201.05 ms      12.1 MB
+current   -t8   user loop over realizations: outer=true inner=always    1100.85 ms      12.1 MB
+proposed  -t8   ensemble_psd direct use_threads=false              701.79 ms      24.7 MB
+proposed  -t8   ensemble_psd direct use_threads=true               114.35 ms      24.7 MB
+proposed  -t8   ensemble_psd nufft use_threads=false                55.47 ms      35.6 MB
+proposed  -t8   ensemble_psd nufft use_threads=true                 17.12 ms      35.6 MB
+threads bitwise equal: true;  nufft vs direct S_xx: 8.426592756904938e-14
+proposed  -t8   user loop over realizations: outer=false inner=false    1154.64 ms      12.2 MB
+proposed  -t8   user loop over realizations: outer=true inner=false     171.25 ms      12.2 MB
+proposed  -t8   user loop over realizations: outer=false inner=true     265.67 ms      21.5 MB
+proposed  -t8   user loop over realizations: outer=true inner=true     165.98 ms      21.5 MB
+8 processes, (-t, use_threads)=(1 false): 2.12 s for 800 realizations, slowest single trace 33.5 ms
+8 processes, (-t, use_threads)=(8 false): 2.14 s for 800 realizations, slowest single trace 32.1 ms
+8 processes, (-t, use_threads)=(8 true): 2.05 s for 800 realizations, slowest single trace 66.1 ms
+load average: 5.43, 2.50, 1.36

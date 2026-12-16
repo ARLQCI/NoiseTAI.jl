@@ -1,0 +1,5 @@
+ 1 processes: median ns/(M N) proposed 1.620  current 8.834
+ 2 processes: median ns/(M N) proposed 1.626  current 8.985
+ 4 processes: median ns/(M N) proposed 1.629  current 8.968
+ 8 processes: median ns/(M N) proposed 1.747  current 14.212
+12 processes: median ns/(M N) proposed 2.435  current 17.233

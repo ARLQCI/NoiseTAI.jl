@@ -1,0 +1,12 @@
+pad   0 Float64  p=1  1.605 ns/(M N) x p   min distance of buffers 3072 B
+pad   0 Float64  p=2  1.795 ns/(M N) x p   min distance of buffers 3072 B
+pad   0 Float64  p=4  2.142 ns/(M N) x p   min distance of buffers 3072 B
+pad   0 Float64  p=8  2.286 ns/(M N) x p   min distance of buffers 3072 B
+pad  16 Float64  p=1  1.599 ns/(M N) x p   min distance of buffers 3584 B
+pad  16 Float64  p=2  1.705 ns/(M N) x p   min distance of buffers 3584 B
+pad  16 Float64  p=4  1.875 ns/(M N) x p   min distance of buffers 3584 B
+pad  16 Float64  p=8  2.034 ns/(M N) x p   min distance of buffers 3584 B
+pad  64 Float64  p=1  1.593 ns/(M N) x p   min distance of buffers 4096 B
+pad  64 Float64  p=2  1.631 ns/(M N) x p   min distance of buffers 4096 B
+pad  64 Float64  p=4  1.677 ns/(M N) x p   min distance of buffers 4096 B
+pad  64 Float64  p=8  1.669 ns/(M N) x p   min distance of buffers 4096 B

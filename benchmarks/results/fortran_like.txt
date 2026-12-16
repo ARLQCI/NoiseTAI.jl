@@ -1,0 +1,39 @@
+== gfortran -O0
+  six, osc outside     M=  2000 N=   24000    10.173 ns/(M N)   chk  2.4342E+07
+  six, time outside    M=  2000 N=   24000    14.697 ns/(M N)   chk  2.4342E+07
+  six, Accelerate      M=  2000 N=   24000     8.959 ns/(M N)   chk  2.4342E+07
+  a+s, Accelerate      M=  2000 N=   24000     4.696 ns/(M N)   chk  1.2535E+07
+  six, osc outside     M=    50 N= 1048576    10.912 ns/(M N)   chk  2.6212E+07
+  six, time outside    M=    50 N= 1048576    15.179 ns/(M N)   chk  2.6212E+07
+  six, Accelerate      M=    50 N= 1048576     9.172 ns/(M N)   chk  2.6212E+07
+  a+s, Accelerate      M=    50 N= 1048576     4.765 ns/(M N)   chk  1.1930E+07
+  six, osc outside     M= 20000 N=    2400     9.929 ns/(M N)   chk  2.3205E+07
+  six, time outside    M= 20000 N=    2400    14.744 ns/(M N)   chk  2.3205E+07
+  six, Accelerate      M= 20000 N=    2400     8.901 ns/(M N)   chk  2.3205E+07
+  a+s, Accelerate      M= 20000 N=    2400     4.420 ns/(M N)   chk  1.1540E+07
+== gfortran -O2
+  six, osc outside     M=  2000 N=   24000     8.543 ns/(M N)   chk  2.3559E+07
+  six, time outside    M=  2000 N=   24000    11.146 ns/(M N)   chk  2.3559E+07
+  six, Accelerate      M=  2000 N=   24000     2.609 ns/(M N)   chk  2.3559E+07
+  a+s, Accelerate      M=  2000 N=   24000     1.530 ns/(M N)   chk  1.1790E+07
+  six, osc outside     M=    50 N= 1048576     9.240 ns/(M N)   chk  2.6216E+07
+  six, time outside    M=    50 N= 1048576    11.197 ns/(M N)   chk  2.6216E+07
+  six, Accelerate      M=    50 N= 1048576     2.625 ns/(M N)   chk  2.6216E+07
+  a+s, Accelerate      M=    50 N= 1048576     1.552 ns/(M N)   chk  1.1494E+07
+  six, osc outside     M= 20000 N=    2400     8.268 ns/(M N)   chk  2.3203E+07
+  six, time outside    M= 20000 N=    2400    11.139 ns/(M N)   chk  2.3203E+07
+  six, Accelerate      M= 20000 N=    2400     2.608 ns/(M N)   chk  2.3203E+07
+  a+s, Accelerate      M= 20000 N=    2400     1.427 ns/(M N)   chk  1.2160E+07
+== gfortran -O3 -mcpu=native -ffast-math
+  six, osc outside     M=  2000 N=   24000     8.618 ns/(M N)   chk  2.4391E+07
+  six, time outside    M=  2000 N=   24000    11.181 ns/(M N)   chk  2.4391E+07
+  six, Accelerate      M=  2000 N=   24000     2.005 ns/(M N)   chk  2.4391E+07
+  a+s, Accelerate      M=  2000 N=   24000     1.285 ns/(M N)   chk  1.1798E+07
+  six, osc outside     M=    50 N= 1048576     9.246 ns/(M N)   chk  2.6217E+07
+  six, time outside    M=    50 N= 1048576    11.253 ns/(M N)   chk  2.6217E+07
+  six, Accelerate      M=    50 N= 1048576     2.034 ns/(M N)   chk  2.6217E+07
+  a+s, Accelerate      M=    50 N= 1048576     1.302 ns/(M N)   chk  1.1570E+07
+  six, osc outside     M= 20000 N=    2400     8.365 ns/(M N)   chk  2.4093E+07
+  six, time outside    M= 20000 N=    2400    11.203 ns/(M N)   chk  2.4093E+07
+  six, Accelerate      M= 20000 N=    2400     2.030 ns/(M N)   chk  2.4093E+07
+  a+s, Accelerate      M= 20000 N=    2400     1.162 ns/(M N)   chk  1.2727E+07
