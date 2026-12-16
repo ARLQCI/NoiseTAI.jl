@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: © 2026 Michael Goerz <mail@michaelgoerz.net>
+
+SPDX-License-Identifier: MIT OR CC-BY-4.0
+-->
+
 # Contributing
 
 Everyone is welcome to contribute! You can contribute via simply opening Issues reporting bugs or requesting features.
@@ -51,6 +57,30 @@ Use one of the following two possibilities to build the documentation locally:
 This will build the documentation in `./docs/build`. The preview it, you must run a web server, either via the [LiveServer](https://github.com/JuliaDocs/LiveServer.jl) package, or (if you have Python installed), via `python3 -m http.server`. See the [Documenter Guide](https://documenter.juliadocs.org/stable/man/guide/#Note-6b659cc6046c5199) for details.
 
 Run `make clean` or `make distclean` to remove the documentation build, see `make help` for details.
+
+
+## Licensing
+
+This package follows the [REUSE specification](https://reuse.software/): every committed file must declare its copyright and license via SPDX information. New files should carry a header in the appropriate comment style, for example:
+
+<!-- REUSE-IgnoreStart -->
+
+```julia
+# SPDX-FileCopyrightText: © 2026 Michael Goerz <mail@michaelgoerz.net>
+#
+# SPDX-License-Identifier: MIT
+```
+
+<!-- REUSE-IgnoreEnd -->
+
+Use these license identifiers by file type:
+
+- Source code (`src/`, `test/`, `docs/make.jl`, CSS): `MIT`
+- Documentation and other Markdown files: `MIT OR CC-BY-4.0`
+- Configuration and bibliography (`Makefile`, CI YAML, `Project.toml`, `refs.bib`, …): `CC0-1.0`
+- Data from external sources (`data/platforms/`): the license of the source, see `data/README.md`
+
+For files that cannot carry a comment (images, binary assets), add an adjacent `<file>.license` sidecar; for files rewritten by tooling (`Project.toml`, `*.bib`), add an entry to `REUSE.toml`. Documenter pages (`docs/src/*.md`) put the SPDX tags inside a leading `@meta` block. Run `make reuse` to verify compliance.
 
 
 ## Maintainer Notes

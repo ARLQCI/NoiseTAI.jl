@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: © 2026 Michael Goerz <mail@michaelgoerz.net>
+#
+# SPDX-License-Identifier: MIT
+
 using FFTW: FFTW, fft, ifft, rfft, rfftfreq
 using Statistics: mean, std
 

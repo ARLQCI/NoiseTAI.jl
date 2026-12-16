@@ -1,3 +1,8 @@
+```@meta
+# SPDX-FileCopyrightText: © 2026 Michael Goerz <mail@michaelgoerz.net>
+# SPDX-License-Identifier: MIT OR CC-BY-4.0
+```
+
 # Overview
 
 The package represents acceleration noise as a sum of sinusoids with random frequencies, phases, and directions. The amplitudes of the sinusoids follow from a [power spectral density](https://en.wikipedia.org/wiki/Spectral_density) (PSD), which the package builds from measured vibration spectra. The [Tutorial](tutorial.md) goes through all steps for one platform, the DC-8 aircraft. The [How-to guides](howto.md) give the code for specific tasks.

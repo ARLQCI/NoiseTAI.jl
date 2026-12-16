@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: © 2026 Michael Goerz <mail@michaelgoerz.net>
+#
+# SPDX-License-Identifier: CC0-1.0
+
 margin = 92
 indent = 4
 remove_extra_newlines = false

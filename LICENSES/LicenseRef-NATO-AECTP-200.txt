@@ -1,0 +1,16 @@
+The numbers in files with this license identifier were read from a figure in
+
+  NATO Standardisation Agency, AECTP 200 (Edition 3), "Environmental
+  Conditions", January 2006, Leaflet 248/1, Figure 2b.
+
+NATO is acknowledged as the issuer of that document. The document does not
+state a license, and no license from NATO for the figure or its data is known.
+None is claimed or granted here. For the reproduction of its non-classified
+standardization documents in general, NATO asks to be acknowledged (AAP-03,
+Edition K, Version 2, Section 1.10).
+
+The extraction of the numbers from the figure, the conversion of their units,
+and the comments in the files are by Michael Goerz <mail@michaelgoerz.net>. To
+the extent that this work is protected by copyright, it is dedicated to the
+public domain under CC0 1.0 Universal (see CC0-1.0.txt). This dedication does
+not cover any rights that NATO or others may hold in the source.

@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: © 2026 Michael Goerz <mail@michaelgoerz.net>
+#
+# SPDX-License-Identifier: MIT
+
 module NoiseTAI
 
 include("psd.jl")

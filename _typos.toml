@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: © 2026 Michael Goerz <mail@michaelgoerz.net>
+#
+# SPDX-License-Identifier: CC0-1.0
+
 [files]
 # The bibliography has abbreviated journal titles, such as "Comput. Struct."
 extend-exclude = ["docs/src/refs.bib"]

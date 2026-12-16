@@ -1,3 +1,8 @@
+```@meta
+# SPDX-FileCopyrightText: © 2026 Michael Goerz <mail@michaelgoerz.net>
+# SPDX-License-Identifier: MIT OR CC-BY-4.0
+```
+
 # How-to guides
 
 The examples use measured vibration spectra from the `data/platforms` folder of the repository (`data/README.md` lists their sources). Run the first section before any other: it loads the package and defines `S`, the density of a van behind an elastomer mount. Each section names what it uses from the first one and defines everything else itself. The numbers of sinusoids, realizations, and time steps are small, so that the examples run quickly; see [Choose the band, the number of sinusoids, and the ensemble size](@ref) for realistic values.

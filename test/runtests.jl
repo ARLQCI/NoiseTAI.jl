@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: © 2026 Michael Goerz <mail@michaelgoerz.net>
+#
+# SPDX-License-Identifier: MIT
+
 using Test
 using ExplicitImports: check_no_implicit_imports, check_no_stale_explicit_imports
 using NoiseTAI

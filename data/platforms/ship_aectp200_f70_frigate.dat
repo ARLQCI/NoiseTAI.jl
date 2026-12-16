@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: © 2026 Michael Goerz <mail@michaelgoerz.net> (extraction of the data)
+# SPDX-License-Identifier: LicenseRef-NATO-AECTP-200
+#
 # NATO AECTP 200 (Edition 3, January 2006), Leaflet 248/1 "Deployment on Surface Ships", Figure 2b, "Mean power spectral density" of the "Vibration spectrum from an anti-aircraft (F70) frigate", measured in the aft area of a French frigate (paragraph 2.1.2); axis and ship speed not stated
 # read exactly from the vector graphics of the PDF; the source is in g^2/Hz, converted with g = 9.80665 m/s^2 (1 g^2/Hz = 96.1703842 (m/s^2)^2/Hz); one row per vertex of the plotted polyline
 # stated rms = 0.0015 g ("Spectrum equivalent to 0.0015 g rms (1 to 200 Hz)"); by integration of the trace, 0.00145 g = 0.0143 m/s^2 (trapezoidal, linear in f), 0.00142 g (log-log)

@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: © 2026 Michael Goerz <mail@michaelgoerz.net>
+#
+# SPDX-License-Identifier: MIT
+
 @doc raw"""
 Abstract supertype of the vibration isolators between a platform and a sensor.
 

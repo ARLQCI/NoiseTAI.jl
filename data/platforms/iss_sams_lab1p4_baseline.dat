@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: © 2026 Michael Goerz <mail@michaelgoerz.net> (extraction of the data)
+# SPDX-License-Identifier: CC0-1.0
+#
 # ISS, US Lab, SAMS sensor TSH-ES S/N 20 at LAB1P4 (seat track): median rms per one-third octave band of seven days, GMT 2022-01-28 to 2022-02-03, with the 4BCO2 equipment off (baseline)
 # NASA GRC PIMS, ISS Handbook, "SAMS Sensor Head TSH-ES S/N 20 One-Third Octave (OTO) Band Analysis for 4BCO2" (2022), page 4, red trace, RSS(X,Y,Z), read exactly from the vector graphics of the PDF
 # per axis: S = (a g)^2 / (3 df) with g = 9.80665 m/s^2, a the band rms (RSS of three axes, shared equally), df the band width; one row per band, at its geometric center frequency

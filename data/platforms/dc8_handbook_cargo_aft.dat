@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: © 2026 Michael Goerz <mail@michaelgoerz.net> (extraction of the data)
+# SPDX-License-Identifier: CC0-1.0
+#
 # NASA DC-8 Airborne Science Experimenter Handbook (Jan 2011), Fig. 5-1(c) "In-flight vibration spectra", single panel: "Aft cargo area, station 1100-1220"
 # measurement axis and flight condition not stated in the handbook
 # digitized from the scan: one row per pixel column of the 150 dpi scan (225 px per decade in f, 65 px per decade in PSD)

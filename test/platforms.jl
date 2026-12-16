@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: © 2026 Michael Goerz <mail@michaelgoerz.net>
+#
+# SPDX-License-Identifier: MIT
+
 # Isolators and platform densities shared by the tests, built with the package
 # from the measured spectra in data/platforms/. The platform parameters are
 # those of ReferencePlatforms.

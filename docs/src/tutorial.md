@@ -1,3 +1,8 @@
+```@meta
+# SPDX-FileCopyrightText: © 2026 Michael Goerz <mail@michaelgoerz.net>
+# SPDX-License-Identifier: MIT OR CC-BY-4.0
+```
+
 # Tutorial: Noise Traces for the DC-8
 
 To simulate an instrument aboard the DC-8, the airborne laboratory of NASA, we need traces of random acceleration with the vibration spectrum of that aircraft. The starting point is the [power spectral density](https://en.wikipedia.org/wiki/Spectral_density) (PSD) of the measured acceleration. A measured PSD is not yet the input of a noise model, for two reasons. It covers only a limited range of frequencies, and it can mix two kinds of motion: the motion of the aircraft as a whole, and the vibration of its structure.

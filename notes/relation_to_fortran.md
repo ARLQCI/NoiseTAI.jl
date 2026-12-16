@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: © 2026 Michael Goerz <mail@michaelgoerz.net>
+
+SPDX-License-Identifier: MIT OR CC-BY-4.0
+-->
+
 # Relation to the Fortran program `noise_TAI.f`
 
 This package started as a Julia port of the Fortran program `noise_TAI.f`. On the current branch the port is gone, and the package implements only a new noise model. Both generate acceleration noise as a sum of sinusoids with random frequencies and phases whose amplitudes follow a tabulated power spectral density (PSD). They differ in the density, the frequency draws, the normalization of the amplitudes, and how the result is delivered.

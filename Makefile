@@ -1,4 +1,8 @@
-.PHONY: help devrepl test coverage htmlcoverage docs clean codestyle distclean
+# SPDX-FileCopyrightText: © 2026 Michael Goerz <mail@michaelgoerz.net>
+#
+# SPDX-License-Identifier: CC0-1.0
+
+.PHONY: help devrepl test coverage htmlcoverage docs clean codestyle reuse distclean
 .DEFAULT_GOAL := help
 
 JULIA ?= julia
@@ -52,6 +56,17 @@ clean:  ## Clean up build/doc/testing artifacts
 
 codestyle: test/Manifest.toml  ## Apply the codestyle to the entire project
 	$(JULIA) --project=test -e 'using JuliaFormatter; format(["src", "docs", "test"], verbose=true)'
+
+reuse:  ## Check REUSE compliance (SPDX copyright and licensing information)
+	@if command -v reuse >/dev/null 2>&1; then \
+	    reuse lint; \
+	elif command -v uvx >/dev/null 2>&1; then \
+	    uvx reuse lint; \
+	elif command -v pipx >/dev/null 2>&1; then \
+	    pipx run reuse lint; \
+	else \
+	    echo "Error: 'reuse' is not installed (see https://reuse.software)"; exit 1; \
+	fi
 
 distclean: clean  ## Restore to a clean checkout state
 	rm -f Manifest.toml

@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: © 2026 Michael Goerz <mail@michaelgoerz.net>
+#
+# SPDX-License-Identifier: MIT
+
 # Sum of sinusoids at many times
 #
 # The evaluation of a realization adds up M sinusoids at each of N times, so
@@ -66,6 +70,10 @@ end
 # |x| ≤ 1/2, starting with the constant term. They are the minimax polynomials for
 # sin(πx) and cos(πx) from Julia's `Base.Math` (`sinpi_kernel`, `cospi_kernel`),
 # with the argument scaled by 1/2. The scaling is by powers of 2 and thus exact.
+#
+# SPDX-SnippetBegin
+# SPDX-SnippetCopyrightText: © 2009-2025 Jeff Bezanson, Stefan Karpinski, Viral B. Shah, and other contributors: https://github.com/JuliaLang/julia/contributors
+# SPDX-License-Identifier: MIT
 const SIN_COEFFICIENTS =
     (
         3.141592653589793,
@@ -88,6 +96,7 @@ const COS_COEFFICIENTS =
         1.9294917136379183e-3,
         -1.0368935675474665e-4
     ) .* ntuple(i -> 2.0^(2 - 2i), 8)
+# SPDX-SnippetEnd
 
 
 # c[1] + c[2] y + … + c[8] y⁷ by Horner's method. The explicit `_fma`, unlike

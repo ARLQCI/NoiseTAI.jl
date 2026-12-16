@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: © 2026 Michael Goerz <mail@michaelgoerz.net>
+#
+# SPDX-License-Identifier: MIT
+
 # A minimal implementation of the model density in plain Julia, without the
 # package, as the reference for test_density.jl: the package must reproduce
 # these values to rounding. It also holds the parameters of the four test
