@@ -272,3 +272,28 @@ end
     )
 
 end
+
+
+@testset "ensemble_psd input" begin
+
+    rs = [NoiseRealization(1, f -> 1 / f, Band(1.0, 100.0, 10))]
+    # Uniform grids whose times are rounded by more than 1e-9 dt
+    for (t₀, dt) in ((10.0, 1e-6), (100.0, 1e-5), (-100.0, 1e-5))
+        for tlist in (range(t₀; step = dt, length = 2000), [t₀ + n * dt for n = 0:1999])
+            estimate = ensemble_psd(rs, tlist; f_min = 1e-2 / dt, f_max = 0.4 / dt)
+            @test estimate.dt ≈ dt rtol = 1e-9
+        end
+    end
+    tlist = range(0.0; step = 1e-3, length = 1000)
+    psd(rs, tlist; f_min = 5.0, f_max = 100.0) = ensemble_psd(rs, tlist; f_min, f_max)
+    t_jitter = collect(tlist)
+    t_jitter[500] += 1e-9  # 1e-6 dt
+    @test_throws ArgumentError psd(rs, t_jitter)
+    @test_throws ArgumentError psd(rs, reverse(tlist))
+    @test_throws ArgumentError psd(rs, [0.0])
+    @test_throws ArgumentError psd(rs, Float64[])
+    @test_throws ArgumentError psd(NoiseRealization[], tlist)
+    # above the Nyquist frequency of 500 Hz
+    @test_throws ArgumentError psd(rs, tlist; f_min = 600.0, f_max = 1000.0)
+
+end

@@ -321,14 +321,23 @@ function ensemble_psd(
     f_max::Real,
     n_bins::Integer = 50
 )
+    n_r = length(realizations)
+    n_r > 0 || throw(ArgumentError("ensemble_psd needs at least one realization"))
     N = length(tlist)
+    N > 1 || throw(ArgumentError("ensemble_psd needs at least two times"))
     dt = (tlist[end] - tlist[1]) / (N - 1)
-    if !all(abs(tlist[i] - tlist[i-1] - dt) <= 1e-9 * dt for i = 2:N)
-        throw(ArgumentError("ensemble_psd requires a uniform time grid"))
+    # The second term allows for the rounding of the times themselves, which
+    # exceeds 1e-9 dt on a fine grid far from t = 0
+    tol = 1e-9 * dt + 4 * eps(Float64(maximum(abs, tlist)))
+    if !(dt > 0 && all(abs(tlist[i] - tlist[i-1] - dt) <= tol for i = 2:N))
+        throw(ArgumentError("ensemble_psd requires a uniform, increasing time grid"))
     end
     f_grid = fourier_frequencies(N, dt)
     bins = log_bins(f_grid; f_min, f_max, n_bins)
-    n_r = length(realizations)
+    if isempty(bins.idx)
+        msg = "No Fourier frequency of the time grid, 0 to $(f_grid[end]) Hz in steps of $(f_grid[2]) Hz, lies between f_min = $f_min Hz and f_max = $f_max Hz"
+        throw(ArgumentError(msg))
+    end
     n_b = length(bins.idx)
     B_xx = zeros(n_b, n_r)
     B_yy = zeros(n_b, n_r)
