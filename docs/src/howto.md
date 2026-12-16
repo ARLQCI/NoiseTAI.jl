@@ -322,7 +322,7 @@ dt = 1 / 2048  # time step (s)
 tlist = range(0.0; step = dt, length = N)
 estimate = ensemble_psd(realizations, tlist; f_min = 2.0, f_max = 1000.0, n_bins = 20)
 expected = NoiseTAI.binned(  # average over the same frequency bins
-    NoiseTAI.expected_periodogram(S, N, dt; f_min = band.f_lo, f_max = band.f_hi),
+    NoiseTAI.expected_periodogram(S, N, dt; f_lo = band.f_lo, f_hi = band.f_hi),
     estimate.bins
 )
 z = (estimate.S_xx .- expected) ./ estimate.standard_error_xx

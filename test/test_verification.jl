@@ -134,14 +134,14 @@ end
     N, dt = 1024, 1 / 2048
     Δf = 1 / (N * dt)
     @testset "white noise" begin
-        P = NoiseTAI.expected_periodogram(f -> 2.0, N, dt; f_min = 1e-9, f_max = 1024.0)
+        P = NoiseTAI.expected_periodogram(f -> 2.0, N, dt; f_lo = 1e-9, f_hi = 1024.0)
         @test all(abs.(P[2:(end-1)] .- 2.0) .< 1e-4)
         # aliasing: the band up to twice the Nyquist frequency folds onto it
-        P = NoiseTAI.expected_periodogram(f -> 2.0, N, dt; f_min = 1e-9, f_max = 2048.0)
+        P = NoiseTAI.expected_periodogram(f -> 2.0, N, dt; f_lo = 1e-9, f_hi = 2048.0)
         @test all(abs.(P[2:(end-1)] .- 4.0) .< 1e-4)
     end
     @testset "Parseval" begin
-        P = NoiseTAI.expected_periodogram(VAN, N, dt; f_min = 1.0, f_max = 1000.0)
+        P = NoiseTAI.expected_periodogram(VAN, N, dt; f_lo = 1.0, f_hi = 1000.0)
         # exact for the cell masses, which four-point Gauss–Legendre quadrature
         # gives to ~1e-6 across the kinks of the tabulated density
         @test sum(P) * Δf ≈ rms_acceleration(VAN; f_min = 1.0, f_max = 1000.0)^2 rtol = 1e-5
@@ -149,7 +149,7 @@ end
     @testset "consistent with the binned density where it is smooth" begin
         # Away from the steep low-frequency part of the van density and from
         # the Nyquist frequency, leakage is small and the two agree closely
-        P = NoiseTAI.expected_periodogram(VAN, N, dt; f_min = 1.0, f_max = 1000.0)
+        P = NoiseTAI.expected_periodogram(VAN, N, dt; f_lo = 1.0, f_hi = 1000.0)
         bins = NoiseTAI.log_bins(
             NoiseTAI.fourier_frequencies(N, dt);
             f_min = 300.0,
@@ -168,7 +168,7 @@ end
     tlist = range(0.0; step = dt, length = N)
     n_seeds = 200
     f_lo, f_hi = 1.0, 1000.0
-    E_full = NoiseTAI.expected_periodogram(VAN, N, dt; f_min = f_lo, f_max = f_hi)
+    E_full = NoiseTAI.expected_periodogram(VAN, N, dt; f_lo, f_hi)
 
     function check(estimate, E_xx, E_yy, E_xy)
         bins = estimate.bins
@@ -232,8 +232,8 @@ end
             Band(20.0, f_hi, 240; directions = IndependentDirections()),
         )
         samples = [draw_sinusoids(seed, bands...) for seed = 1:n_seeds]
-        E₁ = NoiseTAI.expected_periodogram(VAN, N, dt; f_min = f_lo, f_max = 20.0)
-        E₂ = NoiseTAI.expected_periodogram(VAN, N, dt; f_min = 20.0, f_max = f_hi)
+        E₁ = NoiseTAI.expected_periodogram(VAN, N, dt; f_lo, f_hi = 20.0)
+        E₂ = NoiseTAI.expected_periodogram(VAN, N, dt; f_lo = 20.0, f_hi)
         estimate = ensemble_psd(
             [NoiseRealization(sinusoids, VAN) for sinusoids in samples],
             tlist;
@@ -243,8 +243,8 @@ end
         )
         check(estimate, E₁ ./ 2 .+ E₂, E₁ ./ 2 .+ E₂, zero(E₁))
         S_tr = translation_density(VAN)
-        E₁ = NoiseTAI.expected_periodogram(S_tr, N, dt; f_min = f_lo, f_max = 20.0)
-        E₂ = NoiseTAI.expected_periodogram(S_tr, N, dt; f_min = 20.0, f_max = f_hi)
+        E₁ = NoiseTAI.expected_periodogram(S_tr, N, dt; f_lo, f_hi = 20.0)
+        E₂ = NoiseTAI.expected_periodogram(S_tr, N, dt; f_lo = 20.0, f_hi)
         estimate = ensemble_psd(
             [NoiseRealization(sinusoids, S_tr) for sinusoids in samples],
             tlist;

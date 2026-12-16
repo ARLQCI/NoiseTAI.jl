@@ -197,13 +197,26 @@ binned_reference(S, bins; sub::Integer = 200) =
 Exact average of the periodogram over an infinite ensemble of traces.
 
 ```julia
-P = NoiseTAI.expected_periodogram(S, N, dt; f_min, f_max, oversampling=32)
+P = NoiseTAI.expected_periodogram(S, N, dt; f_lo, f_hi, oversampling=32)
 ```
 returns the expectation value of [`NoiseTAI.periodogram`](@ref) for traces of `N`
 samples with the time step `dt` (s). The traces are noise with the one-sided
-density `S`, a callable `S(f)`, between the frequencies `f_min` and `f_max` (Hz),
+density `S`, a callable `S(f)`, between the frequencies `f_lo` and `f_hi` (Hz),
 and no noise outside. The result is a vector on the frequencies
 [`NoiseTAI.fourier_frequencies`](@ref)`(N, dt)`.
+
+Set `f_lo` and `f_hi` to the range in which the noise of the traces exists. This
+is not the range of the frequency bins in [`ensemble_psd`](@ref), because noise
+outside the bins also contributes to the periodogram inside them.
+
+* For realizations drawn from a single [`Band`](@ref), use its limits,
+  `f_lo = band.f_lo` and `f_hi = band.f_hi`.
+* For realizations drawn from several bands, call the function for each band,
+  multiply each result by the factor for the directions of that band (see below),
+  and add them up. For adjacent bands with the same directions, a single call
+  from the lowest `f_lo` to the highest `f_hi` is enough.
+* For realizations cut with [`restrict`](@ref), use the limits of the
+  restriction, or those of the band where they are narrower.
 
 Compare the result of [`ensemble_psd`](@ref) with this expectation rather than
 with the density itself, because the periodogram of a finite trace differs from
@@ -226,14 +239,14 @@ the density below 10 Hz and 1.7 times the density near 900 Hz, and the two agree
 within about 7% between 20 and 400 Hz.
 
 The expectation holds for the x and y components of [`NoiseRealization`](@ref)s
-with [`IndependentDirections`](@ref) on the band from `f_min` to `f_max`, for any
+with [`IndependentDirections`](@ref) on the band from `f_lo` to `f_hi`, for any
 number of sinusoids and any sampling density. For the other directions, multiply
 it by the factors given for [`ensemble_psd`](@ref).
 
 The result is the convolution of the density with the squared Fourier transform
 of the window, evaluated on a frequency grid with the spacing
 ``1/(L N \Delta t)``, where ``L`` = `oversampling`. The relative error between
-`f_min` and `f_max` is of the order of ``1/L^2`` near steep features and the
+`f_lo` and `f_hi` is of the order of ``1/L^2`` near steep features and the
 edges of the band, and far smaller elsewhere (at most ``2 \times 10^{-4}`` and
 typically ``5 \times 10^{-9}`` for the example above). Values below about
 ``10^{-14}`` of the maximum are lost in rounding errors.
@@ -242,11 +255,11 @@ function expected_periodogram(
     S,
     N::Integer,
     dt::Real;
-    f_min::Real,
-    f_max::Real,
+    f_lo::Real,
+    f_hi::Real,
     oversampling::Integer = 32
 )
-    0 < f_min < f_max < Inf || throw(ArgumentError("Need 0 < f_min < f_max < ∞"))
+    0 < f_lo < f_hi < Inf || throw(ArgumentError("Need 0 < f_lo < f_hi < ∞"))
     L = oversampling
     NL = N * L
     T = N * dt
@@ -254,11 +267,11 @@ function expected_periodogram(
     # Mass of the two-sided density S(|f|)/2 in each cell [jδ − δ/2, jδ + δ/2],
     # folded onto one period of the fine grid
     C = zeros(NL)
-    j_lo = floor(Int, f_min / δ + 0.5)
-    j_hi = ceil(Int, f_max / δ - 0.5)
+    j_lo = floor(Int, f_lo / δ + 0.5)
+    j_hi = ceil(Int, f_hi / δ - 0.5)
     for j = j_lo:j_hi
-        a = max((j - 0.5) * δ, f_min)
-        b = min((j + 0.5) * δ, f_max)
+        a = max((j - 0.5) * δ, f_lo)
+        b = min((j + 0.5) * δ, f_hi)
         b > a || continue
         mass = _gauss_legendre_4(S, a, b) / 2
         mass > 0 || continue
@@ -312,8 +325,10 @@ which follow from the scatter between the realizations.
 
 To check the ensemble, compare the averages with
 [`NoiseTAI.expected_periodogram`](@ref) for the density `S`, averaged over the
-same bins with [`NoiseTAI.binned`](@ref). The PSDs ``S_{xx}`` and ``S_{yy}`` of the
-two components and their [cross-spectral density](https://en.wikipedia.org/wiki/Spectral_density#Cross-spectral_density) ``S_{xy}`` depend on the
+same bins with [`NoiseTAI.binned`](@ref). The expectation depends on the limits
+`f_lo` and `f_hi` of the [`Band`](@ref) of the realizations, not on `f_min` and
+`f_max`, which only select the part of the spectrum to look at. The PSDs
+``S_{xx}`` and ``S_{yy}`` of the two components and their [cross-spectral density](https://en.wikipedia.org/wiki/Spectral_density#Cross-spectral_density) ``S_{xy}`` depend on the
 directions of the sinusoids: ``S_{ij} = \delta_{ij} S`` for
 [`IndependentDirections`](@ref), ``n_i n_j S`` for the [`FixedDirection`](@ref)
 ``\vec{n}``, and ``\delta_{ij} S/2`` for [`RandomCommonDirection`](@ref).

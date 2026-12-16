@@ -185,7 +185,7 @@ The finite duration also smears the density over about ``1/T`` in frequency. The
 
 ```@example tutorial
 expected = NoiseTAI.binned(
-    NoiseTAI.expected_periodogram(S, N, dt; f_min = band.f_lo, f_max = band.f_hi),
+    NoiseTAI.expected_periodogram(S, N, dt; f_lo = band.f_lo, f_hi = band.f_hi),
     estimate.bins
 )
 z = (estimate.S_xx .- expected) ./ estimate.standard_error_xx
